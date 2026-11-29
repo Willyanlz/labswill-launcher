@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Manrope at weight 400, for themes that set "font": "manrope" (UiFont). One variable font file, built once per
+     process, like the Outfit weights next to it. Manrope is SIL OFL 1.1 (patches/MANROPE-OFL.txt). -->
+<font-family xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <font
+        android:font="@font/manrope"
+        android:fontStyle="normal"
+        android:fontWeight="400"
+        android:fontVariationSettings="'wght' 400"
+        tools:targetApi="28" />
+</font-family>

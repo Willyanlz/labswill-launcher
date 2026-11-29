@@ -103,7 +103,7 @@ final class RemoteMapperDialog {
         titleView = new TextView(activity);
         titleView.setTextColor(Color.WHITE);
         titleView.setTextSize(20f);
-        titleView.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        titleView.setTypeface(UiFont.family(titleView.getContext(), "sans-serif-medium", R.string.font_medium));
         titleView.setPadding(dp(6), 0, dp(6), dp(4));
         ExpressiveGlass.applyLuminousTitle(titleView, density, false);
         box.addView(titleView, new LinearLayout.LayoutParams(-1, -2));
@@ -306,7 +306,7 @@ final class RemoteMapperDialog {
         wait.setTextColor(0xFF93C5FD);
         wait.setTextSize(17f);
         wait.setGravity(Gravity.CENTER);
-        wait.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        wait.setTypeface(UiFont.family(wait.getContext(), "sans-serif-medium", R.string.font_medium));
         wait.setPadding(dp(12), dp(42), dp(12), dp(36));
         contentList.addView(wait, new LinearLayout.LayoutParams(-1, -2));
 
@@ -448,7 +448,7 @@ final class RemoteMapperDialog {
         t.setText(title);
         t.setTextColor(Color.WHITE);
         t.setTextSize(15f);
-        t.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        t.setTypeface(UiFont.family(t.getContext(), "sans-serif-medium", R.string.font_medium));
         col.addView(t);
 
         if (subtitle != null && !subtitle.isEmpty()) {
@@ -468,7 +468,7 @@ final class RemoteMapperDialog {
             b.setText(badge);
             b.setTextColor(accentRgb != 0 ? (0xFF000000 | accentRgb) : 0xCC93C5FD);
             b.setTextSize(16f);
-            b.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+            b.setTypeface(UiFont.family(b.getContext(), "sans-serif-medium", R.string.font_medium));
             LinearLayout.LayoutParams bLp = new LinearLayout.LayoutParams(-2, -2);
             bLp.leftMargin = dp(10);
             row.addView(b, bLp);

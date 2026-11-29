@@ -8821,10 +8821,14 @@ index c4c47d1..eb78edb 100644
      }
  }
 diff --git a/launcher/app/src/main/java/com/gathin/tvhome/ClockDream.java b/launcher/app/src/main/java/com/gathin/tvhome/ClockDream.java
-index bbf8ab8..45537ae 100644
+index bbf8ab8..2125cb0 100644
 --- a/launcher/app/src/main/java/com/gathin/tvhome/ClockDream.java
 +++ b/launcher/app/src/main/java/com/gathin/tvhome/ClockDream.java
-@@ -24,7 +24,7 @@ public class ClockDream extends DreamService {
+@@ -21,10 +21,11 @@ public class ClockDream extends DreamService {
+         setInteractive(false);   // any key wakes the TV back to where it was
+         setFullscreen(true);
+         setScreenBright(false);
++        UiFont.install(getWindow().getLayoutInflater(), this);   // the theme's font, as activities get from TvHomeApp
          setContentView(R.layout.dream_clock);
          ClockFormat.apply(getWindow().getDecorView(), Config.load(this).clockFormat);
          scene = new ClockScene(getWindow().getDecorView());
@@ -8833,7 +8837,7 @@ index bbf8ab8..45537ae 100644
      }
  
      @Override
-@@ -35,13 +35,13 @@ public class ClockDream extends DreamService {
+@@ -35,13 +36,13 @@ public class ClockDream extends DreamService {
  
      @Override
      public void onDreamingStopped() {
@@ -10639,7 +10643,7 @@ index 116d443..26f45c7 100644
      }
  }
 diff --git a/launcher/app/src/main/java/com/gathin/tvhome/Config.java b/launcher/app/src/main/java/com/gathin/tvhome/Config.java
-index 0d336c9..4cb81e4 100644
+index 0d336c9..81d7ff9 100644
 --- a/launcher/app/src/main/java/com/gathin/tvhome/Config.java
 +++ b/launcher/app/src/main/java/com/gathin/tvhome/Config.java
 @@ -24,6 +24,7 @@ import java.util.HashMap;
@@ -10660,7 +10664,16 @@ index 0d336c9..4cb81e4 100644
  
      final List<String> dockApps;
      /** Grid apps fill the dock slots dock_apps leaves free (config.xml, fill_dock); on by default, false leaves the slots empty. */
-@@ -205,6 +209,8 @@ final class Config {
+@@ -140,6 +144,8 @@ final class Config {
+     final boolean glowSnap;
+     /** The remote's Settings button clears the TV Settings task before opening it (config.xml / theme settings_key_clear_task). */
+     final boolean settingsKeyClearTask;
++    /** The UI font (config.xml ui_font / theme font): outfit, manrope or system. See UiFont. */
++    final String uiFont;
+     /** App library as a round button in the top bar (config.xml library_button); needs app_library. */
+     final boolean libraryButton;
+     /** The App library pill after the last Home row; false hides it while libraryButton is on (show_library_pill). */
+@@ -205,6 +211,8 @@ final class Config {
      final boolean restoreKeyServices;
      /** Whether themes may show a wallpaper (config.json, wallpaper). */
      final boolean wallpaperEnabled;
@@ -10669,7 +10682,7 @@ index 0d336c9..4cb81e4 100644
      /** Full-screen picture behind the launcher, or null for the plain colour. */
      final File wallpaper;
      /** Rotating theme images, or the single wallpaper when no collection is configured. */
-@@ -291,7 +297,7 @@ final class Config {
+@@ -291,7 +299,7 @@ final class Config {
                     String inputUriScheme, int columns, int rowsBelowDock, boolean animations, boolean advancedEffects,
                     boolean shamsiDate, String greetingName, boolean moduleCards, boolean reducedMotion, boolean bootToLiveTv, boolean openOnStartChoice, boolean dockTitle, boolean dockRow, boolean topMenu, boolean launcherSettingsButton, boolean reorderButton, boolean showNetworkPill, boolean showInputsPill, boolean iconOnlyButtons, boolean iconOnlyInputs, boolean libraryButton, boolean showLibraryPill, int wifiLabelWidth, boolean alwaysShowNames, boolean wallpaperTrueColor, boolean focusOvershoot, String vpnApp,
                     boolean showHomeSettingsShortcut, boolean showStats, String gameDay, boolean appLibrary, boolean appLibrarySelection, boolean libraryOkOpens, boolean uniformTiles, int backgroundColor, int skyIntensity,
@@ -10678,7 +10691,24 @@ index 0d336c9..4cb81e4 100644
                     int wallpaperRotationMinutes, int wallpaperDim, int dockOpacity, String wallpaperOrder, boolean overlayApplied,
                     Festival festival, int[] inputKeycodes, List<String> appKeys, String stockHomeRedirect,
                     List<RaceWeekend.Race> raceCalendar, boolean cinematicHome, boolean ambientGlow, boolean appGlow, boolean fadeRows, int homeIdleClockMinutes,
-@@ -372,6 +378,7 @@ final class Config {
+@@ -299,7 +307,7 @@ final class Config {
+                    boolean handleViewInputs, boolean tileMenu, boolean dockEvenPadding, boolean dockBand, boolean cinematicDots, boolean cinematicWhiteFocus, boolean wifiStatusColor, int cinematicScrim, int cinematicArt,
+                    Map<String, Set<String>> wallpaperMoods, boolean gamepadPassthrough, boolean consumeVolumeKeys, boolean volumePausesFilter, boolean homeIgnoreChannelKeys, boolean powerOnHome, boolean homeLongPressHome, boolean wifiStatusWarnings, List<String> topBarApps, boolean showGreeting, boolean headerWhite, boolean clockWallpaper, int clockWallpaperDim, boolean clockGlow, String glassStyle, boolean singleRow, boolean dockBandAll, boolean lunarDate, int lunarUtcOffset, boolean dateBelowClock, boolean vpnPill, String locale, boolean powerOnHomeAlways, boolean inputsConnectedOnly, boolean inputsCecStateOnly,
+                    int openOnStartNetworkWait, boolean openOnStartOnWake, boolean iconOnlyVpn, String clockFormat, boolean backOpensClock, boolean glowSnap,
+-                   boolean settingsKeyClearTask) {
++                   boolean settingsKeyClearTask, String uiFont) {
+         this.handleViewInputs = handleViewInputs;
+         this.tileMenu = tileMenu;
+         this.inputKeycodes = inputKeycodes;
+@@ -352,6 +360,7 @@ final class Config {
+         this.backOpensClock = backOpensClock;
+         this.glowSnap = glowSnap;
+         this.settingsKeyClearTask = settingsKeyClearTask;
++        this.uiFont = UiFont.choice(uiFont);
+         this.libraryButton = libraryButton;
+         this.showLibraryPill = showLibraryPill;
+         this.wifiLabelWidth = wifiLabelWidth;
+@@ -372,6 +381,7 @@ final class Config {
          this.settingsKeyPanel = settingsKeyPanel;
          this.restoreKeyServices = restoreKeyServices;
          this.wallpaperEnabled = wallpaperEnabled;
@@ -10686,7 +10716,7 @@ index 0d336c9..4cb81e4 100644
          this.wallpaper = wallpaper;
          this.wallpapers = Collections.unmodifiableList(wallpapers);
          this.wallpaperRotationMinutes = wallpaperRotationMinutes;
-@@ -439,7 +446,31 @@ final class Config {
+@@ -439,7 +449,31 @@ final class Config {
          return ctx.getExternalFilesDir(null);
      }
  
@@ -10718,7 +10748,15 @@ index 0d336c9..4cb81e4 100644
          Resources res = ctx.getResources();
          List<String> dock = new ArrayList<>(Arrays.asList(res.getStringArray(R.array.dock_apps)));
          boolean fillDock = res.getBoolean(R.bool.fill_dock);
-@@ -552,9 +583,6 @@ final class Config {
+@@ -486,6 +520,7 @@ final class Config {
+         boolean backOpensClock = res.getBoolean(R.bool.back_opens_clock);
+         boolean glowSnap = res.getBoolean(R.bool.glow_snap);
+         boolean settingsKeyClearTask = res.getBoolean(R.bool.settings_key_clear_task);
++        String uiFont = res.getString(R.string.ui_font);
+         boolean libraryButton = res.getBoolean(R.bool.library_button);
+         boolean showLibraryPill = res.getBoolean(R.bool.show_library_pill);
+         int wifiLabelWidth = res.getInteger(R.integer.wifi_label_width);
+@@ -552,9 +587,6 @@ final class Config {
          boolean dockBandAll = res.getBoolean(R.bool.dock_band_all);
          boolean applied = false;
  
@@ -10728,7 +10766,15 @@ index 0d336c9..4cb81e4 100644
          JSONObject json = readOverlay(ctx, file, mounted);
          if (json != null) {
              applied = true;
-@@ -671,9 +699,26 @@ final class Config {
+@@ -603,6 +635,7 @@ final class Config {
+             backOpensClock = bool(json, "back_opens_clock", backOpensClock);
+             glowSnap = bool(json, "glow_snap", glowSnap);
+             settingsKeyClearTask = bool(json, "settings_key_clear_task", settingsKeyClearTask);
++            uiFont = string(json, "font", uiFont);
+             libraryButton = bool(json, "library_button", libraryButton);
+             showLibraryPill = bool(json, "show_library_pill", showLibraryPill);
+             wifiLabelWidth = integer(json, "wifi_label_width", wifiLabelWidth, 0, 300);
+@@ -671,9 +704,26 @@ final class Config {
          }
          // A top-bar app is moved there, not copied: it leaves the grid.
          for (String pkg : topBarApps) if (!hidden.contains(pkg)) hidden.add(pkg);
@@ -10756,7 +10802,7 @@ index 0d336c9..4cb81e4 100644
          // Unmounted storage looks like a theme reset; compare only once the file is readable.
          if (mounted) syncThemeChoices(choices, dir, file);
          int chosenColumns = choices.getInt("columns", columns);
-@@ -696,34 +741,54 @@ final class Config {
+@@ -696,34 +746,54 @@ final class Config {
                  : string(json, "wallpaper_order", WallpaperRotation.ORDER_SHUFFLE);
          // An unknown order must not silently change how an existing collection rotates.
          if (!WallpaperRotation.validOrder(wallpaperOrder)) wallpaperOrder = WallpaperRotation.ORDER_SHUFFLE;
@@ -10823,10 +10869,13 @@ index 0d336c9..4cb81e4 100644
                  wallpapers, rotationMinutes, wallpaperDim, dockOpacity, wallpaperOrder, applied, festival, inputKeycodes, appKeys, stockHomeRedirect,
                  json == null ? Collections.emptyList() : raceCalendar(json), cinematic, ambientGlow, appGlow, fadeRows,
                  Math.max(0, idleClockMinutes), keyFilter, dockGlass, glowStyle, wallpaperCaptions, handleViewInputs, tileMenu, dockEvenPadding,
-@@ -733,6 +798,84 @@ final class Config {
+@@ -732,7 +802,87 @@ final class Config {
+                 Math.max(0, Math.min(90, clockWallpaperDim)), clockGlow, glassStyle, singleRow && dockRow, dockBandAll, lunar, lunarOffset,
                  dateBelowClock, vpnPill, locale, powerOnHomeAlways, inputsConnectedOnly, inputsCecStateOnly,
                  Math.max(0, Math.min(600, openOnStartNetworkWait)), openOnStartOnWake, iconOnlyVpn, clockFormat, backOpensClock, glowSnap,
-                 settingsKeyClearTask);
+-                settingsKeyClearTask);
++                settingsKeyClearTask, uiFont);
++        UiFont.remember(built.uiFont);
 +        String finalKey = buildCacheKey(mounted, dir, file, revision, wpSingle, wpDir, picsumFile, choices, featureRev);
 +        synchronized (CACHE_LOCK) {
 +            cachedConfig = built;
@@ -10880,7 +10929,8 @@ index 0d336c9..4cb81e4 100644
 +                || !Objects.equals(a.appLabels, b.appLabels)
 +                || !Objects.equals(a.appBanners, b.appBanners)
 +                || !Objects.equals(a.launchActions, b.launchActions)
-+                || a.festival != b.festival;
++                || a.festival != b.festival
++                || !Objects.equals(a.uiFont, b.uiFont); // layouts are re-inflated with the new font
 +    }
 +
 +    private static String buildCacheKey(boolean mounted, File dir, File file, File revision,
@@ -10908,7 +10958,7 @@ index 0d336c9..4cb81e4 100644
      }
  
      /**
-@@ -815,13 +958,27 @@ final class Config {
+@@ -815,13 +965,27 @@ final class Config {
          File copy = new File(ctx.getFilesDir(), FILE_NAME);
          if (!mounted) return read(copy);
          JSONObject json = read(file);
@@ -10940,7 +10990,7 @@ index 0d336c9..4cb81e4 100644
              }
          }
          return json;
-@@ -856,18 +1013,23 @@ final class Config {
+@@ -856,18 +1020,23 @@ final class Config {
          }
      }
  
@@ -21972,6 +22022,224 @@ index 7111d4a..4318125 100644
 -        c.drawRect(0f, 0f, parent.getWidth(), fade, paint);
      }
  }
+diff --git a/launcher/app/src/main/java/com/gathin/tvhome/UiFont.java b/launcher/app/src/main/java/com/gathin/tvhome/UiFont.java
+index 9cc7ccc..0ef2daa 100644
+--- a/launcher/app/src/main/java/com/gathin/tvhome/UiFont.java
++++ b/launcher/app/src/main/java/com/gathin/tvhome/UiFont.java
+@@ -2,22 +2,211 @@ package com.gathin.tvhome;
+ 
+ import android.content.Context;
+ import android.content.res.Resources;
++import android.content.res.TypedArray;
+ import android.graphics.Typeface;
++import android.os.Build;
++import android.util.AttributeSet;
+ import android.util.TypedValue;
++import android.view.InflateException;
++import android.view.LayoutInflater;
++import android.view.View;
++import android.widget.TextView;
+ 
+ /**
+  * The typeface behind one of the font_* strings in res/values/fonts.xml, for views built in code. The string
+  * points at a bundled font, or, in locales Outfit can't draw (values-vi), names a system family (#833).
++ *
++ * <p>A theme can swap the UI font with "font" in its config.json (ui_font in config.xml): "outfit" (the
++ * default), "manrope" (bundled, SIL OFL 1.1) or "system" (the TV's own sans-serif). Every font_* role keeps its
++ * weight. Views built in code follow through {@link #get} and {@link #family}; layout XML through
++ * {@link #install}, a LayoutInflater factory that is only installed while a non-default font is chosen, so the
++ * default look and its inflation cost stay exactly as they were. A locale that falls back to a system family
++ * keeps that fallback under every choice.
+  */
+ final class UiFont {
++
++    static final String OUTFIT = "outfit";
++    static final String MANROPE = "manrope";
++    static final String SYSTEM = "system";
++
++    /** The theme's font, refreshed whenever Config builds a new configuration; null before the first load. */
++    private static volatile String current;
++
+     private UiFont() {}
+ 
++    /** A known font name, or outfit (the default) for anything else, so a typo never breaks Home. */
++    static String choice(String value) {
++        if (value == null) return OUTFIT;
++        String v = value.trim();
++        if (MANROPE.equalsIgnoreCase(v)) return MANROPE;
++        return SYSTEM.equalsIgnoreCase(v) ? SYSTEM : OUTFIT;
++    }
++
++    /** The system family standing in for a font_* role under "system", matched by the role's weight. */
++    static String systemFamily(String role) {
++        if (role == null) return "sans-serif";
++        switch (role) {
++            case "font_body":       // Outfit's default instance, weight 100
++            case "font_extralight":
++                return "sans-serif-thin";
++            case "font_light":
++                return "sans-serif-light";
++            case "font_medium":
++                return "sans-serif-medium";
++            default:
++                return "sans-serif";
++        }
++    }
++
++    /** The font_* role a bundled Outfit font resource stands for, or null for any other font. */
++    static String roleOfOutfit(String fontEntryName) {
++        if (fontEntryName == null) return null;
++        switch (fontEntryName) {
++            case "outfit":
++                return "font_body";
++            case "outfit_extralight":
++                return "font_extralight";
++            case "outfit_light":
++                return "font_light";
++            case "outfit_regular":
++                return "font_regular";
++            case "outfit_medium":
++                return "font_medium";
++            default:
++                return null;
++        }
++    }
++
++    /** Called by Config for every configuration it builds. */
++    static void remember(String choice) {
++        current = choice(choice);
++    }
++
++    static String current(Context context) {
++        String c = current;
++        if (c == null) {
++            Config.load(context); // remembers the theme's font
++            c = current;
++        }
++        return c == null ? OUTFIT : c;
++    }
++
+     static Typeface get(Context context, int fontString) {
+         Resources res = context.getResources();
+         TypedValue value = new TypedValue();
+         res.getValue(fontString, value, true);
+         String name = String.valueOf(value.string);
+-        if (name.startsWith("res/")) return res.getFont(value.resourceId);
+-        return Typeface.create(name, Typeface.NORMAL);
++        if (!name.startsWith("res/")) return Typeface.create(name, Typeface.NORMAL); // locale fallback
++        Typeface themed = themed(context, res.getResourceEntryName(fontString));
++        return themed != null ? themed : res.getFont(value.resourceId);
++    }
++
++    /**
++     * For views that name a system family themselves ("sans-serif-medium"): that family under the default font,
++     * or the theme's font for the given font_* role once a theme picks one.
++     */
++    static Typeface family(Context context, String family, int fontString) {
++        if (OUTFIT.equals(current(context))) return Typeface.create(family, Typeface.NORMAL);
++        return get(context, fontString);
++    }
++
++    private static Typeface themed(Context context, String role) {
++        String choice = current(context);
++        if (role == null || OUTFIT.equals(choice)) return null;
++        if (SYSTEM.equals(choice)) return Typeface.create(systemFamily(role), Typeface.NORMAL);
++        int id = manrope(role);
++        return id == 0 ? null : context.getResources().getFont(id);
++    }
++
++    private static int manrope(String role) {
++        switch (role) {
++            case "font_body":       // Manrope's lightest weight is 200, the nearest to Outfit's 100
++            case "font_extralight":
++                return R.font.manrope_extralight;
++            case "font_light":
++                return R.font.manrope_light;
++            case "font_regular":
++                return R.font.manrope_regular;
++            case "font_medium":
++                return R.font.manrope_medium;
++            default:
++                return 0;
++        }
++    }
++
++    /**
++     * Lets layout XML follow the theme's font: each inflated view whose android:fontFamily (set directly or by its
++     * style) is one of the Outfit roles gets the theme's font for that role. Installs nothing under the default
++     * font. Needs Android 10 (LayoutInflater.createView with a context); older versions keep Outfit in layouts.
++     */
++    static void install(LayoutInflater inflater, Context context) {
++        if (inflater == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return;
++        if (OUTFIT.equals(current(context))) return;
++        try {
++            inflater.setFactory2(new Factory(inflater));
++        } catch (IllegalStateException alreadySet) {
++            // Another factory owns this inflater; its views keep the font from their XML.
++        }
++    }
++
++    private static final class Factory implements LayoutInflater.Factory2 {
++        /** The packages PhoneLayoutInflater tries for an unqualified tag. */
++        private static final String[] PREFIXES = {"android.widget.", "android.view.", "android.webkit."};
++        private static final int[] FONT_ATTR = {android.R.attr.fontFamily};
++
++        private final LayoutInflater inflater;
++
++        Factory(LayoutInflater inflater) {
++            this.inflater = inflater;
++        }
++
++        @Override
++        public View onCreateView(View parent, String name, Context context, AttributeSet attrs) {
++            String role = roleOf(context, attrs);
++            if (role == null) return null;
++            Typeface face = themed(context, role);
++            if (face == null) return null;
++            View view = create(name, context, attrs);
++            if (view instanceof TextView) ((TextView) view).setTypeface(face);
++            return view; // null lets the inflater create the view the normal way
++        }
++
++        @Override
++        public View onCreateView(String name, Context context, AttributeSet attrs) {
++            return onCreateView(null, name, context, attrs);
++        }
++
++        /** The Outfit role behind the view's fontFamily; null when it has none or names anything else. */
++        private static String roleOf(Context context, AttributeSet attrs) {
++            TypedArray a = context.obtainStyledAttributes(attrs, FONT_ATTR);
++            try {
++                TypedValue v = a.peekValue(0);
++                if (v == null || v.resourceId == 0) return null;
++                Resources res = context.getResources();
++                if (!"font".equals(res.getResourceTypeName(v.resourceId))) return null;
++                return roleOfOutfit(res.getResourceEntryName(v.resourceId));
++            } catch (Resources.NotFoundException e) {
++                return null;
++            } finally {
++                a.recycle();
++            }
++        }
++
++        private View create(String name, Context context, AttributeSet attrs) {
++            if (name.indexOf('.') >= 0) return tryCreate(name, null, context, attrs);
++            for (String prefix : PREFIXES) {
++                View view = tryCreate(name, prefix, context, attrs);
++                if (view != null) return view;
++            }
++            return null;
++        }
++
++        private View tryCreate(String name, String prefix, Context context, AttributeSet attrs) {
++            try {
++                return inflater.createView(context, name, prefix, attrs);
++            } catch (ClassNotFoundException | InflateException e) {
++                return null;
++            }
++        }
+     }
+ }
 diff --git a/launcher/app/src/main/java/com/gathin/tvhome/WallpaperMood.java b/launcher/app/src/main/java/com/gathin/tvhome/WallpaperMood.java
 index a6f6979..573118a 100644
 --- a/launcher/app/src/main/java/com/gathin/tvhome/WallpaperMood.java
@@ -25035,7 +25303,7 @@ index 8df8e9d..fec8106 100644
          android:orientation="vertical" />
  </LinearLayout>
 diff --git a/launcher/app/src/main/res/values/config.xml b/launcher/app/src/main/res/values/config.xml
-index a32a106..543cf01 100644
+index a32a106..26607bb 100644
 --- a/launcher/app/src/main/res/values/config.xml
 +++ b/launcher/app/src/main/res/values/config.xml
 @@ -18,10 +18,10 @@
@@ -25105,6 +25373,18 @@ index a32a106..543cf01 100644
      <!-- The clock screensaver's slow coloured glow behind the clock. false leaves the clock and date alone on plain black
           (OLED panels); they still move every minute. Ignored while clock_wallpaper shows a picture. Can also be set
           with "clock_glow" in a theme. -->
+@@ -560,6 +565,11 @@
+          faint outer glow), rim (the crisp rim alone, no sheen, fill or glow, for a quiet focus over a wallpaper) or
+          halo (the rim with a lighter outer glow). Can also be set with "glass_style": "rim" in a theme's config.json. -->
+     <string name="glass_style" translatable="false">glass</string>
++    <!-- The UI font: outfit (the default), manrope (bundled, SIL OFL 1.1: a softer, more open geometric sans) or
++         system (the TV's own sans-serif). Each font_* role (res/values/fonts.xml) keeps its weight; see UiFont.
++         A locale that falls back to a system family (values-vi) keeps it. Can also be set with "font": "manrope"
++         in a theme's config.json; a change rebuilds Home. -->
++    <string name="ui_font" translatable="false">outfit</string>
+ 
+     <!-- Tiles drawn from the app's icon and name instead of its banner (for banners that crop badly). -->
+     <string-array name="icon_tiles" translatable="false">
 diff --git a/launcher/app/src/main/res/values/styles.xml b/launcher/app/src/main/res/values/styles.xml
 index 2508912..296c9fb 100644
 --- a/launcher/app/src/main/res/values/styles.xml

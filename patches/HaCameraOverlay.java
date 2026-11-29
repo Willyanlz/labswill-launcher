@@ -134,7 +134,7 @@ final class HaCameraOverlay {
         titleView.setTextColor(Color.WHITE);
         titleView.setTextSize(14f);
         titleView.setSingleLine(true);
-        titleView.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        titleView.setTypeface(UiFont.family(titleView.getContext(), "sans-serif-medium", R.string.font_medium));
         header.addView(titleView, new LinearLayout.LayoutParams(0, -2, 1f));
 
         counterPill = new TextView(activity);
@@ -149,7 +149,7 @@ final class HaCameraOverlay {
         timeView = new TextView(activity);
         timeView.setTextColor(0xB8DCE8F8);
         timeView.setTextSize(12f);
-        timeView.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        timeView.setTypeface(UiFont.family(timeView.getContext(), "sans-serif-medium", R.string.font_medium));
         header.addView(timeView, new LinearLayout.LayoutParams(-2, -2));
 
         LinearLayout.LayoutParams headLp = new LinearLayout.LayoutParams(-1, -2);

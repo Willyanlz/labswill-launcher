@@ -105,7 +105,7 @@ final class DiscoverDialog {
         title.setText(R.string.discover_title);
         title.setTextColor(Color.WHITE);
         title.setTextSize(22f);
-        title.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        title.setTypeface(UiFont.family(title.getContext(), "sans-serif-medium", R.string.font_medium));
         ExpressiveGlass.applyLuminousTitle(title, density, false);
         header.addView(title, new LinearLayout.LayoutParams(0, -2, 1f));
 
@@ -401,7 +401,7 @@ final class DiscoverDialog {
         title.setText(item.title);
         title.setTextColor(Color.WHITE);
         title.setTextSize(13.5f);
-        title.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        title.setTypeface(UiFont.family(title.getContext(), "sans-serif-medium", R.string.font_medium));
         title.setSingleLine(true);
         title.setEllipsize(TextUtils.TruncateAt.END);
         meta.addView(title);
@@ -515,7 +515,7 @@ final class DiscoverDialog {
             badge.setText(pick.serviceLabel);
             badge.setTextColor(Color.WHITE);
             badge.setTextSize(10.5f);
-            badge.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+            badge.setTypeface(UiFont.family(badge.getContext(), "sans-serif-medium", R.string.font_medium));
             badge.setPadding(dp(8), dp(3), dp(8), dp(3));
             GradientDrawable bBg = new GradientDrawable();
             bBg.setCornerRadius(10f * density);
@@ -540,7 +540,7 @@ final class DiscoverDialog {
         title.setText(pick.title);
         title.setTextColor(Color.WHITE);
         title.setTextSize(13.5f);
-        title.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        title.setTypeface(UiFont.family(title.getContext(), "sans-serif-medium", R.string.font_medium));
         title.setMaxLines(2);
         title.setEllipsize(TextUtils.TruncateAt.END);
         meta.addView(title);
@@ -620,7 +620,7 @@ final class DiscoverDialog {
         tv.setText(text);
         tv.setTextColor(0xD8E8F0FC);
         tv.setTextSize(14f);
-        tv.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        tv.setTypeface(UiFont.family(tv.getContext(), "sans-serif-medium", R.string.font_medium));
         tv.setPadding(dp(4), dp(2), dp(4), dp(4));
         return tv;
     }
@@ -630,7 +630,7 @@ final class DiscoverDialog {
         tv.setText(text);
         tv.setTextColor(ExpressiveGlass.adaptivePillTextColors());
         tv.setTextSize(13f);
-        tv.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        tv.setTypeface(UiFont.family(tv.getContext(), "sans-serif-medium", R.string.font_medium));
         tv.setGravity(Gravity.CENTER);
         tv.setFocusable(true);
         tv.setClickable(true);

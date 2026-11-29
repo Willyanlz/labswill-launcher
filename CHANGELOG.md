@@ -4,6 +4,19 @@ All notable Matcher releases, with an explicit **Feature → Files Map** so user
 
 ---
 
+## Unreleased — Theme UI Font Option (`font`: Manrope / System)
+
+- **Selectable UI font (`"font"` in a theme's `config.json`, `ui_font` in `config.xml`):** `outfit` (default, unchanged), `manrope` (bundled variable font, SIL OFL 1.1) or `system` (the TV's own sans-serif). Every `font_*` role (`font_extralight` / `light` / `regular` / `medium` / `body`) keeps its weight, so Home's clock, greeting & date, tiles, Settings, Control Center, all glass modals and the Clock screensaver switch together.
+- **Zero cost by default:** layout XML follows through a `LayoutInflater.Factory2` that `UiFont.install()` adds (from `TvHomeApp` before each Activity's `onCreate`, and in `ClockDream`) **only while a non-default font is chosen**. Code-built text routes through `UiFont.get()` / `UiFont.family()`; the 25 former `Typeface.create("sans-serif-medium")` calls keep exactly that font under the default. A font change triggers a structural Home rebuild; locales that fall back to a system family (`values-vi`) keep it. Switching layout XML needs Android 10+.
+- **Unit tests:** `UiFontTest` (name parsing, role ↔ weight mapping, and that every `font_*` role in `fonts.xml` has a Manrope weight); `386/386` JVM tests green.
+
+### Feature → Files Map (Unreleased)
+| Feature (for Path D cherry-picking) | Files in `patches/` | Add-ons affected? |
+|---|---|---|
+| **Theme UI Font Option** | `UiFont.java` (new in `patches/`), `Config.java`, `TvHomeApp.java`, `ClockDream.java`, `launcher-config.xml`, `DiscoverDialog.java`, `LauncherFeatureSettings.java`, `QrSetupDialog.java`, `HaCameraOverlay.java`, `RemoteMapperDialog.java`, `UiFontTest.java`, `manrope.ttf`, `manrope_extralight.xml`, `manrope_light.xml`, `manrope_regular.xml`, `manrope_medium.xml`, `MANROPE-OFL.txt`, `appletv-frosted-glass.patch` (+ `apply-setup.ps1` file lists) | No (add-ons keep their own fonts) |
+
+---
+
 ## `v1.2.1` — Picsum.photos Web Wallpapers, Sharp Nested Menu Mode, Seamless Tiered Live Reload, Smooth 60 FPS Dock Color Glides & Mirror Control Center Collapse
 
 ### Highlights
