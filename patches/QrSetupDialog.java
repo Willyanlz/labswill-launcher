@@ -63,7 +63,7 @@ final class QrSetupDialog {
         title.setText(R.string.qr_setup_title);
         title.setTextColor(Color.WHITE);
         title.setTextSize(20f);
-        title.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        title.setTypeface(UiFont.family(title.getContext(), "sans-serif-medium", R.string.font_medium));
         ExpressiveGlass.applyLuminousTitle(title, d, false);
         box.addView(title);
 
@@ -156,7 +156,7 @@ final class QrSetupDialog {
         closeBtn.setText(R.string.close);
         closeBtn.setTextColor(Color.WHITE);
         closeBtn.setTextSize(15f);
-        closeBtn.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        closeBtn.setTypeface(UiFont.family(closeBtn.getContext(), "sans-serif-medium", R.string.font_medium));
         closeBtn.setGravity(Gravity.CENTER);
         closeBtn.setFocusable(true);
         closeBtn.setFocusableInTouchMode(true);

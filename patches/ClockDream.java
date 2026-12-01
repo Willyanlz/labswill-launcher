@@ -21,6 +21,7 @@ public class ClockDream extends DreamService {
         setInteractive(false);   // any key wakes the TV back to where it was
         setFullscreen(true);
         setScreenBright(false);
+        UiFont.install(getWindow().getLayoutInflater(), this);   // the theme's font, as activities get from TvHomeApp
         setContentView(R.layout.dream_clock);
         ClockFormat.apply(getWindow().getDecorView(), Config.load(this).clockFormat);
         scene = new ClockScene(getWindow().getDecorView());

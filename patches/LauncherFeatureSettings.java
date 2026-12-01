@@ -276,7 +276,7 @@ final class LauncherFeatureSettings {
         tv.setTextSize(12.5f);
         tv.setAllCaps(true);
         tv.setLetterSpacing(0.08f);
-        tv.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        tv.setTypeface(UiFont.family(tv.getContext(), "sans-serif-medium", R.string.font_medium));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
         lp.topMargin = dp(18);
         lp.bottomMargin = dp(6);
@@ -311,13 +311,13 @@ final class LauncherFeatureSettings {
         label.setText(labelRes);
         label.setTextColor(Color.WHITE);
         label.setTextSize(15f);
-        label.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        label.setTypeface(UiFont.family(label.getContext(), "sans-serif-medium", R.string.font_medium));
         row.addView(label, new LinearLayout.LayoutParams(0, -2, 1f));
 
         TextView value = new TextView(activity);
         value.setTextColor(0xCC93C5FD);
         value.setTextSize(13.5f);
-        value.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        value.setTypeface(UiFont.family(value.getContext(), "sans-serif-medium", R.string.font_medium));
         row.addView(value, new LinearLayout.LayoutParams(-2, -2));
 
         Runnable update = () -> {
@@ -448,7 +448,7 @@ final class LauncherFeatureSettings {
         title.setText(R.string.fs_updates_title);
         title.setTextColor(Color.WHITE);
         title.setTextSize(20f);
-        title.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        title.setTypeface(UiFont.family(title.getContext(), "sans-serif-medium", R.string.font_medium));
         title.setPadding(dp(6), 0, dp(6), dp(4));
         ExpressiveGlass.applyLuminousTitle(title, density, false);
         box.addView(title, new LinearLayout.LayoutParams(-1, -2));
@@ -690,7 +690,7 @@ final class LauncherFeatureSettings {
         lbl.setText(labelText);
         lbl.setTextColor(Color.WHITE);
         lbl.setTextSize(14.5f);
-        lbl.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        lbl.setTypeface(UiFont.family(lbl.getContext(), "sans-serif-medium", R.string.font_medium));
         row.addView(lbl, new LinearLayout.LayoutParams(0, -2, 1f));
 
         if (rightText != null && !rightText.isEmpty()) {
@@ -698,7 +698,7 @@ final class LauncherFeatureSettings {
             r.setText(rightText);
             r.setTextColor(accentRgb != 0 ? (0xFF000000 | accentRgb) : 0xCC93C5FD);
             r.setTextSize(13f);
-            r.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+            r.setTypeface(UiFont.family(r.getContext(), "sans-serif-medium", R.string.font_medium));
             LinearLayout.LayoutParams rLp = new LinearLayout.LayoutParams(-2, -2);
             rLp.leftMargin = dp(10);
             row.addView(r, rLp);
@@ -764,7 +764,7 @@ final class LauncherFeatureSettings {
         title.setText(R.string.fs_glass_material_title);
         title.setTextColor(Color.WHITE);
         title.setTextSize(20f);
-        title.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        title.setTypeface(UiFont.family(title.getContext(), "sans-serif-medium", R.string.font_medium));
         title.setPadding(dp(8), 0, dp(8), dp(10));
         ExpressiveGlass.applyLuminousTitle(title, density, false);
         box.addView(title, new LinearLayout.LayoutParams(-1, -2));
@@ -851,7 +851,7 @@ final class LauncherFeatureSettings {
             t.setText(titles[i]);
             t.setTextColor(Color.WHITE);
             t.setTextSize(15f);
-            t.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+            t.setTypeface(UiFont.family(t.getContext(), "sans-serif-medium", R.string.font_medium));
             col.addView(t);
 
             TextView sub = new TextView(activity);
@@ -869,7 +869,7 @@ final class LauncherFeatureSettings {
                 check.setText("\u2713");
                 check.setTextColor(0xFF4ADE80);
                 check.setTextSize(16f);
-                check.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+                check.setTypeface(UiFont.family(check.getContext(), "sans-serif-medium", R.string.font_medium));
                 LinearLayout.LayoutParams ckLp = new LinearLayout.LayoutParams(-2, -2);
                 ckLp.leftMargin = dp(10);
                 row.addView(check, ckLp);
@@ -926,7 +926,7 @@ final class LauncherFeatureSettings {
         title.setText(R.string.fs_restore_confirm_title);
         title.setTextColor(Color.WHITE);
         title.setTextSize(19f);
-        title.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        title.setTypeface(UiFont.family(title.getContext(), "sans-serif-medium", R.string.font_medium));
         ExpressiveGlass.applyLuminousTitle(title, density, false);
         box.addView(title);
 
@@ -1055,7 +1055,7 @@ final class LauncherFeatureSettings {
         tv.setText(textRes);
         tv.setTextColor(Color.WHITE);
         tv.setTextSize(14.5f);
-        tv.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        tv.setTypeface(UiFont.family(tv.getContext(), "sans-serif-medium", R.string.font_medium));
         tv.setFocusable(true);
         tv.setFocusableInTouchMode(true);
         tv.setClickable(true);
