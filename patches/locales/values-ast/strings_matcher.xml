@@ -154,6 +154,8 @@
     <string name="fs_home_backdrop_blur">Desenfoque del fondu n\'Aniciu</string>
     <string name="fs_nested_menu_blur">Desenfoque de submenús</string>
     <string name="fs_dock_ambient_glow">Resplandor ambiental tres del dock</string>
+    <string name="fs_dock_glow_full">Completu</string>
+    <string name="fs_dock_glow_only">Namás rellumu</string>
     <string name="fs_glass_material">Estilu del vidriu</string>
     <string name="fs_glass_material_title">Escueyi l\'estilu de Liquid Glass</string>
     <string name="glass_style_tonal">Vidriu esmeriláu tonal</string>
@@ -164,11 +166,17 @@
     <string name="glass_style_frost_sub">Vidriu claru nacaráu con testu ya iconos en grafitu escuru</string>
     <string name="glass_style_clear">Cristal tresparente</string>
     <string name="glass_style_clear_sub">Vidriu llixeru d\'alta claridá con refraición óptica intensa nos bordes</string>
+    <string name="glass_style_liquid">Cristal líquidu claru</string>
+    <string name="glass_style_liquid_sub">Cristal tresllúcidu en tola superficie con rellumu lluminosu y refraición nos bordes</string>
     <string name="glass_style_chromatic">Tinte cromáticu</string>
     <string name="glass_style_chromatic_sub">Color intensu Material You del fondu nos paneles y tarxetes interiores</string>
     <string name="glass_style_auto">Automáticu (Día / Nueche)</string>
     <string name="glass_style_auto_sub">Blancu xelu de día, Negru puru al tapecer</string>
     <string name="fs_remote_buttons">Botones del mandu</string>
+    <string name="fs_recents_addons">Complementos en Recientes</string>
+    <string name="fs_recents_addons_hide">Anubríos</string>
+    <string name="fs_recents_addons_cards">Tarxetes de módulu</string>
+    <string name="fs_recents_addons_all">Toos</string>
     <string name="fs_ui_sounds">Soníos suaves de clic na interfaz</string>
     <string name="fs_oled_drift">Desplazamientu de píxeles OLED nel salvapantalles</string>
     <string name="fs_aerial_quality">Calidá de los videos Aerial</string>

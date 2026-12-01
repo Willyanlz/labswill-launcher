@@ -270,7 +270,7 @@ final class WallpaperPlayer {
 
     private void decodeAndCrossfadeAsync(File next, boolean crossfade) {
         if (closed || next == null) return;
-        final boolean crisp = !ExpressiveGlass.isHomeBackdropBlurEnabled();
+        final boolean crisp = ExpressiveGlass.wantsCrispBackdrop();
         final long expectedStamp = fileStamp(next);
         loading = true;
         decoder.execute(() -> {
@@ -324,7 +324,7 @@ final class WallpaperPlayer {
         List<File> playable = playable();
         File first = WallpaperRotation.find(playable, previous);
         if (first == null) first = WallpaperRotation.pick(playable, previous, order, random);
-        boolean crisp = !ExpressiveGlass.isHomeBackdropBlurEnabled();
+        boolean crisp = ExpressiveGlass.wantsCrispBackdrop();
         while (first != null) {
             DecodedWallpaper decoded = decode(first, crisp);
             if (decoded != null) {
@@ -450,7 +450,7 @@ final class WallpaperPlayer {
         }
         if (selected == null || selected.getName().equals(displayed)) return;
         File next = selected;
-        final boolean crisp = !ExpressiveGlass.isHomeBackdropBlurEnabled();
+        final boolean crisp = ExpressiveGlass.wantsCrispBackdrop();
         final long stamp = fileStamp(next);
         loading = true;
         decoder.execute(() -> {

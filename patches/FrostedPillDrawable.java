@@ -192,10 +192,14 @@ final class FrostedPillDrawable extends Drawable {
         shadowRect.offset(0, 3f * density);
         c.drawRoundRect(shadowRect, r + density, r + density, shadow);
 
-        // True frosted-glass backdrop: anti-aliased shared BitmapShader aligned to this pill's exact coordinates in root.
+        // True frosted-glass backdrop (or full-surface Liquid Clear crystal interior when STYLE_LIQUID_CLEAR is active).
         boolean located = host.getWidth() > 0 && root.getWidth() > 0 && root.getHeight() > 0 && locateInRoot(rootPos);
+        int pillRimRgb = accentColor != 0 ? (accentColor & 0x00FFFFFF) : ExpressiveGlass.tonalRimTint(ExpressiveGlass.dynamicSeedRgb());
+        boolean crystalInteriorDrawn = ExpressiveGlass.isLiquidClear()
+                && ExpressiveGlass.isHomeLiquidOpticsEnabled()
+                && drawLiquidPass(c, r, pillRimRgb, true);
         Bitmap blurred = wallpaperPlayer != null ? wallpaperPlayer.blurred() : null;
-        if (located && blurred != null && !blurred.isRecycled()) {
+        if (!crystalInteriorDrawn && located && blurred != null && !blurred.isRecycled()) {
             if (blurred != sharedBackdropBmp || sharedBackdropShader == null) {
                 sharedBackdropBmp = blurred;
                 sharedBackdropShader = new BitmapShader(blurred, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
@@ -294,7 +298,8 @@ final class FrostedPillDrawable extends Drawable {
                 int[] glassCols = ExpressiveGlass.dockGlassColors(style, seed);
                 int bounce = ExpressiveGlass.tonalRimTint(seed);
                 int caustic = style == ExpressiveGlass.STYLE_OBSIDIAN ? 0x0C
-                        : (style == ExpressiveGlass.STYLE_FROST ? 0x28 : 0x18);
+                        : (style == ExpressiveGlass.STYLE_FROST ? 0x28
+                        : (style == ExpressiveGlass.STYLE_LIQUID_CLEAR ? 0x20 : 0x18));
                 int topWithCaustic = blendOverWhite(glassCols[0], caustic);
                 int stop24 = lerpArgb(glassCols[0], glassCols[1], 0.24f / 0.48f);
                 fill.setShader(new LinearGradient(0, rect.top, 0, rect.bottom,
@@ -309,7 +314,8 @@ final class FrostedPillDrawable extends Drawable {
                 } else {
                     outerContrast.setColor(0x32000000);
                     focusedFill.setColor(0x1EFFFFFF);
-                    int topSpec = style == ExpressiveGlass.STYLE_OBSIDIAN ? 0x62FFFFFF : 0x78FFFFFF;
+                    int topSpec = style == ExpressiveGlass.STYLE_OBSIDIAN ? 0x62FFFFFF
+                            : (style == ExpressiveGlass.STYLE_LIQUID_CLEAR ? 0x8AFFFFFF : 0x78FFFFFF);
                     rim.setShader(new LinearGradient(rect.left, rect.top, rect.right, rect.bottom,
                             new int[]{topSpec, 0x24FFFFFF, 0x1AFFFFFF, (0x46 << 24) | bounce},
                             new float[]{0f, 0.35f, 0.70f, 1f}, Shader.TileMode.CLAMP));
@@ -346,6 +352,10 @@ final class FrostedPillDrawable extends Drawable {
 
     /** Draws Layer 2: curved-bezel Liquid Glass edge refraction strictly on the circular/pill outer lip. */
     private boolean drawLiquidRim(Canvas c, float radius, int rimTintRgb) {
+        return drawLiquidPass(c, radius, rimTintRgb, false);
+    }
+
+    private boolean drawLiquidPass(Canvas c, float radius, int rimTintRgb, boolean interiorFill) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || liquidFailed) return false;
         if (!host.isAttachedToWindow()) return false;
         ExpressiveGlass.RefractionBackdrop bg = ExpressiveGlass.homeWallpaperRefraction();
@@ -374,8 +384,9 @@ final class FrostedPillDrawable extends Drawable {
         float w = rect.width();
         float h = rect.height();
         boolean optical = ExpressiveGlass.isHomeLiquidOpticsEnabled();
-        float bezel = Math.min((optical ? 14f : 10.5f) * density, Math.min(w, h) * 0.34f);
-        float refract = Math.min((optical ? 28f : 20f) * density, bezel * 2.0f);
+        boolean crystal = ExpressiveGlass.isLiquidClear();
+        float bezel = Math.min((optical ? 16.5f : 12f) * density, Math.min(w, h) * 0.38f);
+        float refract = Math.min((optical ? 31f : 22f) * density, bezel * 2.0f);
 
         if (rimTintRgb != lastRimRgb) {
             cachedRimR = ((rimTintRgb >> 16) & 0xFF) / 255f;
@@ -395,9 +406,11 @@ final class FrostedPillDrawable extends Drawable {
         liquidShader.setFloatUniform("uBezel", bezel);
         liquidShader.setFloatUniform("uRefract", refract);
         liquidShader.setFloatUniform("uChromatic", (optical ? 3.6f : 2.0f) * density);
-        liquidShader.setFloatUniform("uEdgeClarity", optical ? 0.88f : 0.16f);
-        liquidShader.setFloatUniform("uInteriorFill", 0.0f);
+        liquidShader.setFloatUniform("uEdgeClarity",
+                interiorFill ? 0.0f : (optical ? (crystal ? 0.84f : 0.88f) : 0.16f));
+        liquidShader.setFloatUniform("uInteriorFill", interiorFill ? 2.0f : 0.0f);
         liquidShader.setFloatUniform("uLiquidMode", optical ? 1.0f : 0.0f);
+        liquidShader.setFloatUniform("uCrystalSurface", crystal ? 1.0f : 0.0f);
         liquidShader.setFloatUniform("uSurfaceLight", ExpressiveGlass.isLightGlass() ? 1.0f : 0.0f);
         liquidShader.setFloatUniform("uInteriorDim", ExpressiveGlass.interiorDimForStyle(ExpressiveGlass.glassStyle()));
         liquidShader.setFloatUniform("uRimTint", cachedRimR, cachedRimG, cachedRimB);
@@ -407,7 +420,11 @@ final class FrostedPillDrawable extends Drawable {
         liquidPaint.setShader(null);
         liquidPaint.setShader(liquidShader);
         liquidPaint.setAlpha(liquidAlpha);
-        ExpressiveGlass.drawBezelRing(c, rect.left, rect.top, rect.right, rect.bottom, radius, bezel, liquidPaint);
+        if (interiorFill) {
+            c.drawRect(rect, liquidPaint);
+        } else {
+            ExpressiveGlass.drawBezelRing(c, rect.left, rect.top, rect.right, rect.bottom, radius, bezel, liquidPaint);
+        }
         return true;
     }
 

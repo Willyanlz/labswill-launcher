@@ -139,7 +139,7 @@ This repository (**Matcher**) packages a heavily upgraded Apple tvOS 26–inspir
 ## 5. Build, Test & Verify Commands
 
 ```powershell
-# 1. Run all 382 JVM unit tests + build release launcher APK
+# 1. Run all 389 JVM unit tests + build release launcher APK
 $env:JAVA_HOME = (Get-ChildItem .\toolchain\jdk\jdk-17* -Directory | Select-Object -First 1).FullName
 $env:ANDROID_HOME = "$PWD\toolchain\android-sdk"
 Push-Location .\cleanyourtv\launcher
@@ -159,7 +159,7 @@ git -C .\cleanyourtv diff --binary --output="$PWD\patches\appletv-frosted-glass.
 
 - Always write PowerShell-generated files as **UTF-8 without BOM** (`New-Object System.Text.UTF8Encoding($false)`).
 - Never commit device dumps, serial numbers, personal LAN IPs, or personal API tokens.
-- **Release-pinned visual gallery:** Screenshots live in `docs/gallery/v<release>/` and are indexed in `docs/GALLERY.md` (plus hero previews in `README.md` / `docs/README-cs.md`) explicitly tagged with the release version (`v1.1.2`, preserving the 43-screen `v1.1.1` full reference set). When shipping a future UI-changing release, capture new/changed screens into `docs/gallery/v<new-release>/`, anonymize any personal city/IP/SSID, and update the gallery release tag so screenshots never go silently stale.
+- **Release-pinned visual gallery:** Screenshots live in `docs/gallery/v<release>/` and are indexed in `docs/GALLERY.md` (plus hero previews in `README.md` / `docs/README-cs.md`) explicitly tagged with the release version (`v1.2.2`, preserving the `v1.1.2` and 43-screen `v1.1.1` reference sets). When shipping a future UI-changing release, capture new/changed screens into `docs/gallery/v<new-release>/`, anonymize any personal city/IP/SSID, and update the gallery release tag so screenshots never go silently stale.
 
 ---
 

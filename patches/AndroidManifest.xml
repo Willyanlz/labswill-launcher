@@ -95,7 +95,7 @@
 
     <application
         android:name=".TvHomeApp"
-        android:label="@string/app_name"
+        android:label="@string/matcher_app_name"
         android:icon="@mipmap/ic_launcher"
         android:banner="@drawable/banner"
         android:theme="@style/Theme.TvHome"

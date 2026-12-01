@@ -1,42 +1,46 @@
+<p align="center">
+  <img src="docs/gallery/v1.2.2/00-matcher-banner.jpg" alt="Matcher — Liquid Glass Android TV Launcher" width="760" />
+</p>
+
 # Matcher — Liquid Glass Android TV / Google TV Experience
 
 **Matcher** is an ad-free, Apple tvOS 26–inspired Liquid Glass launcher, modular add-on suite, and automated deployment kit for **Android TV / Google TV** (Android 13/14+, built on top of [CleanYourTV](https://github.com/Gathin23/cleanyourtv)).
 
-Designed to run smoothly even on 2 GB RAM streaming boxes (reference device: **Xiaomi TV Box S 3rd Gen**, `MiTV-AFMU0`, Android 14 / SDK 34), Matcher turns Google TV into a fast, clutter-free living-room interface with optical frosted glass refraction, system-wide overlays, smart-home controls, and zero sponsored home-screen ads.
+Designed to run smoothly even on 2 GB RAM streaming boxes (reference device: **Xiaomi TV Box S 3rd Gen**, `MiTV-AFMU0`, Android 14 / SDK 34), Matcher turns Google TV into a fast, clutter-free living-room interface with optical Liquid Glass refraction, system-wide overlays, smart-home controls, and zero sponsored home-screen ads.
 
 > **Documentation hub:**
 > - **Incremental Updates (Users & AI Agents — Skip Debloat!):** [`UPDATE.md`](UPDATE.md) & [`CHANGELOG.md`](CHANGELOG.md)
-> - **Visual Gallery (`v1.1.2` — 4 Sharp Home shots + 43 `v1.1.1` full-UI shots):** [`docs/GALLERY.md`](docs/GALLERY.md)
+> - **Visual Gallery (`v1.2.2` — 7 Liquid Clear shots + `v1.1.2` + 43 `v1.1.1` full-UI shots):** [`docs/GALLERY.md`](docs/GALLERY.md)
 > - **Users (Czech guide):** [`docs/README-cs.md`](docs/README-cs.md)
 > - **Contributors & Translators:** [`CONTRIBUTING.md`](CONTRIBUTING.md)
 > - **AI Coding Agents:** [`AGENTS.md`](AGENTS.md) and [`SKILL.md`](SKILL.md)
 
 ---
 
-## Visual Showcase (`v1.1.2`)
+## Visual Showcase (`v1.2.2` — *Liquid Clear* & New UI)
 
-[![Gallery Release](https://img.shields.io/badge/Gallery-v1.1.2_(47_Screenshots)-38BDF8?style=flat-square)](docs/GALLERY.md)
+[![Gallery Release](https://img.shields.io/badge/Gallery-v1.2.2_(54_Screenshots)-38BDF8?style=flat-square)](docs/GALLERY.md)
 
-| New in `v1.1.2` — Sharp Home + Crisp `960×540` Control Center | New in `v1.1.2` — Live *Home Backdrop Blur* Toggle |
+| New in `v1.2.2` — *Liquid Clear* Home, Dock & Right-Aligned Dots | New in `v1.2.2` — *Liquid Clear* Open Folder Over Sharp Home |
 |---|---|
-| ![Sharp Home Control Center](docs/gallery/v1.1.2/03-sharp-home-control-center.jpg) | ![Home Backdrop Blur Toggle](docs/gallery/v1.1.2/04-sharp-home-settings-toggle.jpg) |
+| ![Liquid Clear Home Screen](docs/gallery/v1.2.2/01-home-liquid-clear.jpg) | ![Liquid Clear Folder Modal](docs/gallery/v1.2.2/02-folder-liquid-clear.jpg) |
 
-| Home Screen (`v1.1.2` Crisp Dock & Top Pills) | Tile Context Menu Over 100% Sharp Home |
+| New in `v1.2.2` — *Liquid Clear* Control Center & Media Player | New in `v1.2.2` — 7-Style Glass Picker (Nested Crystal Over Settings) |
 |---|---|
-| ![Sharp Home Screen](docs/gallery/v1.1.2/01-sharp-home-dock-and-pills.jpg) | ![Tile Context Menu Over Sharp Home](docs/gallery/v1.1.2/02-sharp-home-tile-context-menu.jpg) |
+| ![Liquid Clear Control Center](docs/gallery/v1.2.2/03-control-center-liquid-clear.jpg) | ![7-Style Glass Picker](docs/gallery/v1.2.2/07-glass-style-picker.jpg) |
 
-| App Library + Material 3 Expressive Nested Blur | 4K Aerial Ambient Screensaver |
+| New in `v1.2.2` — Clean Recents Switcher (Add-ons Filtered) | 4K Aerial Ambient Screensaver |
 |---|---|
-| ![App Library Nested Blur](docs/gallery/v1.1.1/16-app-library-nested-menu.jpg) | ![Ambient Aerial Screensaver](docs/gallery/v1.1.1/20-ambient-aerial-screensaver.jpg) |
+| ![Clean Recents Switcher](docs/gallery/v1.2.2/04-recents-clean.jpg) | ![Ambient Aerial Screensaver](docs/gallery/v1.1.1/20-ambient-aerial-screensaver.jpg) |
 
-👉 **[Explore the full `v1.1.2` Photo Gallery (all 47 screens, submenus, quick bars & add-ons) → `docs/GALLERY.md`](docs/GALLERY.md)**
+👉 **[Explore the full `v1.2.2` Photo Gallery (all 54 screens, submenus, quick bars & add-ons) → `docs/GALLERY.md`](docs/GALLERY.md)**
 
 ---
 
 ## Highlights & Features
 
-### 1. Real-Time Liquid Glass 2.0, 6-Style Glass Material System & 60 FPS Engine
-- **6-Preset Glass Material Design System (`v1.2.0` + `v1.2.1`):** Switch live in *Launcher Settings → Glass style* between **Frosted Tonal**, **Pure Black (OLED)**, **Frost White** (full light-glass inversion with dark graphite text, dark icons & dark Fresnel focus ring), **Clear Crystal**, **Chromatic Tint (Material You)**, and **Auto (Day / Night)** — synchronized live across Home, Dock, top circular pills, all overlays/menus, and all 8 modular add-ons (`GlassKit`), with live **Dock bar opacity (`30%–100%`)** tuning across every glass style and an instant **Dock ambient glow** toggle.
+### 1. Real-Time Liquid Glass 2.0, 7-Style Glass Material System & 60 FPS Engine
+- **7-Preset Glass Material Design System (`v1.2.0` – `v1.2.2`):** Switch live in *Launcher Settings → Glass style* between **Frosted Tonal**, **Pure Black (OLED)**, **Frost White** (full light-glass inversion with dark graphite text, dark icons & dark Fresnel focus ring), **Clear Crystal**, **Liquid Clear** *(new in `v1.2.2` — full-surface crystal glass with 4-tap RGSS optical transparency on Dock & pills, softer blur balance, and curved edge refraction across every modal & add-on)*, **Chromatic Tint (Material You)**, and **Auto (Day / Night)** — synchronized live across Home, Dock, top circular pills, all overlays/menus, and all 8 modular add-ons (`GlassKit`), with live **Dock bar opacity (`30%–100%`)**, **3-mode Dock ambient glow** (*Full / Glow only / Off* controlling both radial glow and blurred tile/folder artwork wash), and **theme UI fonts** (`outfit` / `manrope` / `system`).
 - **4-Layer Optical Refraction & Locked 60 FPS Dock (`v1.2.0` + `v1.2.1`):** Custom Android 13/14 AGSL `RuntimeShader` (`ExpressiveGlass`) renders curved meniscus refraction with 5-tap corner-weighted RGB prism dispersion, dark-TV highlight protection, and directional Fresnel speculars across all 4 tiers: Wallpaper/HeroArt (Layer 0) → Hardware-cached `DockBackdropView` + dedicated `DockTintOverlayView` (`420 ms` cubic S-curve color glides & scroll-clipped `TopFade` sync), Top Pills & Clock (Layer 1) → Modals, Overlays & Add-ons (Layer 2) → Nested Context Menus & Pickers (Layer 3 via `nestedRefraction`). Asynchronous `O(W·H)` `HeroArt` blur + `LAYER_TYPE_HARDWARE` Dock caching keep D-pad focus glides locked at **60 FPS (0.00% jank)** on 2 GB RAM Mali-G31 TV boxes.
 - **Optional Sharp Home Mode, Nested Menu Blur Toggle & Global Liquid Glass Optics (`v1.1.2` + `v1.2.1`):** Toggle **Home backdrop blur** off in *Launcher Settings* to keep Home 100% razor-sharp (0% dim), and independently toggle **Nested menu blur** (`nested_menu_blur`) to keep parent modals 100% sharp behind Layer-3 context menus and sub-dialogs. Floating panels and nested popups automatically engage **GPU `RenderNode`-cached opaque frosted interior blur** (`uInteriorFill = 1.0f` — locked 60 FPS, zero bleed-through) paired with **untouched crisp `960×540` / `640×360` optical rim refraction** across modals, Dock, top-right pills, beveled clock, and all 8 glass add-ons. The renamed **Liquid Glass optics** toggle now applies globally across the launcher, all 8 add-ons, and Brightness / Sleep Timer floating quick bars.
 - **Random Web Wallpapers (`picsum.photos`), 3-Tier Seamless Reload & Full 16-Grid Layout Fit (`v1.2.1`):** Pick **Random web photo (Picsum)** right in *Launcher Settings → Wallpaper* (or Phone QR Web Editor) for automatic hourly 1920×1080 CC0/Unsplash photography with offline Frame-0 caching, and zero stale refraction when switching to *No wallpaper*. Settings and wallpaper changes hot-reload in place with zero black flicker (Tier 1), layout changes crossfade seamlessly preserving exact tile focus (Tier 2), all **16** `4–7 cols × 0–3 rows below dock` layouts fit 1080p cleanly without clipping, *Module Cards* cleanly hide add-on icons across both Home and App Library, Control Center *Settings* collapses symmetrically, and post-OTA `ServiceRepair` automatically re-binds Accessibility services on Android 14.
@@ -49,8 +53,8 @@ Designed to run smoothly even on 2 GB RAM streaming boxes (reference device: **X
 ### 2. Apple tvOS-Style System Overlays (Accessible Over Any App)
 - **Control Center** *(Hold Home ~0.55 s or Gear button)*: Media controls, Brightness, Sleep Timer, Quiet Hours, Good Night scene, Bluetooth / Headphones, Aerial Video Screensaver, Home Assistant smart-home & live camera grid, and direct jumps to App Library, Discover, Recents, Settings, and Standby.
 - **App Library** *(Apps key)*: Full sortable grid of all installed apps, keeping the Home screen clean and minimal.
-- **App Switcher / Recents** *(Hold Back ~0.5 s)*: Horizontal card carousel with swipe/OK app switching and force-stop management.
-- **Folders** *(Hold OK on any tile → Add to folder)*: Multi-app glass folders with instant *Add apps*, *Rename*, *Reorder*, *Move to another folder*, and *Dissolve*.
+- **App Switcher / Recents** *(Hold Back ~0.5 s)*: Horizontal card carousel with swipe/OK app switching, force-stop management, and a 3-mode **Add-ons in Recents** filter (*Hidden / Module cards / Show all*).
+- **Folders** *(Hold OK on any tile → Add to folder)*: Multi-app glass folders with instant *Add apps*, *Rename*, *Reorder*, *Move to another folder*, *Dissolve*, and clean right-aligned folder counts & dock dots across all `0–3` row grids.
 - **Media Mini-Player** *(Spinning Vinyl disc in top bar)*: Multi-session switcher, album art, live scrubbable seek bar, and zero-flicker opening.
 - **Ambient & 4K HEVC Aerial Video Screensaver:** Apple TV 4K HEVC Aerial streams (with automatic 1080p SDR fallback), favorite loop pinning (`★`), live time/date, Open-Meteo local weather + sunrise/sunset, Now Playing card, optional OLED pixel drift, and one-press launch.
 
@@ -69,7 +73,7 @@ Designed to run smoothly even on 2 GB RAM streaming boxes (reference device: **X
 - **Crash-Loop Recovery Watchdog** (`CrashWatchdog`) & **1-Click Stock Launcher Restore** via loopback ADB (`LocalAdbClient`) respecting Android 14 safe restore ordering.
 
 ### 5. Modular Glass Add-ons (8 Included by Default, 40+ Available Upstream)
-All 8 default add-ons ship with **all 31 locales** (matching the launcher) and share [`GlassKit.java`](patches/addons/brightness/app/src/main/java/io/github/maxhayim/brightness/GlassKit.java) (`Theme.GlassOverlay` + Liquid Glass 2.0 AGSL + 6 Glass Styles + 2-`RenderNode` Material 3 Expressive nested blur + living Fresnel focus ring):
+All 8 default add-ons ship with **all 31 locales** (matching the launcher) and share [`GlassKit.java`](patches/addons/brightness/app/src/main/java/io/github/maxhayim/brightness/GlassKit.java) (`Theme.GlassOverlay` + Liquid Glass 2.0 AGSL + 7 Glass Styles incl. *Liquid Clear* + 2-`RenderNode` Material 3 Expressive nested blur + living Fresnel focus ring):
 1. **Brightness** — Dim screen below TV hardware minimum + warm night filter + floating quick bar.
 2. **Sleep Timer** — 15–120 min timer, weekly wake/sleep schedule, exclusion dates, HDMI-CEC standby + quick bar.
 3. **Headphones** — Battery level + auto-pause & mute TV speakers when Bluetooth headphones disconnect.

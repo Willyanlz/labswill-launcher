@@ -113,11 +113,14 @@ final class LauncherFeatureSettings {
                     ExpressiveGlass.setNestedMenuBlurEnabled(v);
                 });
         final boolean themeAmbientGlowDefault = Config.load(activity).ambientGlow;
-        addToggleRow(R.string.fs_dock_ambient_glow,
-                () -> FeaturePrefs.isDockAmbientGlowEnabled(activity, themeAmbientGlowDefault),
-                v -> {
-                    FeaturePrefs.setDockAmbientGlowEnabled(activity, v);
-                    MainActivity.applyDockAmbientGlowPreference(v);
+        addActionRow(R.string.fs_dock_ambient_glow,
+                () -> dockGlowLabel(FeaturePrefs.dockAmbientGlowMode(activity, themeAmbientGlowDefault)),
+                () -> {
+                    String next = FeaturePrefs.nextDockAmbientGlowMode(
+                            FeaturePrefs.dockAmbientGlowMode(activity, themeAmbientGlowDefault));
+                    FeaturePrefs.setDockAmbientGlowMode(activity, next);
+                    MainActivity.applyDockAmbientGlowPreference(next);
+                    refresh();
                 });
         addActionRow(R.string.fs_glass_material,
                 () -> glassMaterialLabel(FeaturePrefs.glassMaterial(activity)),
@@ -130,6 +133,13 @@ final class LauncherFeatureSettings {
             activeDialog = RemoteMapperDialog.show(
                     activity, density, animations, reducedMotion, this::refresh, onBlurParent);
         });
+        addActionRow(R.string.fs_recents_addons,
+                () -> recentsAddonsLabel(FeaturePrefs.recentsAddonsMode(activity)),
+                () -> {
+                    String next = FeaturePrefs.nextRecentsAddonsMode(FeaturePrefs.recentsAddonsMode(activity));
+                    FeaturePrefs.setRecentsAddonsMode(activity, next);
+                    refresh();
+                });
         addToggleRow(R.string.fs_ui_sounds,
                 () -> FeaturePrefs.isUiSoundsEnabled(activity),
                 v -> {
@@ -716,10 +726,33 @@ final class LauncherFeatureSettings {
         return row;
     }
 
+    private String dockGlowLabel(String mode) {
+        switch (FeaturePrefs.normalizeDockAmbientGlowMode(mode)) {
+            case FeaturePrefs.DOCK_GLOW_SOFT:
+                return activity.getString(R.string.fs_dock_glow_only);
+            case FeaturePrefs.DOCK_GLOW_OFF:
+                return activity.getString(R.string.cc_off);
+            default:
+                return activity.getString(R.string.fs_dock_glow_full);
+        }
+    }
+
+    private String recentsAddonsLabel(String mode) {
+        switch (FeaturePrefs.normalizeRecentsAddonsMode(mode)) {
+            case FeaturePrefs.RECENTS_ADDONS_CARDS:
+                return activity.getString(R.string.fs_recents_addons_cards);
+            case FeaturePrefs.RECENTS_ADDONS_ALL:
+                return activity.getString(R.string.fs_recents_addons_all);
+            default:
+                return activity.getString(R.string.fs_recents_addons_hide);
+        }
+    }
+
     private String glassMaterialLabel(String key) {
         if (FeaturePrefs.GLASS_OBSIDIAN.equals(key)) return activity.getString(R.string.glass_style_obsidian);
         if (FeaturePrefs.GLASS_FROST.equals(key)) return activity.getString(R.string.glass_style_frost);
         if (FeaturePrefs.GLASS_CLEAR.equals(key)) return activity.getString(R.string.glass_style_clear);
+        if (FeaturePrefs.GLASS_LIQUID.equals(key)) return activity.getString(R.string.glass_style_liquid);
         if (FeaturePrefs.GLASS_CHROMATIC.equals(key)) return activity.getString(R.string.glass_style_chromatic);
         if (FeaturePrefs.GLASS_AUTO.equals(key)) return activity.getString(R.string.glass_style_auto);
         return activity.getString(R.string.glass_style_tonal);
@@ -732,6 +765,7 @@ final class LauncherFeatureSettings {
                 FeaturePrefs.GLASS_OBSIDIAN,
                 FeaturePrefs.GLASS_FROST,
                 FeaturePrefs.GLASS_CLEAR,
+                FeaturePrefs.GLASS_LIQUID,
                 FeaturePrefs.GLASS_CHROMATIC,
                 FeaturePrefs.GLASS_AUTO
         };
@@ -740,6 +774,7 @@ final class LauncherFeatureSettings {
                 R.string.glass_style_obsidian,
                 R.string.glass_style_frost,
                 R.string.glass_style_clear,
+                R.string.glass_style_liquid,
                 R.string.glass_style_chromatic,
                 R.string.glass_style_auto
         };
@@ -748,6 +783,7 @@ final class LauncherFeatureSettings {
                 R.string.glass_style_obsidian_sub,
                 R.string.glass_style_frost_sub,
                 R.string.glass_style_clear_sub,
+                R.string.glass_style_liquid_sub,
                 R.string.glass_style_chromatic_sub,
                 R.string.glass_style_auto_sub
         };
@@ -769,12 +805,33 @@ final class LauncherFeatureSettings {
         ExpressiveGlass.applyLuminousTitle(title, density, false);
         box.addView(title, new LinearLayout.LayoutParams(-1, -2));
 
+        android.widget.ScrollView scroll = new android.widget.ScrollView(activity) {
+            @Override
+            protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+                int maxH = dp(436);
+                int hMode = View.MeasureSpec.getMode(heightMeasureSpec);
+                int hSize = View.MeasureSpec.getSize(heightMeasureSpec);
+                int bounded = (hMode == View.MeasureSpec.UNSPECIFIED || hSize > maxH)
+                        ? View.MeasureSpec.makeMeasureSpec(maxH, View.MeasureSpec.AT_MOST)
+                        : heightMeasureSpec;
+                super.onMeasure(widthMeasureSpec, bounded);
+            }
+        };
+        scroll.setVerticalScrollBarEnabled(false);
+        scroll.setVerticalFadingEdgeEnabled(true);
+        scroll.setFadingEdgeLength(dp(18));
+        scroll.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        scroll.setSmoothScrollingEnabled(true);
+        scroll.setFocusable(false);
+        scroll.setDescendantFocusability(ViewGroup.FOCUS_AFTER_DESCENDANTS);
+        FocusRingController.clipScrollContainers(scroll);
         LinearLayout rows = new LinearLayout(activity);
         rows.setOrientation(LinearLayout.VERTICAL);
         rows.setClipChildren(false);
         rows.setClipToPadding(false);
         rows.setPadding(dp(4), dp(2), dp(4), dp(4));
-        box.addView(rows, new LinearLayout.LayoutParams(-1, -2));
+        scroll.addView(rows, new FrameLayout.LayoutParams(-1, -2));
+        box.addView(scroll, new LinearLayout.LayoutParams(-1, -2));
 
         final Dialog dlg = new Dialog(activity);
         dlg.requestWindowFeature(Window.FEATURE_NO_TITLE);
@@ -784,6 +841,7 @@ final class LauncherFeatureSettings {
         final Runnable[] dismissRunner = new Runnable[1];
 
         FrameLayout ringHost = FocusRingController.wrapPopup(box, density, animations, reducedMotion);
+        FocusRingController.clipScrollContainers(scroll);
         FrameLayout keyHost = new FrameLayout(activity) {
             @Override
             public boolean dispatchKeyEvent(KeyEvent event) {

@@ -154,6 +154,8 @@
     <string name="fs_home_backdrop_blur">홈 배경 블러</string>
     <string name="fs_nested_menu_blur">중첩 메뉴 블러</string>
     <string name="fs_dock_ambient_glow">독 배경 주변광</string>
+    <string name="fs_dock_glow_full">전체</string>
+    <string name="fs_dock_glow_only">광채만</string>
     <string name="fs_glass_material">글래스 스타일</string>
     <string name="fs_glass_material_title">Liquid Glass 스타일 선택</string>
     <string name="glass_style_tonal">프로스트 토널</string>
@@ -164,11 +166,17 @@
     <string name="glass_style_frost_sub">다크 그라파이트 텍스트와 아이콘이 조화된 진주빛 밝은 글래스</string>
     <string name="glass_style_clear">클리어 크리스탈</string>
     <string name="glass_style_clear_sub">선명한 광학 테두리 굴절이 돋보이는 투명하고 가벼운 글래스</string>
+    <string name="glass_style_liquid">리퀴드 클리어</string>
+    <string name="glass_style_liquid_sub">은은한 광택과 광학 테두리 굴절이 적용된 전면 투명 크리스털 유리</string>
     <string name="glass_style_chromatic">크로매틱 틴트</string>
     <string name="glass_style_chromatic_sub">패널과 내부 카드 전반에 풍부한 Material You 배경화면 색상 적용</string>
     <string name="glass_style_auto">자동 (주간 / 야간)</string>
     <string name="glass_style_auto_sub">낮에는 프로스트 화이트, 일몰 후에는 퓨어 블랙</string>
     <string name="fs_remote_buttons">리모컨 버튼</string>
+    <string name="fs_recents_addons">최근 앱에 애드온 표시</string>
+    <string name="fs_recents_addons_hide">숨김</string>
+    <string name="fs_recents_addons_cards">모듈 카드 기준</string>
+    <string name="fs_recents_addons_all">모두</string>
     <string name="fs_ui_sounds">부드러운 UI 클릭음</string>
     <string name="fs_oled_drift">OLED 화면 보호기 픽셀 시프트</string>
     <string name="fs_aerial_quality">항공 영상 화질</string>

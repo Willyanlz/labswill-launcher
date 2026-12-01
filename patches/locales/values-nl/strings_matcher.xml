@@ -154,6 +154,8 @@
     <string name="fs_home_backdrop_blur">Achtergrondvervaging op Home</string>
     <string name="fs_nested_menu_blur">Vervaging van submenu\'s</string>
     <string name="fs_dock_ambient_glow">Gekleurde gloed achter het dock</string>
+    <string name="fs_dock_glow_full">Volledig</string>
+    <string name="fs_dock_glow_only">Alleen gloed</string>
     <string name="fs_glass_material">Glasstijl</string>
     <string name="fs_glass_material_title">Kies Liquid Glass-stijl</string>
     <string name="glass_style_tonal">Mat getint</string>
@@ -164,11 +166,17 @@
     <string name="glass_style_frost_sub">Helder parelmoerglas met donkere grafiettekst en -iconen</string>
     <string name="glass_style_clear">Helder kristal</string>
     <string name="glass_style_clear_sub">Luchtig, kristalhelder glas met krachtige optische randbreking</string>
+    <string name="glass_style_liquid">Helder vloeibaar glas</string>
+    <string name="glass_style_liquid_sub">Helder kristalglas over het hele oppervlak met subtiele glans en randbreking</string>
     <string name="glass_style_chromatic">Chromatische tint</string>
     <string name="glass_style_chromatic_sub">Rijke Material You-achtergrondkleur op panelen en binnenkaarten</string>
     <string name="glass_style_auto">Automatisch (Dag / Nacht)</string>
     <string name="glass_style_auto_sub">Mat wit overdag, Puur zwart na zonsondergang</string>
     <string name="fs_remote_buttons">Afstandsbedieningsknoppen</string>
+    <string name="fs_recents_addons">Add-ons in Recent</string>
+    <string name="fs_recents_addons_hide">Verborgen</string>
+    <string name="fs_recents_addons_cards">Modulekaarten</string>
+    <string name="fs_recents_addons_all">Alles</string>
     <string name="fs_ui_sounds">Zachte UI-klikgeluiden</string>
     <string name="fs_oled_drift">OLED-screensaver pixelverschuiving</string>
     <string name="fs_aerial_quality">Kwaliteit Aerial-video\'s</string>

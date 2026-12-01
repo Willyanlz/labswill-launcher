@@ -158,6 +158,8 @@
     <string name="fs_home_backdrop_blur">تمويه خلفية الشاشة الرئيسية</string>
     <string name="fs_nested_menu_blur">تمويه القوائم المتداخلة</string>
     <string name="fs_dock_ambient_glow">توهج محيطي خلف الشريط</string>
+    <string name="fs_dock_glow_full">كامل</string>
+    <string name="fs_dock_glow_only">التوهج فقط</string>
     <string name="fs_glass_material">نمط الزجاج</string>
     <string name="fs_glass_material_title">اختر نمط Liquid Glass</string>
     <string name="glass_style_tonal">زجاج ضبابي متوازن</string>
@@ -168,11 +170,17 @@
     <string name="glass_style_frost_sub">زجاج لؤلؤي فاتح ومضيء بنصوص وأيقونات داكنة</string>
     <string name="glass_style_clear">كريستال شفاف</string>
     <string name="glass_style_clear_sub">زجاج فائق الوضوح بانكسار بصري بارز عند الحواف</string>
+    <string name="glass_style_liquid">زجاج سائل صافٍ</string>
+    <string name="glass_style_liquid_sub">زجاج كريستالي صافٍ على كامل السطح مع لمعان ناعم وانكسار بصري للحواف</string>
     <string name="glass_style_chromatic">ألوان متناغمة</string>
     <string name="glass_style_chromatic_sub">ألوان Material You الغنية من الخلفية عبر اللوحات والبطاقات</string>
     <string name="glass_style_auto">تلقائي (نهار / ليل)</string>
     <string name="glass_style_auto_sub">أبيض جليدي نهارًا، وأسود نقي بعد الغروب</string>
     <string name="fs_remote_buttons">أزرار جهاز التحكم</string>
+    <string name="fs_recents_addons">الإضافات في التطبيقات الأخيرة</string>
+    <string name="fs_recents_addons_hide">مخفية</string>
+    <string name="fs_recents_addons_cards">حسب بطاقات الوحدات</string>
+    <string name="fs_recents_addons_all">الكل</string>
     <string name="fs_ui_sounds">أصوات نقر ناعمة للواجهة</string>
     <string name="fs_oled_drift">حماية شاشة OLED (إزاحة البكسلات)</string>
     <string name="fs_aerial_quality">جودة فيديوهات Aerial</string>

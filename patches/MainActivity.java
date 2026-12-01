@@ -189,8 +189,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private GlassView glass;
     private View ambient;
     private TextView heroName;
-    /** The top shelf: heroName, plus the cinematic shelf's "Last opened" line and dock position dots. */
+    /** The top shelf: heroName on the left, plus cinematic folder count / "Last opened" and dock dots on the right. */
     private View hero;
+    private View heroTrailing;
     private TextView heroMeta;
     private LinearLayout heroDots;
     /** Cinematic top shelf (config.xml, cinematic_home): the focused dock app's artwork behind a larger shelf. */
@@ -199,6 +200,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     /** config.xml ambient_glow, overridable by a theme. Off: the glow view is gone and no fade or colour animator
      *  is started for it, so a focus move costs nothing extra on a launcher that runs all day. */
     private boolean ambientGlow;
+    private boolean heroArtGlow = true;
     private boolean themeAmbientGlowDefault = true;
     /** config.xml app_glow: the highlight takes the focused app's colour on every tile. */
     private boolean appGlow;
@@ -625,7 +627,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         // a fade renders it into a full-screen offscreen buffer first.
         ambient.forceHasOverlappingRendering(false);
         themeAmbientGlowDefault = cfg.ambientGlow;
-        ambientGlow = FeaturePrefs.isDockAmbientGlowEnabled(this, cfg.ambientGlow);
+        String initialGlowMode = FeaturePrefs.dockAmbientGlowMode(this, cfg.ambientGlow);
+        ambientGlow = FeaturePrefs.isAmbientGlowEnabled(initialGlowMode);
+        heroArtGlow = FeaturePrefs.isHeroArtGlowEnabled(initialGlowMode);
         glowSnap = cfg.glowSnap;
         appGlow = cfg.appGlow;
         if (!ambientGlow) ambient.setVisibility(View.GONE);
@@ -634,6 +638,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         // The hero is now a group (name, and the cinematic lines): without this every fade of the default
         // shelf would render it through an offscreen buffer first, as the glow above notes.
         hero.forceHasOverlappingRendering(false);
+        heroTrailing = findViewById(R.id.heroTrailing);
         heroMeta = findViewById(R.id.heroMeta);
         heroDots = findViewById(R.id.heroDots);
         heroArt = findViewById(R.id.heroArt);
@@ -643,6 +648,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         heroDotsShown = cfg.cinematicDots;
         cinematicWhiteFocus = cfg.cinematicWhiteFocus;
         heroArtAlpha = cfg.cinematicArt / 100f;
+        if (heroTrailing != null) heroTrailing.setVisibility(cinematic ? View.VISIBLE : View.GONE);
         if (cinematic) setUpCinematicShelf(cfg.cinematicScrim);
         else applyHeroDensityForRows();
         // dock_title false: the name above the dock (and the cinematic lines under it) never shows; the glow
@@ -1430,9 +1436,12 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         if (openLiveTvAfterBoot()) return;
         updateGreeting();
         updatePanel();
-        // Back from an app opened from its tile, focus is still on that tile, so the cinematic "Last opened" line kept
-        // the time from before this launch ("2 days ago" right after opening it). Refresh it.
-        if (cinematic && heroMeta != null && lastFocused >= 0 && lastFocused < adapter.appCount()) updateHeroMeta(lastFocused);
+        // Back from an app or folder opened from a dock tile: refresh "Last opened" / folder count and dock dots.
+        if (cinematic && heroMeta != null && lastFocused >= 0 && lastFocused < adapter.appCount()
+                && DockSlots.inDockRow(dockRow, singleRow, lastFocused, COLUMNS)) {
+            updateHeroMeta(lastFocused);
+            updateHeroDots(lastFocused);
+        }
         // The network and Inputs pills keep their state while Home is in the background, and callbacks update them
         // when the network or the inputs change, so this refresh only catches anything missed. Its binder calls
         // (about 7 ms on a TCL C755, most of it WifiManager.getConnectionInfo) would hold up the first frame back
@@ -1463,8 +1472,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         homeBackdropBlurEnabled = FeaturePrefs.isHomeBackdropBlurEnabled(this);
         ExpressiveGlass.setHomeBackdropBlurEnabled(homeBackdropBlurEnabled);
         ExpressiveGlass.setNestedMenuBlurEnabled(FeaturePrefs.isNestedMenuBlurEnabled(this));
-        boolean wantGlow = FeaturePrefs.isDockAmbientGlowEnabled(this, themeAmbientGlowDefault);
-        if (wantGlow != ambientGlow) applyDockAmbientGlowLive(wantGlow);
+        String wantGlowMode = FeaturePrefs.dockAmbientGlowMode(this, themeAmbientGlowDefault);
+        if (FeaturePrefs.isAmbientGlowEnabled(wantGlowMode) != ambientGlow
+                || FeaturePrefs.isHeroArtGlowEnabled(wantGlowMode) != heroArtGlow) {
+            applyDockAmbientGlowLive(wantGlowMode);
+        }
         refreshAutoGlassStyleIfNeeded();
         if (wallpaperPlayer != null) wallpaperPlayer.refreshSharpnessIfNeeded(!homeBackdropBlurEnabled);
         applyHomeTypography();
@@ -1554,13 +1566,21 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         reducedMotion = nextCfg.reducedMotion;
         focusOvershoot = nextCfg.focusOvershoot;
         themeAmbientGlowDefault = nextCfg.ambientGlow;
-        ambientGlow = FeaturePrefs.isDockAmbientGlowEnabled(this, nextCfg.ambientGlow);
+        String reloadGlowMode = FeaturePrefs.dockAmbientGlowMode(this, nextCfg.ambientGlow);
+        ambientGlow = FeaturePrefs.isAmbientGlowEnabled(reloadGlowMode);
+        heroArtGlow = FeaturePrefs.isHeroArtGlowEnabled(reloadGlowMode);
         appGlow = nextCfg.appGlow;
         glowSnap = nextCfg.glowSnap;
         idleClockMs = nextCfg.homeIdleClockMinutes * MINUTE_MS;
         backOpensClock = nextCfg.backOpensClock;
         heroArtAlpha = nextCfg.cinematicArt / 100f;
         if (glass != null) glass.setLiquidEnabled(animations && !reducedMotion);
+        if (heroArt != null) {
+            heroArt.animate().cancel();
+            boolean showArt = cinematic && heroArtGlow && heroArtAlpha > 0f;
+            heroArt.setVisibility(showArt ? View.VISIBLE : View.GONE);
+            if (!showArt) heroArt.setAlpha(0f);
+        }
         if (ambient != null) {
             ambient.setVisibility(ambientGlow ? View.VISIBLE : View.GONE);
             if (!ambientGlow) {
@@ -1846,6 +1866,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             ExpressiveGlass.clearHomeLiveBackdrop();
         }
         hero.animate().cancel();
+        resetHeroTextAnim();
         ambient.animate().cancel();
         heroArt.animate().cancel();
         handler.removeCallbacks(minuteTick);
@@ -2618,6 +2639,17 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                     density, ExpressiveGlass.SHADE_BLUR_RADIUS_DP, true, Shader.TileMode.CLAMP);
             backdropBlurVeil.setRenderEffect(cachedBackdropBlur);
         }
+        if (wallpaperPlayer != null) {
+            wallpaperPlayer.refreshSharpnessIfNeeded(ExpressiveGlass.wantsCrispBackdrop());
+        }
+        if (backdropBlurred && getWindow() != null) {
+            ExpressiveGlass.RefractionBackdrop hl = ExpressiveGlass.homeLiveRefraction();
+            boolean wantCrispLive = !homeBackdropBlurEnabled;
+            boolean isCrispLive = hl != null && hl.sharp.getWidth() >= ExpressiveGlass.HOME_WALLPAPER_SHARP_W;
+            if (hl == null || wantCrispLive != isCrispLive) {
+                ExpressiveGlass.captureHomeWindowForRefraction(getWindow(), MainActivity::refreshLiveLiquidPanels);
+            }
+        }
         if (dockDecoration != null) dockDecoration.invalidateBackdrop();
         if (grid != null) grid.invalidate();
         if (adapter != null) adapter.refreshFolderBanners();
@@ -2704,7 +2736,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             }
             inst.homeBackdropBlurEnabled = enabled;
             if (inst.wallpaperPlayer != null) {
-                inst.wallpaperPlayer.refreshSharpnessIfNeeded(!enabled);
+                inst.wallpaperPlayer.refreshSharpnessIfNeeded(!enabled || ExpressiveGlass.isLiquidClear());
             }
             if (!inst.backdropBlurred) {
                 ExpressiveGlass.setHomeBackdropBlurEnabled(enabled);
@@ -2756,23 +2788,26 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         });
     }
 
-    /** Live toggle from LauncherSettingsActivity: shows/hides the focused app's ambient glow behind the Dock immediately. */
-    static void applyDockAmbientGlowPreference(boolean enabled) {
+    /** Live toggle from LauncherSettingsActivity: updates ambient glow and blurred artwork wash (heroArt) behind the Dock immediately. */
+    static void applyDockAmbientGlowPreference(String mode) {
         MainActivity inst = currentInstance;
         if (inst == null || inst.isDestroyed()) return;
         inst.runOnUiThread(() -> {
             if (inst.isDestroyed()) return;
-            inst.applyDockAmbientGlowLive(enabled);
+            inst.applyDockAmbientGlowLive(mode);
         });
     }
 
-    private void applyDockAmbientGlowLive(boolean enabled) {
-        ambientGlow = enabled;
+    private void applyDockAmbientGlowLive(String mode) {
+        boolean wantAmbient = FeaturePrefs.isAmbientGlowEnabled(mode);
+        boolean wantHeroArt = FeaturePrefs.isHeroArtGlowEnabled(mode);
+        ambientGlow = wantAmbient;
+        heroArtGlow = wantHeroArt;
         if (ambient != null) {
             stopAmbientAnimation();
             ambient.animate().cancel();
-            markBackdropLayerAnimating(220L);
-            if (enabled) {
+            markBackdropLayerAnimating(240L);
+            if (wantAmbient) {
                 ambient.setVisibility(View.VISIBLE);
                 if (adapter != null && adapter.getItemCount() > 0) {
                     int pos = (lastFocused >= 0 && lastFocused < adapter.getItemCount()) ? lastFocused : 0;
@@ -2784,7 +2819,24 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                 ambient.setVisibility(View.GONE);
             }
         }
+        if (heroArt != null) {
+            heroArt.animate().cancel();
+            markBackdropLayerAnimating(260L);
+            if (cinematic && wantHeroArt && heroArtAlpha > 0f) {
+                heroArt.setVisibility(View.VISIBLE);
+                if (adapter != null && adapter.appCount() > 0) {
+                    int pos = (lastFocused >= 0 && lastFocused < adapter.appCount()) ? lastFocused : 0;
+                    if (DockSlots.inDockRow(dockRow, singleRow, pos, COLUMNS)) {
+                        showHeroArt(pos);
+                    }
+                }
+            } else {
+                heroArt.setAlpha(0f);
+                heroArt.setVisibility(View.GONE);
+            }
+        }
         invalidateDockTintSmooth(true);
+        invalidateTopButtons();
         if (backdropBlurred && !homeBackdropBlurEnabled && root != null) {
             root.post(() -> {
                 if (!isDestroyed() && backdropBlurred && !homeBackdropBlurEnabled) {
@@ -3133,6 +3185,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             stopAmbientAnimation();
             cancelHeroDotAnimations(true);
             if (hero != null) hero.animate().cancel();
+            resetHeroTextAnim();
             if (heroArt != null) heroArt.animate().cancel();
             if (ambient != null) ambient.animate().cancel();
             if (lamp != null) lamp.stop();
@@ -3498,41 +3551,51 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     // ---- top shelf -------------------------------------------------------------------------------
 
     private float heroGapDp() {
-        if (rowsBelowDock >= 3) return 14f;
-        if (rowsBelowDock == 2) return 18f;
-        if (rowsBelowDock == 1) return 26f;
-        return 40f;
+        if (rowsBelowDock >= 3) return 12f;
+        if (rowsBelowDock == 2) return 16f;
+        if (rowsBelowDock == 1) return 22f;
+        return 28f;
     }
 
     private void applyHeroDensityForRows() {
         if (heroName == null) return;
+        int trailBottomDp;
         if (rowsBelowDock <= 0) {
             heroName.setTextSize(TypedValue.COMPLEX_UNIT_SP, cinematic ? 68f : 48f);
-            return;
-        }
-        if (rowsBelowDock == 1) {
+            if (heroMeta != null) heroMeta.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f);
+            trailBottomDp = cinematic ? 12 : 8;
+        } else if (rowsBelowDock == 1) {
             heroName.setTextSize(TypedValue.COMPLEX_UNIT_SP, cinematic ? 44f : 36f);
-            if (heroMeta != null && heroMeta.getLayoutParams() instanceof ViewGroup.MarginLayoutParams) {
-                ((ViewGroup.MarginLayoutParams) heroMeta.getLayoutParams()).topMargin = Math.round(6 * density);
-            }
-            if (heroDots != null && heroDots.getLayoutParams() instanceof ViewGroup.MarginLayoutParams) {
-                ((ViewGroup.MarginLayoutParams) heroDots.getLayoutParams()).topMargin = Math.round(8 * density);
-            }
+            if (heroMeta != null) heroMeta.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f);
+            trailBottomDp = 7;
         } else if (rowsBelowDock == 2) {
             heroName.setTextSize(TypedValue.COMPLEX_UNIT_SP, 30f);
-            if (heroMeta != null) {
-                heroMeta.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
-                if (heroMeta.getLayoutParams() instanceof ViewGroup.MarginLayoutParams) {
-                    ((ViewGroup.MarginLayoutParams) heroMeta.getLayoutParams()).topMargin = Math.round(3 * density);
-                }
-            }
-            heroDotsShown = false;
-            if (heroDots != null) heroDots.setVisibility(View.GONE);
+            if (heroMeta != null) heroMeta.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
+            trailBottomDp = 5;
         } else {
             heroName.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22f);
-            heroDotsShown = false;
-            if (heroMeta != null) heroMeta.setVisibility(View.GONE);
-            if (heroDots != null) heroDots.setVisibility(View.GONE);
+            if (heroMeta != null) heroMeta.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
+            trailBottomDp = 3;
+        }
+        if (heroTrailing != null) {
+            heroTrailing.setPadding(
+                    heroTrailing.getPaddingLeft(),
+                    heroTrailing.getPaddingTop(),
+                    heroTrailing.getPaddingRight(),
+                    Math.round(trailBottomDp * density));
+        }
+    }
+
+    private void resetHeroTextAnim() {
+        if (heroName != null) {
+            heroName.animate().cancel();
+            heroName.setAlpha(1f);
+            heroName.setTranslationX(0f);
+        }
+        if (heroMeta != null) {
+            heroMeta.animate().cancel();
+            heroMeta.setAlpha(1f);
+            heroMeta.setTranslationX(0f);
         }
     }
 
@@ -3540,13 +3603,14 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         String label = adapter.labelAt(position);
         int color = adapter.ambientColorAt(position);
         float y = dockTopInRoot - heroGapDp() * density - hero.getHeight();
-        boolean changed = !label.contentEquals(heroName.getText());
-        if (cinematic && heroArtAlpha > 0f) showHeroArt(position);
+        boolean changed = !label.contentEquals(heroName.getText()) || position != lastHeroPosition;
+        if (cinematic && heroArtGlow && heroArtAlpha > 0f) showHeroArt(position);
 
         if (!animations || reducedMotion) {
             // Snap the shelf instead of sliding and fading it: each of those frames repaints the
             // full-screen panel, and this switch exists for the GPUs that cannot afford it.
             hero.animate().cancel();
+            resetHeroTextAnim();
             ambient.animate().cancel();
             fillHero(position, label);
             hero.setY(y);
@@ -3563,6 +3627,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         if (!heroShown) {
             stopAmbientAnimation();
             hero.animate().cancel();
+            resetHeroTextAnim();
             ambient.animate().cancel();
             fillHero(position, label);
             lastHeroPosition = position;
@@ -3578,15 +3643,24 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             int dir = (lastHeroPosition >= 0 && position < lastHeroPosition) ? -1 : 1;
             if (rtlAppGrid) dir = -dir;
             lastHeroPosition = position;
-            // Instant-swap Apple tvOS glide: swap text immediately without a 110ms fade-out stall so rapid
-            // D-pad movement across folders and apps stays crisp and synced with the focus ring.
+            // Instant-swap Apple tvOS glide: slide heroName & right-aligned heroMeta smoothly while keeping
+            // heroDots pinned at the right edge so its capsule morph animation runs without blinking.
             hero.animate().cancel();
+            resetHeroTextAnim();
             fillHero(position, label);
             hero.setY(y);
-            hero.setAlpha(0f);
-            hero.setTranslationX(16f * density * dir);
-            hero.animate().alpha(1f).translationX(0f).setDuration(210L)
+            hero.setTranslationX(0f);
+            hero.setAlpha(1f);
+            heroName.setAlpha(0f);
+            heroName.setTranslationX(16f * density * dir);
+            heroName.animate().alpha(1f).translationX(0f).setDuration(210L)
                     .setInterpolator(Motion.easeOutExpo()).start();
+            if (heroMeta != null && heroMeta.getVisibility() == View.VISIBLE) {
+                heroMeta.setAlpha(0f);
+                heroMeta.setTranslationX(10f * density * dir);
+                heroMeta.animate().alpha(1f).translationX(0f).setDuration(210L)
+                        .setInterpolator(Motion.easeOutExpo()).start();
+            }
             if (ambientGlow && advancedEffects) {
                 transitionAmbient(color);
             } else if (ambientGlow && color != ambientColor && glowSnap) {
@@ -3601,7 +3675,12 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             }
         } else {
             lastHeroPosition = position;
+            if (cinematic) {
+                updateHeroMeta(position);
+                updateHeroDots(position);
+            }
             hero.setY(y);
+            resetHeroTextAnim();
             // onPause cancels the fade-ins, and a second Home during one lands on the same tile, which starts none:
             // finish them, or the shelf and the glow stay dim until focus moves to another app.
             if (hero.getAlpha() < 1f) hero.animate().alpha(1f).setDuration(260L).setInterpolator(Motion.easeOutExpo()).start();
@@ -3611,27 +3690,27 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         }
     }
 
-    /** The shelf's text for this dock app: its name and, on the cinematic shelf, "Last opened" and the dots. */
+    /** The shelf's text for this dock app: its name on the left and, on the cinematic shelf, folder count / "Last opened" and dock dots on the right. */
     private void fillHero(int position, String label) {
         heroName.setText(label);
         if (!cinematic) return;
-        if (rowsBelowDock < 3) updateHeroMeta(position);
-        if (rowsBelowDock < 2) updateHeroDots(position);
+        updateHeroMeta(position);
+        updateHeroDots(position);
     }
 
     // ---- cinematic shelf -------------------------------------------------------------------------
 
     /**
-     * The parts that never change: a larger name, the meta line and the dots, the artwork and the scrim, at
+     * The parts that never change: a larger name, the right-aligned meta and dots, the artwork and the scrim, at
      * scrimPercent of its strength (cinematic_scrim). cinematic_art 0 leaves the artwork out, 0 percent the scrim.
      */
     private void setUpCinematicShelf(int scrimPercent) {
         heroName.setTextSize(TypedValue.COMPLEX_UNIT_SP, 68f);
         heroName.setLetterSpacing(-0.025f);
-        heroMeta.setVisibility(rowsBelowDock >= 3 ? View.GONE : View.INVISIBLE);   // keeps its height when visible
-        heroDots.setVisibility(heroDotsShown && rowsBelowDock < 2 ? View.VISIBLE : View.GONE);
+        heroMeta.setVisibility(View.GONE);
+        heroDots.setVisibility(heroDotsShown ? View.VISIBLE : View.GONE);
         applyHeroDensityForRows();
-        heroArt.setVisibility(heroArtAlpha > 0f ? View.VISIBLE : View.GONE);
+        heroArt.setVisibility(heroArtGlow && heroArtAlpha > 0f ? View.VISIBLE : View.GONE);
         // One stretched bitmap: apply its alpha while drawing instead of through an offscreen buffer.
         heroArt.forceHasOverlappingRendering(false);
         if (scrimPercent <= 0) return;   // cinematic_scrim 0: no scrim at all
@@ -3740,7 +3819,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                     return;
                 }
                 if (processed != null) heroArtCache.put(key, processed);
-                if (key.equals(heroArtKey) && heroShown) {
+                if (key.equals(heroArtKey) && heroShown && heroArtGlow) {
                     applyHeroArtBitmap(processed);
                 }
             });
@@ -3748,6 +3827,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     }
 
     private void applyHeroArtBitmap(Bitmap next) {
+        if (!heroArtGlow || heroArtAlpha <= 0f) return;
         if (!animations || reducedMotion || heroArt.getAlpha() == 0f) {
             heroArt.setImageBitmap(next);
             fadeHeroArt(300);
@@ -3758,6 +3838,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                 .setInterpolator(Motion.easeInExit())
                 .setUpdateListener(va -> invalidateDockTintSmooth(false))
                 .withEndAction(() -> {
+                    if (!heroArtGlow || heroArtAlpha <= 0f) return;
                     heroArt.setImageBitmap(next);
                     heroArt.animate().alpha(heroArtAlpha)
                             .setDuration(280L)
@@ -3768,6 +3849,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     }
 
     private void fadeHeroArt(int ms) {
+        if (!heroArtGlow || heroArtAlpha <= 0f) return;
         if (!animations) {
             heroArt.setAlpha(heroArtAlpha);
             invalidateDockTintSmooth(true);
@@ -3822,7 +3904,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         }
         long when = LastOpened.get(this, adapter.packageAt(position));
         if (when <= 0) {
-            heroMeta.setVisibility(View.INVISIBLE);
+            heroMeta.setVisibility(View.GONE);
             return;
         }
         String rel = LastOpened.describe(this, when);
@@ -3838,7 +3920,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private void updateHeroDots(int position) {
         if (!heroDotsShown) return;
         int count = Math.min(adapter.dockFilled(), COLUMNS);
-        heroDots.setVisibility(count > 1 ? View.VISIBLE : View.INVISIBLE);
+        heroDots.setVisibility(count > 1 ? View.VISIBLE : View.GONE);
         if (heroDotsView == null) {
             heroDots.removeAllViews();
             heroDotsView = new HeroDotsView(this, density, rtlAppGrid);
@@ -4079,6 +4161,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         int color = adapter.ambientColorAt(position);
         stopAmbientAnimation();
         hero.animate().cancel();
+        resetHeroTextAnim();
         ambient.animate().cancel();
         if (animations && !reducedMotion && hero.getAlpha() > 0.02f) {
             hero.animate().alpha(0f).y(hero.getY() - 10f * density).setDuration(110L)
@@ -4130,6 +4213,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         if (!heroShown) return;
         stopAmbientAnimation();
         hero.animate().cancel();
+        resetHeroTextAnim();
         ambient.animate().cancel();
         heroArt.animate().cancel();
         heroShown = false;

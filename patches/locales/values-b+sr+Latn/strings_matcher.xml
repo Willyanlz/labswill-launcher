@@ -155,6 +155,8 @@
     <string name="fs_home_backdrop_blur">Zamućenje pozadine početnog ekrana</string>
     <string name="fs_nested_menu_blur">Zamućenje ugnježdenih menija</string>
     <string name="fs_dock_ambient_glow">Ambijentalni sjaj iza doka</string>
+    <string name="fs_dock_glow_full">Puno</string>
+    <string name="fs_dock_glow_only">Samo sjaj</string>
     <string name="fs_glass_material">Stil stakla</string>
     <string name="fs_glass_material_title">Izaberite stil Liquid Glass</string>
     <string name="glass_style_tonal">Matirano tonirano</string>
@@ -165,11 +167,17 @@
     <string name="glass_style_frost_sub">Svetlo biserno staklo sa tamnim grafitnim tekstom i ikonama</string>
     <string name="glass_style_clear">Čist kristal</string>
     <string name="glass_style_clear_sub">Prozračno staklo sa izraženim optičkim prelamanjem na ivicama</string>
+    <string name="glass_style_liquid">Tečno prozirno</string>
+    <string name="glass_style_liquid_sub">Prozirno kristalno staklo celom površinom sa blagim sjajem i optičkim ivicama</string>
     <string name="glass_style_chromatic">Obojeno (Material You)</string>
     <string name="glass_style_chromatic_sub">Bogate boje pozadine Material You na panelima i karticama</string>
     <string name="glass_style_auto">Automatski (Dan / Noć)</string>
     <string name="glass_style_auto_sub">Ledeno belo danju, Čisto crno posle zalaska sunca</string>
     <string name="fs_remote_buttons">Dugmad daljinskog</string>
+    <string name="fs_recents_addons">Dodaci u Nedavnim</string>
+    <string name="fs_recents_addons_hide">Sakriveno</string>
+    <string name="fs_recents_addons_cards">Kartice modula</string>
+    <string name="fs_recents_addons_all">Sve</string>
     <string name="fs_ui_sounds">Tihi zvuci interfejsa</string>
     <string name="fs_oled_drift">OLED zaštita čuvara ekrana (pomeranje piksela)</string>
     <string name="fs_aerial_quality">Kvalitet Aerial videa</string>

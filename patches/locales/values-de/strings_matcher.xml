@@ -154,6 +154,8 @@
     <string name="fs_home_backdrop_blur">Home-Hintergrundunschärfe</string>
     <string name="fs_nested_menu_blur">Unschärfe für Untermenüs</string>
     <string name="fs_dock_ambient_glow">Farbleuchten hinter dem Dock</string>
+    <string name="fs_dock_glow_full">Voll</string>
+    <string name="fs_dock_glow_only">Nur Leuchten</string>
     <string name="fs_glass_material">Glas-Stil</string>
     <string name="fs_glass_material_title">Liquid Glass-Stil wählen</string>
     <string name="glass_style_tonal">Mattiert Tonal</string>
@@ -164,11 +166,17 @@
     <string name="glass_style_frost_sub">Leuchtendes Perlmuttglas mit dunklem Graphit-Text und Symbolen</string>
     <string name="glass_style_clear">Klares Kristall</string>
     <string name="glass_style_clear_sub">Luftig-klares Glas mit markanter optischer Kantenbrechung</string>
+    <string name="glass_style_liquid">Flüssiges Klarglas</string>
+    <string name="glass_style_liquid_sub">Klares Kristallglas über die gesamte Fläche mit feinem Glanz und Lichtbrechung</string>
     <string name="glass_style_chromatic">Chromatisch (Material You)</string>
     <string name="glass_style_chromatic_sub">Kräftige Material You-Hintergrundfarben auf Panels und Karten</string>
     <string name="glass_style_auto">Auto (Tag / Nacht)</string>
     <string name="glass_style_auto_sub">Tagsüber Frostweiß, nach Sonnenuntergang Reines Schwarz</string>
     <string name="fs_remote_buttons">Fernbedienungstasten</string>
+    <string name="fs_recents_addons">Add-ons in Zuletzt</string>
+    <string name="fs_recents_addons_hide">Ausgeblendet</string>
+    <string name="fs_recents_addons_cards">Modulkarten</string>
+    <string name="fs_recents_addons_all">Alle</string>
     <string name="fs_ui_sounds">Sanfte Klicktöne</string>
     <string name="fs_oled_drift">OLED-Pixelversatz im Bildschirmschoner</string>
     <string name="fs_aerial_quality">Aerial-Videoqualität</string>

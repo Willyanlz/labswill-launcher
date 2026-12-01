@@ -154,6 +154,8 @@
     <string name="fs_home_backdrop_blur">Blur latar belakang Beranda</string>
     <string name="fs_nested_menu_blur">Blur menu bertingkat</string>
     <string name="fs_dock_ambient_glow">Pendar warna di belakang dock</string>
+    <string name="fs_dock_glow_full">Penuh</string>
+    <string name="fs_dock_glow_only">Cahaya saja</string>
     <string name="fs_glass_material">Gaya kaca</string>
     <string name="fs_glass_material_title">Pilih gaya Liquid Glass</string>
     <string name="glass_style_tonal">Kaca Buram Tonal</string>
@@ -164,11 +166,17 @@
     <string name="glass_style_frost_sub">Kaca terang mutiara berkilau dengan teks dan ikon grafit gelap</string>
     <string name="glass_style_clear">Kristal Bening</string>
     <string name="glass_style_clear_sub">Kaca jernih ringan dengan refraksi tepi optik yang tegas</string>
+    <string name="glass_style_liquid">Kaca Cair Bening</string>
+    <string name="glass_style_liquid_sub">Kaca kristal bening di seluruh permukaan dengan kilau lembut dan refraksi tepi</string>
     <string name="glass_style_chromatic">Nuansa Kromatik</string>
     <string name="glass_style_chromatic_sub">Warna wallpaper Material You yang kaya pada panel dan kartu dalam</string>
     <string name="glass_style_auto">Otomatis (Siang / Malam)</string>
     <string name="glass_style_auto_sub">Putih Embun di siang hari, Hitam Pekat setelah matahari terbenam</string>
     <string name="fs_remote_buttons">Tombol remote</string>
+    <string name="fs_recents_addons">Add-on di Terbaru</string>
+    <string name="fs_recents_addons_hide">Disembunyikan</string>
+    <string name="fs_recents_addons_cards">Kartu modul</string>
+    <string name="fs_recents_addons_all">Semua</string>
     <string name="fs_ui_sounds">Suara klik UI lembut</string>
     <string name="fs_oled_drift">Pergeseran piksel screensaver OLED</string>
     <string name="fs_aerial_quality">Kualitas video udara</string>

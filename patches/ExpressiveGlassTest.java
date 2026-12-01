@@ -102,6 +102,8 @@ public class ExpressiveGlassTest {
         assertTrue("Shader declares uSurfaceLight", agsl.contains("uniform float uSurfaceLight;"));
         assertTrue("Shader declares uInteriorDim", agsl.contains("uniform float uInteriorDim;"));
         assertTrue("Shader includes non-linear vibrancy", agsl.contains("applyVibrancyAndAdapt"));
+        assertTrue("Shader declares uCrystalSurface uniform for full-surface Liquid Clear", agsl.contains("uCrystalSurface"));
+        assertTrue("Shader defines Cutefish 4-tap RGSS crystal sampler", agsl.contains("sampleCrystalSharp"));
         assertTrue("Shader clamps premul RGB <= outA", agsl.contains("half3(outA))"));
     }
 
@@ -111,18 +113,24 @@ public class ExpressiveGlassTest {
         assertEquals(ExpressiveGlass.STYLE_OBSIDIAN, ExpressiveGlass.styleFromKey(FeaturePrefs.GLASS_OBSIDIAN));
         assertEquals(ExpressiveGlass.STYLE_FROST, ExpressiveGlass.styleFromKey(FeaturePrefs.GLASS_FROST));
         assertEquals(ExpressiveGlass.STYLE_CLEAR, ExpressiveGlass.styleFromKey(FeaturePrefs.GLASS_CLEAR));
+        assertEquals(ExpressiveGlass.STYLE_LIQUID_CLEAR, ExpressiveGlass.styleFromKey(FeaturePrefs.GLASS_LIQUID));
         assertEquals(ExpressiveGlass.STYLE_CHROMATIC, ExpressiveGlass.styleFromKey(FeaturePrefs.GLASS_CHROMATIC));
         assertEquals(ExpressiveGlass.STYLE_TONAL, ExpressiveGlass.styleFromKey("unknown"));
         assertEquals(ExpressiveGlass.STYLE_FROST, ExpressiveGlass.resolveAutoStyle(true));
         assertEquals(ExpressiveGlass.STYLE_OBSIDIAN, ExpressiveGlass.resolveAutoStyle(false));
         assertTrue(ExpressiveGlass.isLightGlass(ExpressiveGlass.STYLE_FROST));
         assertTrue(!ExpressiveGlass.isLightGlass(ExpressiveGlass.STYLE_OBSIDIAN));
+        assertTrue(ExpressiveGlass.isLiquidClear(ExpressiveGlass.STYLE_LIQUID_CLEAR));
+        assertTrue(!ExpressiveGlass.isLiquidClear(ExpressiveGlass.STYLE_CLEAR));
         assertTrue("Obsidian interior dim must be darkest",
                 ExpressiveGlass.interiorDimForStyle(ExpressiveGlass.STYLE_OBSIDIAN)
                         < ExpressiveGlass.interiorDimForStyle(ExpressiveGlass.STYLE_TONAL));
         assertTrue("Frost interior dim must be brightest",
                 ExpressiveGlass.interiorDimForStyle(ExpressiveGlass.STYLE_FROST)
                         > ExpressiveGlass.interiorDimForStyle(ExpressiveGlass.STYLE_TONAL));
+        assertTrue("Liquid Clear interior dim must be clearer than Clear Crystal",
+                ExpressiveGlass.interiorDimForStyle(ExpressiveGlass.STYLE_LIQUID_CLEAR)
+                        > ExpressiveGlass.interiorDimForStyle(ExpressiveGlass.STYLE_CLEAR));
 
         int warmSeed = 0xD97228;
         // Obsidian: true OLED near-black RGB and strong alpha
@@ -154,8 +162,18 @@ public class ExpressiveGlassTest {
         assertTrue("Tonal inner cards must adapt to warm wallpaper hue instead of flat gray", tr > tb);
         assertTrue("Chromatic inner cards must be richer than tonal", (cr - cb) > (tr - tb));
 
-        // All 5 styles: focused inner surface has stronger alpha than rest; Frost uses dark slate tint
-        for (int s = ExpressiveGlass.STYLE_TONAL; s <= ExpressiveGlass.STYLE_CHROMATIC; s++) {
+        // Liquid Clear: even airier full-surface crystal glass over Home with safe smoked fallback over external apps
+        int[] liquidHome = ExpressiveGlass.panelGlassColors(ExpressiveGlass.STYLE_LIQUID_CLEAR, warmSeed, false, false);
+        int[] liquidSharp = ExpressiveGlass.panelGlassColors(ExpressiveGlass.STYLE_LIQUID_CLEAR, warmSeed, false, true);
+        int[] liquidSmoked = ExpressiveGlass.panelGlassColors(ExpressiveGlass.STYLE_LIQUID_CLEAR, warmSeed, true, false);
+        assertTrue("Liquid Clear over Home must be ultra-clear (< Clear Crystal)",
+                ((liquidHome[0] >>> 24) & 0xFF) < ((clearHome[0] >>> 24) & 0xFF));
+        assertTrue("Liquid Clear sharp >= blurred and smoked >= sharp",
+                ((liquidSharp[0] >>> 24) & 0xFF) > ((liquidHome[0] >>> 24) & 0xFF)
+                        && ((liquidSmoked[0] >>> 24) & 0xFF) > ((liquidSharp[0] >>> 24) & 0xFF));
+
+        // All 6 concrete styles: focused inner surface has stronger alpha than rest; Frost uses dark slate tint
+        for (int s = ExpressiveGlass.STYLE_TONAL; s <= ExpressiveGlass.STYLE_LIQUID_CLEAR; s++) {
             int[] r = ExpressiveGlass.innerSurfaceColors(s, warmSeed, false);
             int[] f = ExpressiveGlass.innerSurfaceColors(s, warmSeed, true);
             assertTrue("Focused inner fill alpha > rest for style " + s,
@@ -247,5 +265,30 @@ public class ExpressiveGlassTest {
         assertTrue("Blurred edge must have partial alpha: " + a, a > 10 && a < 245);
         assertTrue("Premul blur must keep edge RGB bright white (no dark halo): R=" + r + " G=" + g + " B=" + b,
                 r >= 245 && g >= 245 && b >= 245);
+    }
+
+    @Test
+    public void dockAmbientGlowModesCycleAndControlAmbientAndHeroArtIndependently() {
+        assertEquals(FeaturePrefs.DOCK_GLOW_FULL, FeaturePrefs.normalizeDockAmbientGlowMode(null));
+        assertEquals(FeaturePrefs.DOCK_GLOW_FULL, FeaturePrefs.normalizeDockAmbientGlowMode("unknown"));
+        assertEquals(FeaturePrefs.DOCK_GLOW_SOFT, FeaturePrefs.normalizeDockAmbientGlowMode("GLOW"));
+        assertEquals(FeaturePrefs.DOCK_GLOW_OFF, FeaturePrefs.normalizeDockAmbientGlowMode("off"));
+
+        // Full -> Glow only -> Off -> Full
+        assertEquals(FeaturePrefs.DOCK_GLOW_SOFT, FeaturePrefs.nextDockAmbientGlowMode(FeaturePrefs.DOCK_GLOW_FULL));
+        assertEquals(FeaturePrefs.DOCK_GLOW_OFF, FeaturePrefs.nextDockAmbientGlowMode(FeaturePrefs.DOCK_GLOW_SOFT));
+        assertEquals(FeaturePrefs.DOCK_GLOW_FULL, FeaturePrefs.nextDockAmbientGlowMode(FeaturePrefs.DOCK_GLOW_OFF));
+
+        // Full enables both ambient glow and heroArt blurred wash
+        assertTrue(FeaturePrefs.isAmbientGlowEnabled(FeaturePrefs.DOCK_GLOW_FULL));
+        assertTrue(FeaturePrefs.isHeroArtGlowEnabled(FeaturePrefs.DOCK_GLOW_FULL));
+
+        // Glow only enables ambient glow while disabling heroArt wash (e.g. folder artwork bleed)
+        assertTrue(FeaturePrefs.isAmbientGlowEnabled(FeaturePrefs.DOCK_GLOW_SOFT));
+        assertTrue(!FeaturePrefs.isHeroArtGlowEnabled(FeaturePrefs.DOCK_GLOW_SOFT));
+
+        // Off disables both layers completely
+        assertTrue(!FeaturePrefs.isAmbientGlowEnabled(FeaturePrefs.DOCK_GLOW_OFF));
+        assertTrue(!FeaturePrefs.isHeroArtGlowEnabled(FeaturePrefs.DOCK_GLOW_OFF));
     }
 }

@@ -262,6 +262,17 @@ final class RecentApps {
         PackageManager pm = ctx.getPackageManager();
         Map<String, ResolveInfo> leanbackByPkg = queryLeanbackMap(pm);
         Set<String> excluded = buildExcludedSet(selfPkg);
+        String addonsMode = FeaturePrefs.recentsAddonsMode(ctx);
+        if (!FeaturePrefs.RECENTS_ADDONS_ALL.equals(addonsMode)) {
+            Set<String> installedAddons = queryAddonPackages(pm);
+            for (String pkg : lastUsedByPkg.keySet()) {
+                if (MainActivity.isGlassAddon(pkg)) installedAddons.add(pkg);
+            }
+            Set<String> hiddenCardPkgs = FeaturePrefs.RECENTS_ADDONS_CARDS.equals(addonsMode)
+                    ? queryHiddenModuleCards(ctx)
+                    : Collections.emptySet();
+            excluded.addAll(excludedAddonsForMode(addonsMode, installedAddons, hiddenCardPkgs));
+        }
         List<Map.Entry<String, Long>> candidates = new ArrayList<>();
         for (Map.Entry<String, Long> e : lastUsedByPkg.entrySet()) {
             String pkg = e.getKey();
@@ -303,6 +314,56 @@ final class RecentApps {
         set.add("com.google.android.packageinstaller");
         set.add("com.android.packageinstaller");
         return set;
+    }
+
+    /** Pure helper for unit tests: extracts packages explicitly marked Hidden in Module Cards. */
+    static Set<String> hiddenPackagesFromCardRecords(@Nullable Map<String, Cards.Record> records) {
+        Set<String> hidden = new HashSet<>();
+        if (records == null || records.isEmpty()) return hidden;
+        for (Map.Entry<String, Cards.Record> e : records.entrySet()) {
+            Cards.Record rec = e.getValue();
+            if (rec != null && Cards.DECISION_HIDE.equals(rec.decision)) {
+                hidden.add(e.getKey());
+            }
+        }
+        return hidden;
+    }
+
+    /** Pure helper for unit tests: computes which add-on packages to hide from Recents for a mode. */
+    static Set<String> excludedAddonsForMode(@Nullable String mode,
+                                             @Nullable Set<String> allAddons,
+                                             @Nullable Set<String> hiddenCardAddons) {
+        String normalized = FeaturePrefs.normalizeRecentsAddonsMode(mode);
+        if (FeaturePrefs.RECENTS_ADDONS_ALL.equals(normalized)) {
+            return Collections.emptySet();
+        }
+        if (FeaturePrefs.RECENTS_ADDONS_CARDS.equals(normalized)) {
+            return hiddenCardAddons == null ? Collections.emptySet() : new HashSet<>(hiddenCardAddons);
+        }
+        Set<String> out = new HashSet<>();
+        if (allAddons != null) out.addAll(allAddons);
+        if (hiddenCardAddons != null) out.addAll(hiddenCardAddons);
+        return out;
+    }
+
+    private static Set<String> queryAddonPackages(PackageManager pm) {
+        Set<String> addons = new HashSet<>();
+        try {
+            Intent q = new Intent(Intent.ACTION_MAIN).addCategory(Cards.CATEGORY);
+            for (ResolveInfo ri : pm.queryIntentActivities(q, 0)) {
+                if (ri.activityInfo != null && ri.activityInfo.packageName != null) {
+                    addons.add(ri.activityInfo.packageName);
+                }
+            }
+        } catch (RuntimeException ignored) {
+        }
+        return addons;
+    }
+
+    private static Set<String> queryHiddenModuleCards(Context ctx) {
+        Map<String, Cards.Record> records = CardFeature.run(
+                () -> Cards.load(Cards.storeFile(ctx)), Collections.emptyMap());
+        return hiddenPackagesFromCardRecords(records);
     }
 
     /** Pure filter helper for unit tests. */

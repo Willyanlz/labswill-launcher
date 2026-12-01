@@ -702,7 +702,8 @@ public class DockDecoration extends RecyclerView.ItemDecoration {
             float shadowScale = 0.55f + 0.45f * ((Math.max(30, Math.min(100, opacity)) - 30f) / 70f);
             int bounce = ExpressiveGlass.tonalRimTint(seed);
             int caustic = style == ExpressiveGlass.STYLE_OBSIDIAN ? 0x0C
-                    : (style == ExpressiveGlass.STYLE_FROST ? 0x28 : 0x16);
+                    : (style == ExpressiveGlass.STYLE_FROST ? 0x28
+                    : (style == ExpressiveGlass.STYLE_LIQUID_CLEAR ? 0x1E : 0x16));
             int topWithCaustic = blendOverWhite(glassCols[0], Math.max(6, Math.round(caustic * shadowScale)));
             int stop22 = lerpArgb(glassCols[0], glassCols[1], 0.22f / 0.48f);
             bandShader = new LinearGradient(0f, 0f, 0f, rh,
@@ -715,7 +716,8 @@ public class DockDecoration extends RecyclerView.ItemDecoration {
                         new float[]{0f, 0.35f, 0.70f, 1f}, Shader.TileMode.CLAMP);
             } else {
                 outerContrast.setColor(0x32000000);
-                int topSpec = style == ExpressiveGlass.STYLE_OBSIDIAN ? 0x62FFFFFF : 0x76FFFFFF;
+                int topSpec = style == ExpressiveGlass.STYLE_OBSIDIAN ? 0x62FFFFFF
+                        : (style == ExpressiveGlass.STYLE_LIQUID_CLEAR ? 0x88FFFFFF : 0x76FFFFFF);
                 edgeShader = new LinearGradient(0f, 0f, rw, rh,
                         new int[]{topSpec, 0x24FFFFFF, 0x1AFFFFFF, (0x44 << 24) | bounce},
                         new float[]{0f, 0.35f, 0.70f, 1f}, Shader.TileMode.CLAMP);
@@ -804,6 +806,15 @@ public class DockDecoration extends RecyclerView.ItemDecoration {
             offY = gridOffset.top;
         }
 
+        // Full-surface Liquid Clear style: render crisp crystal glass + subtle optical magnification + sheen across the entire Dock pill!
+        if (ExpressiveGlass.isLiquidClear() && ExpressiveGlass.isHomeLiquidOpticsEnabled()) {
+            float screenOriginX = offX + targetRect.left;
+            float screenOriginY = offY + targetRect.top;
+            if (drawDockLiquidPass(c, targetRect, radius, screenOriginX, screenOriginY, true)) {
+                return;
+            }
+        }
+
         // Layer 1: Smooth Material 3 Expressive frosted wallpaper across the Dock interior (cached in VRAM).
         float zoom = ExpressiveGlass.REFRACTION_ZOOM;
         if (blurred != cachedBackdropBmp || cachedBackdropShader == null) {
@@ -877,6 +888,11 @@ public class DockDecoration extends RecyclerView.ItemDecoration {
 
     /** Draws Layer 2: real-time Liquid Glass curved rim refraction + chromatic dispersion + Fresnel specular. */
     private boolean drawDockLiquidRim(Canvas c, RectF targetRect, float radius, float screenOriginX, float screenOriginY) {
+        return drawDockLiquidPass(c, targetRect, radius, screenOriginX, screenOriginY, false);
+    }
+
+    private boolean drawDockLiquidPass(Canvas c, RectF targetRect, float radius,
+                                       float screenOriginX, float screenOriginY, boolean interiorFill) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || dockLiquidFailed) return false;
         ExpressiveGlass.RefractionBackdrop bg = ExpressiveGlass.homeWallpaperRefraction();
         if (bg == null) return false;
@@ -890,8 +906,9 @@ public class DockDecoration extends RecyclerView.ItemDecoration {
         }
         float w = targetRect.width(), h = targetRect.height();
         boolean optical = ExpressiveGlass.isHomeLiquidOpticsEnabled();
-        float bezel = Math.min((optical ? 24f : 16f) * density, Math.min(w, h) * 0.24f);
-        float refract = Math.min((optical ? 44f : 26f) * density, bezel * 1.90f);
+        boolean crystal = ExpressiveGlass.isLiquidClear();
+        float bezel = Math.min((optical ? 27.5f : 18.5f) * density, Math.min(w, h) * 0.27f);
+        float refract = Math.min((optical ? 48f : 29f) * density, bezel * 1.90f);
         int seed = ExpressiveGlass.dynamicSeedRgb();
         if (seed != lastRimSeed) {
             int rimTint = ExpressiveGlass.tonalRimTint(seed);
@@ -913,20 +930,28 @@ public class DockDecoration extends RecyclerView.ItemDecoration {
         dockLiquidShader.setFloatUniform("uBezel", bezel);
         dockLiquidShader.setFloatUniform("uRefract", refract);
         dockLiquidShader.setFloatUniform("uChromatic", (optical ? 4.2f : 2.2f) * density);
-        dockLiquidShader.setFloatUniform("uEdgeClarity", optical ? 0.88f : 0.16f);
-        dockLiquidShader.setFloatUniform("uInteriorFill", 0.0f);
+        dockLiquidShader.setFloatUniform("uEdgeClarity",
+                interiorFill ? 0.0f : (optical ? (crystal ? 0.84f : 0.88f) : 0.16f));
+        dockLiquidShader.setFloatUniform("uInteriorFill", interiorFill ? 2.0f : 0.0f);
         dockLiquidShader.setFloatUniform("uLiquidMode", optical ? 1.0f : 0.0f);
+        dockLiquidShader.setFloatUniform("uCrystalSurface", crystal ? 1.0f : 0.0f);
         dockLiquidShader.setFloatUniform("uSurfaceLight", ExpressiveGlass.isLightGlass() ? 1.0f : 0.0f);
         dockLiquidShader.setFloatUniform("uInteriorDim", ExpressiveGlass.interiorDimForStyle(ExpressiveGlass.glassStyle()));
         dockLiquidShader.setFloatUniform("uRimTint", cachedRimR, cachedRimG, cachedRimB);
-        dockLiquidShader.setFloatUniform("uWobble", rippleWobble);
-        dockLiquidShader.setFloatUniform("uPhase", ripplePhase);
+        dockLiquidShader.setFloatUniform("uWobble", interiorFill ? 0.0f : rippleWobble);
+        dockLiquidShader.setFloatUniform("uPhase", interiorFill ? 0.0f : ripplePhase);
 
         int save = c.save();
         c.translate(targetRect.left, targetRect.top);
         dockLiquidPaint.setShader(null);
         dockLiquidPaint.setShader(dockLiquidShader);
-        ExpressiveGlass.drawBezelRing(c, 0f, 0f, w, h, radius, bezel, dockLiquidPaint);
+        dockLiquidPaint.setAlpha(interiorFill ? ExpressiveGlass.dockBackdropAlpha(opacity) : 255);
+        if (interiorFill) {
+            c.drawRect(0f, 0f, w, h, dockLiquidPaint);
+        } else {
+            ExpressiveGlass.drawBezelRing(c, 0f, 0f, w, h, radius, bezel, dockLiquidPaint);
+        }
+        dockLiquidPaint.setAlpha(255);
         c.restoreToCount(save);
         return true;
     }

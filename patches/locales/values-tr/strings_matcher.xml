@@ -154,6 +154,8 @@
     <string name="fs_home_backdrop_blur">Ana ekran arka plan bulanıklığı</string>
     <string name="fs_nested_menu_blur">İç içe menü bulanıklığı</string>
     <string name="fs_dock_ambient_glow">Dock arkası renkli parıltı</string>
+    <string name="fs_dock_glow_full">Tam</string>
+    <string name="fs_dock_glow_only">Yalnızca parıltı</string>
     <string name="fs_glass_material">Cam stili</string>
     <string name="fs_glass_material_title">Liquid Glass stili seçin</string>
     <string name="glass_style_tonal">Buzlu Tonlu</string>
@@ -164,11 +166,17 @@
     <string name="glass_style_frost_sub">Koyu grafit metin ve simgeli aydınlık inci cam</string>
     <string name="glass_style_clear">Berrak Kristal</string>
     <string name="glass_style_clear_sub">Belirgin optik kenar kırılmalı ferah ve yüksek şeffaflıklı cam</string>
+    <string name="glass_style_liquid">Sıvı Şeffaf Cam</string>
+    <string name="glass_style_liquid_sub">Parlak yansıma ve optik kenar kırılmasıyla tüm yüzeyde berrak kristal cam</string>
     <string name="glass_style_chromatic">Kromatik Ton</string>
     <string name="glass_style_chromatic_sub">Panel ve iç kartlarda zengin Material You duvar kağıdı renkleri</string>
     <string name="glass_style_auto">Otomatik (Gündüz / Gece)</string>
     <string name="glass_style_auto_sub">Gündüz Buzlu Beyaz, gün batımından sonra Saf Siyah</string>
     <string name="fs_remote_buttons">Kumanda tuşları</string>
+    <string name="fs_recents_addons">Son Uygulamalarda Eklentiler</string>
+    <string name="fs_recents_addons_hide">Gizli</string>
+    <string name="fs_recents_addons_cards">Modül kartları</string>
+    <string name="fs_recents_addons_all">Tümü</string>
     <string name="fs_ui_sounds">Yumuşak arayüz tıklama sesleri</string>
     <string name="fs_oled_drift">OLED ekran koruyucu piksel kaydırma</string>
     <string name="fs_aerial_quality">Aerial video kalitesi</string>

@@ -156,6 +156,8 @@
     <string name="fs_home_backdrop_blur">Rozmycie tła ekranu głównego</string>
     <string name="fs_nested_menu_blur">Rozmycie zagnieżdżonych menu</string>
     <string name="fs_dock_ambient_glow">Kolorowa poświata za dockiem</string>
+    <string name="fs_dock_glow_full">Pełna</string>
+    <string name="fs_dock_glow_only">Tylko poświata</string>
     <string name="fs_glass_material">Styl szkła</string>
     <string name="fs_glass_material_title">Wybierz styl Liquid Glass</string>
     <string name="glass_style_tonal">Matowe tonowane</string>
@@ -166,11 +168,17 @@
     <string name="glass_style_frost_sub">Jasne perłowe szkło z ciemnym grafitowym tekstem i ikonami</string>
     <string name="glass_style_clear">Czysty kryształ</string>
     <string name="glass_style_clear_sub">Przejrzyste szkło z wyraźnym optycznym załamaniem na krawędziach</string>
+    <string name="glass_style_liquid">Czyste płynne szkło</string>
+    <string name="glass_style_liquid_sub">Przejrzyste szkło kryształowe na całej powierzchni z połyskiem i załamaniem krawędzi</string>
     <string name="glass_style_chromatic">Barwione (Material You)</string>
     <string name="glass_style_chromatic_sub">Wyraziste kolory tapety Material You na panelach i kartach</string>
     <string name="glass_style_auto">Auto (Dzień / Noc)</string>
     <string name="glass_style_auto_sub">Mroźna biel w dzień, Czysta czerń po zachodzie słońca</string>
     <string name="fs_remote_buttons">Przyciski pilota</string>
+    <string name="fs_recents_addons">Dodatki w Ostatnich</string>
+    <string name="fs_recents_addons_hide">Ukryte</string>
+    <string name="fs_recents_addons_cards">Karty modułów</string>
+    <string name="fs_recents_addons_all">Wszystkie</string>
     <string name="fs_ui_sounds">Delikatne dźwięki interfejsu</string>
     <string name="fs_oled_drift">Ochrona OLED wygaszacza (przesuwanie pikseli)</string>
     <string name="fs_aerial_quality">Jakość wideo Aerial</string>

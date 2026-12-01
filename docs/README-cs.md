@@ -1,16 +1,20 @@
+<p align="center">
+  <img src="gallery/v1.2.2/00-matcher-banner.jpg" alt="Matcher — Liquid Glass Android TV Launcher" width="700" />
+</p>
+
 # Matcher — Uživatelský návod pro Android TV / Google TV (CZ)
 
-Tato příručka shrnuje ovládání, nové funkce, úpravy vzhledu i bezpečný návrat do původního stavu pro launcher **Matcher** (postavený na [CleanYourTV](https://github.com/Gathin23/cleanyourtv) s 3D optickým Liquid Glass a 8 lokalizovanými modulárními doplňky).
+Tato příručka shrnuje ovládání, nové funkce, úpravy vzhledu i bezpečný návrat do původního stavu pro launcher **Matcher** (postavený na [CleanYourTV](https://github.com/Gathin23/cleanyourtv) s 3D optickým Liquid Glass, 7 styly skla a 8 lokalizovanými modulárními doplňky).
 
-> 📸 **[Kompletní fotogalerie release `v1.1.2` (4 nové snímky režimu ostrého Home + 43 snímků `v1.1.1` všech obrazovek, menu a doplňků) → `GALLERY.md`](GALLERY.md)**
+> 📸 **[Kompletní fotogalerie release `v1.2.2` (7 nových snímků stylu *Čisté tekuté sklo* + `v1.1.2` + 43 snímků `v1.1.1` všech obrazovek, menu a doplňků) → `GALLERY.md`](GALLERY.md)**
 
-| Nově v `v1.1.2` — Ovládací centrum nad ostrým Home | Nově v `v1.1.2` — Přepínač *Rozostření pozadí na Home* |
+| Nově v `v1.2.2` — *Čisté tekuté sklo* (Home, Dock & tečky vpravo) | Nově v `v1.2.2` — Otevřená složka v režimu *Čisté tekuté sklo* |
 |---|---|
-| ![Ovládací centrum nad ostrým Home](gallery/v1.1.2/03-sharp-home-control-center.jpg) | ![Přepínač rozostření pozadí na Home](gallery/v1.1.2/04-sharp-home-settings-toggle.jpg) |
+| ![Čisté tekuté sklo Home](gallery/v1.2.2/01-home-liquid-clear.jpg) | ![Čisté tekuté sklo složka](gallery/v1.2.2/02-folder-liquid-clear.jpg) |
 
-| Domovská obrazovka (`v1.1.2` ostré hrany Docku a pilulek) | Kontextové menu dlaždice nad 100% ostrým Home |
+| Nově v `v1.2.2` — Ovládací centrum v *Čistém tekutém skle* | Nově v `v1.2.2` — Výběr ze 7 stylů skla |
 |---|---|
-| ![Domovská obrazovka](gallery/v1.1.2/01-sharp-home-dock-and-pills.jpg) | ![Kontextové menu nad ostrým Home](gallery/v1.1.2/02-sharp-home-tile-context-menu.jpg) |
+| ![Ovládací centrum](gallery/v1.2.2/03-control-center-liquid-clear.jpg) | ![Výběr 7 stylů skla](gallery/v1.2.2/07-glass-style-picker.jpg) |
 
 ---
 
@@ -35,9 +39,9 @@ Výchozí mapa pro **Xiaomi TV Box S 3rd Gen** (upravíš v [`my-theme/config.js
 
 ## 2. Hlavní funkce na TV
 
-### Vzhled, 6 stylů skla, Liquid Glass 2.0 a 60 FPS engine (`v1.2.0` + `v1.2.1`)
-- **6 předvoleb materiálu skla (`GlassStyle`):** Přímo v *Nastavení launcheru → Styl skla* lze živě přepínat mezi **Matné tónované**, **Čistá černá (OLED)**, **Mléčná bílá** (plná inverze do světlého skla s tmavým grafitovým textem, ikonami a tmavým Fresnel focus ringem), **Čiré sklo**, **Barevný nádech (Material You)** a **Automaticky (Den / Noc)** — synchronizovaně pro Home, Dock, horní pilulky, všechny modály i všech 8 doplňků (`GlassKit`).
-- **4vrstvý optický Liquid Glass 2.0 & 60 FPS Dock:** Dock běží ve 100% hardwarové GPU cache (`LAYER_TYPE_HARDWARE` VRAM, **0,00 % jank** na 2 GB RAM boxu) s oddělenou barevnou vrstvou `DockTintOverlayView` pro sametové `420 ms` barevné přechody pod složkami i aplikacemi, živým laděním **Krytí pruhu docku (30–100 %)** napříč všemi 6 styly skla, samostatným přepínačem **Barevná záře za dockem** a čistým ořezem + fade-outem při scrollování. Každá vrstva opticky láme přesně to, co je pod ní (nad cizími streamovacími aplikacemi se automaticky přepíná čistý frosted režim bez úniku tapety).
+### Vzhled, 7 stylů skla, Liquid Glass 2.0 a 60 FPS engine (`v1.2.0` – `v1.2.2`)
+- **7 předvoleb materiálu skla (`GlassStyle`):** Přímo v *Nastavení launcheru → Styl skla* lze živě přepínat mezi **Tónované sklo**, **Čistě černé (OLED)**, **Světlé mléčné** (plná inverze do světlého skla s tmavým grafitovým textem, ikonami a tmavým Fresnel focus ringem), **Křišťálově čiré**, **Čisté tekuté sklo** *(novinka `v1.2.2` — průzračné křišťálové sklo po celé ploše Docku i pilulek s jemným odleskem, lehčím rozostřením a malinko širšími Liquid Glass hranami všude)*, **Barevné (Material You)** a **Auto (Den / Noc)** — synchronizovaně pro Home, Dock, horní pilulky, všechny modály i všech 8 doplňků (`GlassKit`).
+- **4vrstvý optický Liquid Glass 2.0 & 60 FPS Dock:** Dock běží ve 100% hardwarové GPU cache (`LAYER_TYPE_HARDWARE` VRAM, **0,00 % jank** na 2 GB RAM boxu) s oddělenou barevnou vrstvou `DockTintOverlayView` pro sametové `420 ms` barevné přechody pod složkami i aplikacemi, živým laděním **Krytí pruhu docku (30–100 %)** napříč všemi 7 styly skla, 3-režimovou **Barevnou září za dockem** (*Plná / Jen záře / Vypnuto* ovládající i rozmazaný barevný nádech `heroArt` z aplikací/složek), zarovnanými **tečkami a počtem aplikací vpravo nad dockem**, filtrem **Doplňky v Nedávných** (*Skryté / Podle karet modulů / Všechny*), volbou **písma motivu** (`outfit` / `manrope` / `system`) a oficiálním názvem **Matcher** + adaptivní Liquid Glass ikonou a 16:9 TV bannerem. Každá vrstva opticky láme přesně to, co je pod ní (nad cizími streamovacími aplikacemi se automaticky přepíná čistý frosted režim bez úniku tapety).
 - **Režim 100% ostrého Home, Rozostření vnořených menu a globální Optika tekutého skla:**
   - Přepínač **Rozostření pozadí na Home** vypne celoobrazovkový blur za okny (plocha venku zůstane 100% ostrá bez ztmavení) a nezávislý přepínač **Rozostření vnořených menu** umožní ponechat 100% ostré i rodičovské okno za kontextovými nabídkami.
   - Plovoucí okna, kontextová menu i doplňky si automaticky vykreslí vlastní mléčný rozostřený vnitřek cachovaný v GPU `RenderNode` (plynulých 60 FPS, bez nežádoucí průhlednosti) s ostrými `960×540` / `640×360` optickými okraji.
@@ -75,7 +79,7 @@ Výchozí mapa pro **Xiaomi TV Box S 3rd Gen** (upravíš v [`my-theme/config.js
 
 ## 3. Modulární doplňky (8 výchozích + 40+ dalších v upstreamu)
 
-Výchozí sada 8 doplňků má **100% přeložené rozhraní ve všech 31 jazycích** (včetně češtiny, slovenštiny, polštiny a angličtiny — v `v1.2.1` doplněny i všechny zbývající texty pro *Jas*, *Noční zvuk* a *Bluetooth připojení*) a sdílí [`GlassKit.java`](../patches/addons/brightness/app/src/main/java/io/github/maxhayim/brightness/GlassKit.java) (Liquid Glass 2.0 + 6 stylů skla + Material 3 Expressive blur + přepínač optiky a rozostření vnořených menu + živý focus ring):
+Výchozí sada 8 doplňků má **100% přeložené rozhraní ve všech 31 jazycích** (včetně češtiny, slovenštiny, polštiny a angličtiny — v `v1.2.1` doplněny i všechny zbývající texty pro *Jas*, *Noční zvuk* a *Bluetooth připojení*) a sdílí [`GlassKit.java`](../patches/addons/brightness/app/src/main/java/io/github/maxhayim/brightness/GlassKit.java) (Liquid Glass 2.0 + 7 stylů skla vč. *Čistého tekutého skla* + Material 3 Expressive blur + přepínač optiky a rozostření vnořených menu + živý focus ring):
 
 1. **Jas (`Brightness`)** — ztlumení pod minimum TV + teplý noční filtr + rychlá lišta.
 2. **Časovač spánku (`Sleep Timer`)** — uspání za 15–120 min, týdenní rozvrh a výjimky, HDMI-CEC + rychlá lišta.

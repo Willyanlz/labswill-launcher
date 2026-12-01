@@ -154,6 +154,8 @@
     <string name="fs_home_backdrop_blur">เบลอพื้นหลังหน้าหลัก</string>
     <string name="fs_nested_menu_blur">เบลอเมนูซ้อน</string>
     <string name="fs_dock_ambient_glow">แสงสีด้านหลังด็อก</string>
+    <string name="fs_dock_glow_full">เต็มรูปแบบ</string>
+    <string name="fs_dock_glow_only">เฉพาะแสงเรือง</string>
     <string name="fs_glass_material">สไตล์กระจก</string>
     <string name="fs_glass_material_title">เลือกสไตล์ Liquid Glass</string>
     <string name="glass_style_tonal">กระจกฝ้าโทนสี</string>
@@ -164,11 +166,17 @@
     <string name="glass_style_frost_sub">กระจกสว่างสีมุกเปล่งประกายพร้อมข้อความและไอคอนสีเทาเข้ม</string>
     <string name="glass_style_clear">คริสตัลใส</string>
     <string name="glass_style_clear_sub">กระจกโปร่งใสคมชัดสูงพร้อมการหักเหแสงที่ขอบชัดเจน</string>
+    <string name="glass_style_liquid">กระจกเหลวใสพิเศษ</string>
+    <string name="glass_style_liquid_sub">กระจกคริสตัลใสทั่วทั้งพื้นผิวพร้อมเงาสะท้อนนุ่มนวลและการหักเหแสงที่ขอบ</string>
     <string name="glass_style_chromatic">สีสันโครมาติก</string>
     <string name="glass_style_chromatic_sub">ผสานสีวอลเปเปอร์ Material You เข้มข้นทั่วแผงควบคุมและการ์ดด้านใน</string>
     <string name="glass_style_auto">อัตโนมัติ (กลางวัน / กลางคืน)</string>
     <string name="glass_style_auto_sub">ขาวฟรอสต์ในเวลากลางวัน และดำสนิทหลังพระอาทิตย์ตก</string>
     <string name="fs_remote_buttons">ปุ่มรีโมต</string>
+    <string name="fs_recents_addons">ส่วนเสริมในแอปล่าสุด</string>
+    <string name="fs_recents_addons_hide">ซ่อน</string>
+    <string name="fs_recents_addons_cards">ตามการ์ดโมดูล</string>
+    <string name="fs_recents_addons_all">ทั้งหมด</string>
     <string name="fs_ui_sounds">เสียงคลิก UI แบบนุ่มนวล</string>
     <string name="fs_oled_drift">เลื่อนพิกเซลภาพพักหน้าจอปกป้อง OLED</string>
     <string name="fs_aerial_quality">คุณภาพวิดีโอมุมสูง</string>

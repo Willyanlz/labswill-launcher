@@ -106,6 +106,7 @@ final class GlassKit {
     static final int STYLE_FROST = 2;
     static final int STYLE_CLEAR = 3;
     static final int STYLE_CHROMATIC = 4;
+    static final int STYLE_LIQUID_CLEAR = 5;
 
     private static final String BACKDROP_AGSL =
             "uniform shader content;\n"
@@ -141,6 +142,7 @@ final class GlassKit {
                     + "uniform float uEdgeClarity;\n"
                     + "uniform float uInteriorFill;\n"
                     + "uniform float uLiquidMode;\n"
+                    + "uniform float uCrystalSurface;\n"
                     + "uniform float uSurfaceLight;\n"
                     + "uniform float uInteriorDim;\n"
                     + "uniform float3 uRimTint;\n"
@@ -161,6 +163,13 @@ final class GlassKit {
                     + "    c += uSharp.eval(coord + float2(-1.75,  4.25)).rgb * half(0.16);\n"
                     + "    c += uSharp.eval(coord + float2( 1.75, -4.25)).rgb * half(0.16);\n"
                     + "    return c;\n"
+                    + "}\n"
+                    + "half3 sampleCrystalSharp(float2 coord) {\n"
+                    + "    half3 c = uSharp.eval(coord + float2( 0.90, -0.30)).rgb;\n"
+                    + "    c += uSharp.eval(coord + float2( 0.30,  0.90)).rgb;\n"
+                    + "    c += uSharp.eval(coord + float2(-0.90,  0.30)).rgb;\n"
+                    + "    c += uSharp.eval(coord + float2(-0.30, -0.90)).rgb;\n"
+                    + "    return c * half(0.25);\n"
                     + "}\n"
                     + "half3 applyVibrancyAndAdapt(half3 col, half vibBoost, half dither) {\n"
                     + "    half luma = dot(col, half3(0.2126, 0.7152, 0.0722));\n"
@@ -186,6 +195,27 @@ final class GlassKit {
                     + "    half dither = half(ign * (1.6 / 255.0));\n"
                     + "    float2 screenPos = uScreenOrigin + fragCoord * uScreenScale;\n"
                     + "    if (uInteriorFill > 0.5) {\n"
+                    + "        if (uCrystalSurface > 0.5 && uLiquidMode > 0.5) {\n"
+                    + "            half3 crystal;\n"
+                    + "            if (uInteriorFill > 1.5) {\n"
+                    + "                float2 centerScreen = uScreenOrigin + halfSize * uScreenScale;\n"
+                    + "                float2 magPos = centerScreen + (screenPos - centerScreen) * 0.978;\n"
+                    + "                crystal = sampleCrystalSharp(magPos);\n"
+                    + "            } else {\n"
+                    + "                crystal = mix(sampleBlur(screenPos), sampleSharpSmooth(screenPos), half(0.54));\n"
+                    + "            }\n"
+                    + "            crystal = applyVibrancyAndAdapt(crystal * half(uInteriorDim), half(0.32), dither);\n"
+                    + "            float nx = clamp(fragCoord.x / max(1.0, uPanelSize.x), 0.0, 1.0);\n"
+                    + "            float ny = clamp(fragCoord.y / max(1.0, uPanelSize.y), 0.0, 1.0);\n"
+                    + "            float diag = clamp(1.0 - (nx * 0.38 + ny * 0.72), 0.0, 1.0);\n"
+                    + "            float sheen = pow(diag, 2.15) * 0.13;\n"
+                    + "            half lumC = dot(crystal, half3(0.2126, 0.7152, 0.0722));\n"
+                    + "            half headroom = half(1.0) - smoothstep(half(0.82), half(1.0), lumC);\n"
+                    + "            half3 sheenTint = mix(half3(1.0), half3(uRimTint), half(0.22));\n"
+                    + "            half3 lit = sheenTint * half(sheen) * headroom;\n"
+                    + "            crystal = clamp(crystal + lit - crystal * lit, half3(0.0), half3(1.0));\n"
+                    + "            return half4(crystal * half(mask), half(mask));\n"
+                    + "        }\n"
                     + "        half3 baseBlur = sampleBlur(screenPos);\n"
                     + "        baseBlur = applyVibrancyAndAdapt(baseBlur * half(uInteriorDim), half(0.24), dither);\n"
                     + "        if (uSurfaceLight > 0.5) {\n"
@@ -236,7 +266,7 @@ final class GlassKit {
                     + "        half3 deepBlur = half3(sampleBlur(uvR).r, sampleBlur(uvG).g, sampleBlur(uvB).b);\n"
                     + "        float clarity = clamp(pow(lensCurve, 0.68) * uEdgeClarity, 0.0, 0.92);\n"
                     + "        half3 refracted = mix(deepBlur, lensFrost, half(clarity));\n"
-                    + "        float edgeDim = uSurfaceLight > 0.5 ? 1.0 : (uInteriorDim < 0.65 ? 0.78 : 0.94);\n"
+                    + "        float edgeDim = uSurfaceLight > 0.5 ? 1.0 : (uInteriorDim < 0.65 ? 0.78 : (uCrystalSurface > 0.5 ? 0.96 : 0.94));\n"
                     + "        refracted = applyVibrancyAndAdapt(refracted * half(edgeDim), half(0.46), dither);\n"
                     + "        if (uSurfaceLight > 0.5) {\n"
                     + "            refracted = mix(refracted, half3(0.96, 0.98, 1.0), half(0.22));\n"
@@ -246,6 +276,17 @@ final class GlassKit {
                     + "        float refractAlpha = pow(rimWeight, 1.08) * (uSurfaceLight > 0.5 ? 0.78 : 0.84);\n"
                     + "        float specAlpha = clamp(hair * (0.06 + 0.68 * (lobeF + lobeB)) + glowIn * (0.18 * lobeF + 0.06 * lobeB) + caustic, 0.0, 0.94);\n"
                     + "        half3 rimSpec = uSurfaceLight > 0.5 ? mix(specCol, half3(0.14, 0.20, 0.32), half(hair * 0.44)) : specCol;\n"
+                    + "        if (uCrystalSurface > 0.5) {\n"
+                    + "            half rimLum = dot(refracted, half3(0.2126, 0.7152, 0.0722));\n"
+                    + "            half head = half(1.0) - smoothstep(half(0.84), half(1.0), rimLum);\n"
+                    + "            float outerEdge = (1.0 - smoothstep(0.4, 1.6, distIn)) * (0.24 + 0.48 * n.x * n.x);\n"
+                    + "            refracted = clamp(refracted * half(1.0 - 0.11 * outerEdge), half3(0.0), half3(1.0));\n"
+                    + "            half3 screened = half3(1.0) - (half3(1.0) - refracted) * (half3(1.0) - rimSpec * half(specAlpha * 0.70) * head);\n"
+                    + "            float outA = clamp(max(refractAlpha, specAlpha) + 0.10 * hair, 0.0, 0.94);\n"
+                    + "            half3 finalCol = mix(refracted, screened, half(clamp(specAlpha + 0.22 * hair, 0.0, 1.0)));\n"
+                    + "            half3 premul = clamp(finalCol * half(outA), half3(0.0), half3(outA));\n"
+                    + "            return half4(premul * half(mask), half(outA * mask));\n"
+                    + "        }\n"
                     + "        float outA = clamp(specAlpha + refractAlpha * (1.0 - specAlpha), 0.0, 0.96);\n"
                     + "        half3 premul = clamp(rimSpec * half(specAlpha) + refracted * half(refractAlpha * (1.0 - specAlpha)), half3(0.0), half3(outA));\n"
                     + "        return half4(premul * half(mask), half(outA * mask));\n"
@@ -343,10 +384,15 @@ final class GlassKit {
     private static final class OrigViewTheme {
         ColorStateList textColors;
         ColorStateList hintColors;
+        float shadowRadius;
+        float shadowDx;
+        float shadowDy;
+        int shadowColor;
         ColorStateList imageTint;
         boolean imageHadExplicitTint;
         boolean isDivider;
         boolean appliedLight;
+        boolean appliedLiquidClear;
         int appliedStyle = -1;
     }
 
@@ -362,12 +408,18 @@ final class GlassKit {
         return style == STYLE_FROST;
     }
 
+    static boolean isLiquidClear() {
+        return activeGlassStyle == STYLE_LIQUID_CLEAR;
+    }
+
     static float interiorDimForStyle(int style) {
         switch (style) {
             case STYLE_OBSIDIAN:
                 return 0.42f;
             case STYLE_FROST:
                 return 0.94f;
+            case STYLE_LIQUID_CLEAR:
+                return 0.93f;
             case STYLE_CLEAR:
                 return 0.86f;
             case STYLE_CHROMATIC:
@@ -395,7 +447,7 @@ final class GlassKit {
         if (intent == null) return;
         if (intent.hasExtra(EXTRA_GLASS_STYLE)) {
             int raw = intent.getIntExtra(EXTRA_GLASS_STYLE, STYLE_TONAL);
-            int clamped = (raw >= STYLE_TONAL && raw <= STYLE_CHROMATIC) ? raw : STYLE_TONAL;
+            int clamped = (raw >= STYLE_TONAL && raw <= STYLE_LIQUID_CLEAR) ? raw : STYLE_TONAL;
             if (activeGlassStyle != clamped) {
                 activeGlassStyle = clamped;
                 synchronized (BACKDROP_EFFECT_CACHE) {
@@ -716,7 +768,9 @@ final class GlassKit {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return null;
         int seed = effectivePanelSeed(seedRgb);
         int style = activeGlassStyle;
-        float sigma = Math.min(38f, Math.max(12f, radiusDp * density * 0.57735f));
+        float sigma = (style == STYLE_LIQUID_CLEAR)
+                ? Math.min(20f, Math.max(8f, radiusDp * 0.48f * density * 0.57735f))
+                : Math.min(38f, Math.max(12f, radiusDp * density * 0.57735f));
         long key = (((long) seed) << 20) | (((long) Math.round(sigma * 10f)) << 7) | (((long) style) << 3) | tileMode.ordinal();
         synchronized (BACKDROP_EFFECT_CACHE) {
             if (backdropEffectCacheStyle != style) {
@@ -754,6 +808,13 @@ final class GlassKit {
                         lift = 0.016f;
                         dim = 0.90f;
                         tintMix = 0.08f;
+                        break;
+                    case STYLE_LIQUID_CLEAR:
+                        tint = tonalAccent800(seed);
+                        sat = 1.36f;
+                        lift = 0.018f;
+                        dim = 0.92f;
+                        tintMix = 0.05f;
                         break;
                     case STYLE_CHROMATIC:
                         tint = tonalAccent700(seed);
@@ -1001,6 +1062,8 @@ final class GlassKit {
                 return (0x34 << 24) | tonalRimTint(innerSeed());
             case STYLE_CLEAR:
                 return 0x26FFFFFF;
+            case STYLE_LIQUID_CLEAR:
+                return 0x34FFFFFF;
             case STYLE_TONAL:
             default:
                 return (0x26 << 24) | mixRgb(0xFFFFFF, tonalRimTint(innerSeed()), 0.35f);
@@ -1046,9 +1109,15 @@ final class GlassKit {
                     orig = new OrigViewTheme();
                     orig.textColors = tv.getTextColors();
                     orig.hintColors = tv.getHintTextColors();
+                    orig.shadowRadius = tv.getShadowRadius();
+                    orig.shadowDx = tv.getShadowDx();
+                    orig.shadowDy = tv.getShadowDy();
+                    orig.shadowColor = tv.getShadowColor();
                     orig.appliedLight = false;
+                    orig.appliedLiquidClear = false;
                     ORIG_THEMES.put(tv, orig);
                 }
+                boolean liquidClear = style == STYLE_LIQUID_CLEAR;
                 if (orig.appliedLight != light) {
                     orig.appliedLight = light;
                     if (orig.textColors != null) {
@@ -1056,6 +1125,17 @@ final class GlassKit {
                     }
                     if (orig.hintColors != null) {
                         tv.setHintTextColor(light ? adaptColorStateListForLight(orig.hintColors) : orig.hintColors);
+                    }
+                }
+                if (first || orig.appliedLiquidClear != liquidClear) {
+                    orig.appliedLiquidClear = liquidClear;
+                    if (liquidClear && !light && orig.shadowRadius <= 0.1f) {
+                        float d = tv.getResources().getDisplayMetrics().density;
+                        tv.setShadowLayer(2.6f * d, 0f, 1.0f * d, 0xA8000000);
+                    } else if (orig.shadowRadius <= 0.1f) {
+                        tv.setShadowLayer(0f, 0f, 0f, 0);
+                    } else {
+                        tv.setShadowLayer(orig.shadowRadius, orig.shadowDx, orig.shadowDy, orig.shadowColor);
                     }
                 }
             }
@@ -1520,6 +1600,9 @@ final class GlassKit {
             } else if (style == STYLE_CHROMATIC) {
                 topTint = (0x2E << 24) | tonalAccent700(seedRgb);
                 botTint = (0x44 << 24) | tonalAccent800(seedRgb);
+            } else if (style == STYLE_LIQUID_CLEAR) {
+                topTint = 0x160C1420;
+                botTint = 0x26080E18;
             } else {
                 int accent800 = tonalAccent800(seedRgb);
                 topTint = (0x20 << 24) | mixRgb(0x101520, accent800, 0.38f);
@@ -1855,7 +1938,8 @@ final class GlassKit {
                 } else {
                     c.drawBitmap(base.blur, null, new Rect(0, 0, cw, ch), fp);
                     int outsideTint = style == STYLE_FROST ? 0x26DCE4F2
-                            : (style == STYLE_OBSIDIAN ? 0x7A020306 : 0x64060A12);
+                            : (style == STYLE_OBSIDIAN ? 0x7A020306
+                            : (style == STYLE_LIQUID_CLEAR ? 0x44080E18 : 0x64060A12));
                     c.drawColor(outsideTint);
                 }
             } else {
@@ -2763,13 +2847,21 @@ final class GlassKit {
             lastEffSeed = effSeed;
 
             int[] cols = panelGlassColors(style, effSeed, fillMode == 2, fillMode == 1);
-            int causticAlpha = style == STYLE_OBSIDIAN ? 0x0A : (style == STYLE_FROST ? 0x26 : 0x12);
+            int causticAlpha = style == STYLE_OBSIDIAN ? 0x0A
+                    : (style == STYLE_FROST ? 0x26 : (style == STYLE_LIQUID_CLEAR ? 0x24 : 0x12));
             int topWithCaustic = blendOverWhite(cols[0], causticAlpha);
             int stop18 = lerpArgb(cols[0], cols[1], 0.18f / 0.48f);
-            fillPaint.setShader(new LinearGradient(
-                    r.left, r.top, r.left, r.bottom,
-                    new int[]{topWithCaustic, stop18, cols[1], cols[2]},
-                    new float[]{0f, 0.18f, 0.48f, 1f}, Shader.TileMode.CLAMP));
+            if (style == STYLE_LIQUID_CLEAR) {
+                fillPaint.setShader(new LinearGradient(
+                        r.left, r.top, r.right, r.bottom,
+                        new int[]{topWithCaustic, stop18, cols[1], cols[2]},
+                        new float[]{0f, 0.24f, 0.56f, 1f}, Shader.TileMode.CLAMP));
+            } else {
+                fillPaint.setShader(new LinearGradient(
+                        r.left, r.top, r.left, r.bottom,
+                        new int[]{topWithCaustic, stop18, cols[1], cols[2]},
+                        new float[]{0f, 0.18f, 0.48f, 1f}, Shader.TileMode.CLAMP));
+            }
 
             if (style == STYLE_FROST) {
                 outerShadowBorder.setColor(0x280F172A);
@@ -2780,7 +2872,8 @@ final class GlassKit {
             } else {
                 outerShadowBorder.setColor(0x36000000);
                 int bounce = tonalRimTint(effSeed);
-                int topSpec = style == STYLE_OBSIDIAN ? 0x62FFFFFF : 0x76FFFFFF;
+                int topSpec = style == STYLE_OBSIDIAN ? 0x62FFFFFF
+                        : (style == STYLE_LIQUID_CLEAR ? 0x8AFFFFFF : 0x76FFFFFF);
                 rimPaint.setShader(new LinearGradient(
                         r.left, r.top, r.right, r.bottom,
                         new int[]{topSpec, 0x22FFFFFF, 0x18FFFFFF, (0x44 << 24) | bounce},
@@ -2905,8 +2998,8 @@ final class GlassKit {
             float w = r.width();
             float h = r.height();
             boolean optical = liquidOpticsEnabled && (bg.overHome || overSharpBackdrop);
-            float bezel = Math.min((optical ? 24f : 18f) * density, Math.min(w, h) * 0.24f);
-            float refract = Math.min((optical ? 46f : 28f) * density, bezel * 1.95f);
+            float bezel = Math.min((optical ? 27.5f : 20.5f) * density, Math.min(w, h) * 0.27f);
+            float refract = Math.min((optical ? 50f : 31f) * density, bezel * 1.95f);
             float chromatic = (optical ? 4.4f : 2.4f) * density;
 
             updateRimRgb();
@@ -2922,10 +3015,16 @@ final class GlassKit {
             liquidShader.setFloatUniform("uBezel", bezel);
             liquidShader.setFloatUniform("uRefract", refract);
             liquidShader.setFloatUniform("uChromatic", chromatic);
+            boolean crystalSurface = activeGlassStyle == STYLE_LIQUID_CLEAR;
+            boolean backdropIsBlurred = (bg == nestedBackdrop)
+                    ? nestedMenuBlurEnabled
+                    : (!overSharpBackdrop && bg.overHome);
             liquidShader.setFloatUniform("uEdgeClarity",
-                    interiorBlurOnly ? 0.0f : (optical ? 0.88f : 0.0f));
+                    interiorBlurOnly ? 0.0f
+                            : (optical ? (crystalSurface ? (backdropIsBlurred ? 0.62f : 0.86f) : 0.88f) : 0.0f));
             liquidShader.setFloatUniform("uInteriorFill", interiorBlurOnly ? 1.0f : 0.0f);
             liquidShader.setFloatUniform("uLiquidMode", optical ? 1.0f : 0.0f);
+            liquidShader.setFloatUniform("uCrystalSurface", crystalSurface ? 1.0f : 0.0f);
             liquidShader.setFloatUniform("uSurfaceLight", isLightGlass() ? 1.0f : 0.0f);
             liquidShader.setFloatUniform("uInteriorDim", interiorDimForStyle(activeGlassStyle));
             liquidShader.setFloatUniform("uRimTint", rimR, rimG, rimB);
@@ -3790,6 +3889,19 @@ final class GlassKit {
                 }
                 return new int[]{(0x34 << 24) | topBase, (0x3E << 24) | midBase, (0x4A << 24) | botBase};
             }
+            case STYLE_LIQUID_CLEAR: {
+                int accent800 = tonalAccent800(seedRgb);
+                int topBase = mixRgb(0x161E2C, accent800, 0.14f);
+                int midBase = mixRgb(0x0D131E, accent800, 0.10f);
+                int botBase = mixRgb(0x080C15, accent800, 0.08f);
+                if (smoked) {
+                    return new int[]{(0x74 << 24) | topBase, (0x80 << 24) | midBase, (0x8E << 24) | botBase};
+                }
+                if (frostedOverSharp) {
+                    return new int[]{(0x36 << 24) | topBase, (0x40 << 24) | midBase, (0x4C << 24) | botBase};
+                }
+                return new int[]{(0x1E << 24) | topBase, (0x24 << 24) | midBase, (0x2E << 24) | botBase};
+            }
             case STYLE_CHROMATIC: {
                 int accent700 = tonalAccent700(seedRgb);
                 int accent800 = tonalAccent800(seedRgb);
@@ -3839,6 +3951,10 @@ final class GlassKit {
                 return focused
                         ? new int[]{0x32FFFFFF, 0x62FFFFFF}
                         : new int[]{0x1AFFFFFF, 0x2CFFFFFF};
+            case STYLE_LIQUID_CLEAR:
+                return focused
+                        ? new int[]{0x3EFFFFFF, 0x86FFFFFF}
+                        : new int[]{0x220C1320, 0x3AFFFFFF};
             case STYLE_CHROMATIC: {
                 int a700 = tonalAccent700(seedRgb);
                 int rim = tonalRimTint(seedRgb);

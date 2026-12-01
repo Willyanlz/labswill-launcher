@@ -57,4 +57,53 @@ public class RecentAppsTest {
         assertFalse(AppForceStopper.matchesLabel("Vymazat data", labels));
         assertFalse(AppForceStopper.matchesLabel(null, labels));
     }
+
+    @Test
+    public void recentsAddonsModeNormalizesAndCyclesCleanly() {
+        org.junit.Assert.assertEquals(FeaturePrefs.RECENTS_ADDONS_HIDE, FeaturePrefs.normalizeRecentsAddonsMode(null));
+        org.junit.Assert.assertEquals(FeaturePrefs.RECENTS_ADDONS_HIDE, FeaturePrefs.normalizeRecentsAddonsMode(""));
+        org.junit.Assert.assertEquals(FeaturePrefs.RECENTS_ADDONS_HIDE, FeaturePrefs.normalizeRecentsAddonsMode("unknown"));
+        org.junit.Assert.assertEquals(FeaturePrefs.RECENTS_ADDONS_CARDS, FeaturePrefs.normalizeRecentsAddonsMode("CARDS"));
+        org.junit.Assert.assertEquals(FeaturePrefs.RECENTS_ADDONS_ALL, FeaturePrefs.normalizeRecentsAddonsMode("all"));
+
+        org.junit.Assert.assertEquals(FeaturePrefs.RECENTS_ADDONS_CARDS,
+                FeaturePrefs.nextRecentsAddonsMode(FeaturePrefs.RECENTS_ADDONS_HIDE));
+        org.junit.Assert.assertEquals(FeaturePrefs.RECENTS_ADDONS_ALL,
+                FeaturePrefs.nextRecentsAddonsMode(FeaturePrefs.RECENTS_ADDONS_CARDS));
+        org.junit.Assert.assertEquals(FeaturePrefs.RECENTS_ADDONS_HIDE,
+                FeaturePrefs.nextRecentsAddonsMode(FeaturePrefs.RECENTS_ADDONS_ALL));
+    }
+
+    @Test
+    public void excludedAddonsRespectsHideCardsAndAllModes() {
+        Set<String> allAddons = new java.util.HashSet<>(java.util.Arrays.asList(
+                "io.github.maxhayim.brightness",
+                "io.github.luyzfernando08.sleeptimer",
+                "com.gathin.btconnect"));
+        java.util.Map<String, Cards.Record> records = new java.util.HashMap<>();
+        records.put("io.github.maxhayim.brightness",
+                new Cards.Record("io.github.maxhayim.brightness", "a".repeat(64), "brightness", Cards.DECISION_HIDE, 1L, 2L));
+        records.put("io.github.luyzfernando08.sleeptimer",
+                new Cards.Record("io.github.luyzfernando08.sleeptimer", "b".repeat(64), "sleeptimer", Cards.DECISION_SHOW, 1L, 2L));
+
+        Set<String> hiddenCards = RecentApps.hiddenPackagesFromCardRecords(records);
+        assertTrue(hiddenCards.contains("io.github.maxhayim.brightness"));
+        assertFalse(hiddenCards.contains("io.github.luyzfernando08.sleeptimer"));
+
+        // Mode HIDE -> excludes every modular add-on
+        Set<String> exHide = RecentApps.excludedAddonsForMode(FeaturePrefs.RECENTS_ADDONS_HIDE, allAddons, hiddenCards);
+        assertTrue(exHide.contains("io.github.maxhayim.brightness"));
+        assertTrue(exHide.contains("io.github.luyzfernando08.sleeptimer"));
+        assertTrue(exHide.contains("com.gathin.btconnect"));
+
+        // Mode CARDS -> excludes only add-ons hidden in Module Cards; shown cards remain in Recents
+        Set<String> exCards = RecentApps.excludedAddonsForMode(FeaturePrefs.RECENTS_ADDONS_CARDS, allAddons, hiddenCards);
+        assertTrue(exCards.contains("io.github.maxhayim.brightness"));
+        assertFalse(exCards.contains("io.github.luyzfernando08.sleeptimer"));
+        assertFalse(exCards.contains("com.gathin.btconnect"));
+
+        // Mode ALL -> excludes no add-ons
+        Set<String> exAll = RecentApps.excludedAddonsForMode(FeaturePrefs.RECENTS_ADDONS_ALL, allAddons, hiddenCards);
+        assertTrue(exAll.isEmpty());
+    }
 }

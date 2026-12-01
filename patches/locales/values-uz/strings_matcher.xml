@@ -154,6 +154,8 @@
     <string name="fs_home_backdrop_blur">Bosh ekran fonini xiralashtirish</string>
     <string name="fs_nested_menu_blur">Ichki menyularni xiralashtirish</string>
     <string name="fs_dock_ambient_glow">Dok ortidagi rangli yog\'du</string>
+    <string name="fs_dock_glow_full">To\'liq</string>
+    <string name="fs_dock_glow_only">Faqat yog\'du</string>
     <string name="fs_glass_material">Shisha uslubi</string>
     <string name="fs_glass_material_title">Liquid Glass uslubini tanlang</string>
     <string name="glass_style_tonal">Xira tonal</string>
@@ -164,11 +166,17 @@
     <string name="glass_style_frost_sub">Toʻq grafit matn va belgilarga ega yorqin marvarid shisha</string>
     <string name="glass_style_clear">Tiniq kristall</string>
     <string name="glass_style_clear_sub">Chetlarida yaqqol optik sinishga ega yengil va oʻta shaffof shisha</string>
+    <string name="glass_style_liquid">Shaffof suyuq oyna</string>
+    <string name="glass_style_liquid_sub">Mayin jilo va chekka sinishi bilan butun yuza bo\'ylab tiniq billur oyna</string>
     <string name="glass_style_chromatic">Xromatik tus</string>
     <string name="glass_style_chromatic_sub">Panel va ichki kartalarda boy Material You fon rasmi ranglari</string>
     <string name="glass_style_auto">Avto (Kunduz / Tun)</string>
     <string name="glass_style_auto_sub">Kunduzi Muzdek oq, quyosh botgach Sof qora</string>
     <string name="fs_remote_buttons">Pult tugmalari</string>
+    <string name="fs_recents_addons">Oxirgilar ichida qo\'shimchalar</string>
+    <string name="fs_recents_addons_hide">Yashirin</string>
+    <string name="fs_recents_addons_cards">Modul kartalari</string>
+    <string name="fs_recents_addons_all">Barchasi</string>
     <string name="fs_ui_sounds">Mayin interfeys tovushlari</string>
     <string name="fs_oled_drift">OLED ekran lavhasi piksel siljishi</string>
     <string name="fs_aerial_quality">Aerial video sifati</string>

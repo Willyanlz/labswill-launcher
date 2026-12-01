@@ -154,6 +154,8 @@
     <string name="fs_home_backdrop_blur">Desenfoque del fondo en Inicio</string>
     <string name="fs_nested_menu_blur">Desenfoque de menús anidados</string>
     <string name="fs_dock_ambient_glow">Brillo ambiental detrás del dock</string>
+    <string name="fs_dock_glow_full">Completo</string>
+    <string name="fs_dock_glow_only">Solo brillo</string>
     <string name="fs_glass_material">Estilo de cristal</string>
     <string name="fs_glass_material_title">Elige el estilo Liquid Glass</string>
     <string name="glass_style_tonal">Cristal tonal esmerilado</string>
@@ -164,11 +166,17 @@
     <string name="glass_style_frost_sub">Cristal claro perlado luminoso con texto e iconos en grafito oscuro</string>
     <string name="glass_style_clear">Cristal transparente</string>
     <string name="glass_style_clear_sub">Cristal ligero de gran claridad con marcada refracción óptica en bordes</string>
+    <string name="glass_style_liquid">Cristal líquido claro</string>
+    <string name="glass_style_liquid_sub">Cristal transparente en toda la superficie con brillo luminoso y refracción óptica</string>
     <string name="glass_style_chromatic">Tinte cromático</string>
     <string name="glass_style_chromatic_sub">Color Material You intenso del fondo en paneles y tarjetas internas</string>
     <string name="glass_style_auto">Auto (Día / Noche)</string>
     <string name="glass_style_auto_sub">Blanco escarcha de día, Negro puro al anochecer</string>
     <string name="fs_remote_buttons">Botones del mando</string>
+    <string name="fs_recents_addons">Complementos en Recientes</string>
+    <string name="fs_recents_addons_hide">Ocultos</string>
+    <string name="fs_recents_addons_cards">Tarjetas de módulos</string>
+    <string name="fs_recents_addons_all">Todos</string>
     <string name="fs_ui_sounds">Sonidos suaves de interfaz</string>
     <string name="fs_oled_drift">Desplazamiento de píxeles OLED</string>
     <string name="fs_aerial_quality">Calidad de vídeos Aerial</string>

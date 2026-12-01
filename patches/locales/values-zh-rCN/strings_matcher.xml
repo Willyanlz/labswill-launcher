@@ -154,6 +154,8 @@
     <string name="fs_home_backdrop_blur">主屏幕背景模糊</string>
     <string name="fs_nested_menu_blur">嵌套菜单模糊</string>
     <string name="fs_dock_ambient_glow">程序坞背景光晕</string>
+    <string name="fs_dock_glow_full">完整</string>
+    <string name="fs_dock_glow_only">仅光晕</string>
     <string name="fs_glass_material">玻璃风格</string>
     <string name="fs_glass_material_title">选择 Liquid Glass 风格</string>
     <string name="glass_style_tonal">磨砂色调</string>
@@ -164,11 +166,17 @@
     <string name="glass_style_frost_sub">通透珍珠浅色玻璃，搭配深灰文字与图标</string>
     <string name="glass_style_clear">澄澈晶莹</string>
     <string name="glass_style_clear_sub">轻盈高透光玻璃，呈现鲜明光学边缘折射</string>
+    <string name="glass_style_liquid">液态清透玻璃</string>
+    <string name="glass_style_liquid_sub">全表面清透水晶玻璃，配柔和光泽与光学边缘折射</string>
     <string name="glass_style_chromatic">炫彩色调</string>
     <string name="glass_style_chromatic_sub">面板与内部卡片融入丰富的 Material You 壁纸色彩</string>
     <string name="glass_style_auto">自动（日间 / 夜间）</string>
     <string name="glass_style_auto_sub">日间使用霜白，日落后切换为纯粹黑</string>
     <string name="fs_remote_buttons">遥控器按键</string>
+    <string name="fs_recents_addons">最近任务中的插件</string>
+    <string name="fs_recents_addons_hide">隐藏</string>
+    <string name="fs_recents_addons_cards">跟随模块卡片</string>
+    <string name="fs_recents_addons_all">全部</string>
     <string name="fs_ui_sounds">轻柔界面点击音效</string>
     <string name="fs_oled_drift">OLED 屏保像素防烧屏位移</string>
     <string name="fs_aerial_quality">航拍视频画质</string>

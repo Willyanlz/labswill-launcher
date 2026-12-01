@@ -116,14 +116,15 @@
         android:visibility="gone"
         android:importantForAccessibility="no" />
 
-    <!-- Top shelf: the focused dock app's name, positioned above the dock in code. Fixed width prevents root relayout on title swaps. -->
+    <!-- Top shelf: focused dock app's name on the left, folder count / last opened and dock dots grouped on the right. -->
     <LinearLayout
         android:id="@+id/hero"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginStart="68dp"
         android:layout_marginEnd="68dp"
-        android:orientation="vertical"
+        android:orientation="horizontal"
+        android:gravity="bottom"
         android:clipChildren="false"
         android:clipToPadding="false"
         android:alpha="0">
@@ -131,7 +132,8 @@
         <view
             class="com.gathin.tvhome.ExpressiveGlass$LuminousTextView"
             android:id="@+id/heroName"
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
+            android:layout_weight="1"
             android:layout_height="wrap_content"
             android:paddingBottom="4dp"
             android:textColor="#FFFFFFFF"
@@ -142,28 +144,40 @@
             android:singleLine="true"
             android:ellipsize="end" />
 
-        <!-- Cinematic shelf only: when the app was last opened, and the dock position dots. -->
-        <TextView
-            android:id="@+id/heroMeta"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="4dp"
-            android:layout_marginTop="12dp"
-            android:singleLine="true"
-            android:ellipsize="end"
-            android:textColor="#CCFFFFFF"
-            android:textSize="15sp"
-            android:fontFamily="@string/font_light"
-            android:visibility="gone" />
-
+        <!-- Cinematic shelf: folder app count / last opened and dock position dots aligned on the right. -->
         <LinearLayout
-            android:id="@+id/heroDots"
+            android:id="@+id/heroTrailing"
             android:layout_width="wrap_content"
-            android:layout_height="6dp"
-            android:layout_marginStart="4dp"
-            android:layout_marginTop="16dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
+            android:paddingBottom="10dp"
             android:orientation="horizontal"
-            android:visibility="gone" />
+            android:gravity="center_vertical|end"
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/heroMeta"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:maxWidth="360dp"
+                android:singleLine="true"
+                android:ellipsize="end"
+                android:gravity="end"
+                android:textColor="#CCFFFFFF"
+                android:textSize="15sp"
+                android:fontFamily="@string/font_light"
+                android:visibility="gone" />
+
+            <LinearLayout
+                android:id="@+id/heroDots"
+                android:layout_width="wrap_content"
+                android:layout_height="6dp"
+                android:layout_marginStart="14dp"
+                android:orientation="horizontal"
+                android:visibility="gone" />
+        </LinearLayout>
     </LinearLayout>
 
     <LinearLayout

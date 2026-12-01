@@ -154,6 +154,8 @@
     <string name="fs_home_backdrop_blur">Sfocatura sfondo Home</string>
     <string name="fs_nested_menu_blur">Sfocatura menu nidificati</string>
     <string name="fs_dock_ambient_glow">Alone ambientale dietro il dock</string>
+    <string name="fs_dock_glow_full">Completo</string>
+    <string name="fs_dock_glow_only">Solo bagliore</string>
     <string name="fs_glass_material">Stile vetro</string>
     <string name="fs_glass_material_title">Scegli stile Liquid Glass</string>
     <string name="glass_style_tonal">Vetro satinato tonale</string>
@@ -164,11 +166,17 @@
     <string name="glass_style_frost_sub">Vetro chiaro perlato luminoso con testo e icone grafite scuro</string>
     <string name="glass_style_clear">Cristallo trasparente</string>
     <string name="glass_style_clear_sub">Vetro leggero ad alta nitidezza con marcata rifrazione ottica ai bordi</string>
+    <string name="glass_style_liquid">Vetro liquido chiaro</string>
+    <string name="glass_style_liquid_sub">Vetro cristallino su tutta la superficie con riflesso luminoso e rifrazione ottica</string>
     <string name="glass_style_chromatic">Tinta cromatica</string>
     <string name="glass_style_chromatic_sub">Ricco colore Material You dallo sfondo su pannelli e schede interne</string>
     <string name="glass_style_auto">Auto (Giorno / Notte)</string>
     <string name="glass_style_auto_sub">Bianco ghiaccio di giorno, Nero puro dopo il tramonto</string>
     <string name="fs_remote_buttons">Tasti del telecomando</string>
+    <string name="fs_recents_addons">Componenti in Recenti</string>
+    <string name="fs_recents_addons_hide">Nascosti</string>
+    <string name="fs_recents_addons_cards">Schede modulo</string>
+    <string name="fs_recents_addons_all">Tutti</string>
     <string name="fs_ui_sounds">Suoni di clic discreti</string>
     <string name="fs_oled_drift">Spostamento pixel salvaschermo OLED</string>
     <string name="fs_aerial_quality">Qualità video Aerial</string>

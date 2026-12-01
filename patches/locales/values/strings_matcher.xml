@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Launcher brand name (shown in Android TV Apps, Default Home picker, and APK installer) -->
+    <string name="matcher_app_name" translatable="false">Matcher</string>
+
     <!-- App folders -->
     <string name="folder_add_to">Add to folder…</string>
     <string name="folder_new">+ New folder</string>
@@ -156,6 +159,8 @@
     <string name="fs_home_backdrop_blur">Home backdrop blur</string>
     <string name="fs_nested_menu_blur">Nested menu blur</string>
     <string name="fs_dock_ambient_glow">Dock ambient glow</string>
+    <string name="fs_dock_glow_full">Full</string>
+    <string name="fs_dock_glow_only">Glow only</string>
     <string name="fs_glass_material">Glass style</string>
     <string name="fs_glass_material_title">Choose Liquid Glass style</string>
     <string name="glass_style_tonal">Frosted Tonal</string>
@@ -166,11 +171,17 @@
     <string name="glass_style_frost_sub">Luminous pearl light glass with dark graphite text and icons</string>
     <string name="glass_style_clear">Clear Crystal</string>
     <string name="glass_style_clear_sub">Airy high-clarity glass with bold optical edge refraction</string>
+    <string name="glass_style_liquid">Liquid Clear</string>
+    <string name="glass_style_liquid_sub">Full-surface clear crystal glass with luminous sheen and optical edge refraction</string>
     <string name="glass_style_chromatic">Chromatic Tint</string>
     <string name="glass_style_chromatic_sub">Rich Material You wallpaper color across panels and inner cards</string>
     <string name="glass_style_auto">Auto (Day / Night)</string>
     <string name="glass_style_auto_sub">Frost White by day, Pure Black after sunset</string>
     <string name="fs_remote_buttons">Remote buttons</string>
+    <string name="fs_recents_addons">Add-ons in Recents</string>
+    <string name="fs_recents_addons_hide">Hidden</string>
+    <string name="fs_recents_addons_cards">Module cards</string>
+    <string name="fs_recents_addons_all">Show all</string>
     <string name="fs_ui_sounds">Soft UI click sounds</string>
     <string name="fs_oled_drift">OLED screensaver pixel drift</string>
     <string name="fs_aerial_quality">Aerial video quality</string>

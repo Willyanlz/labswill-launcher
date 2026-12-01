@@ -154,6 +154,8 @@
     <string name="fs_home_backdrop_blur">Bakgrunnsuskarphet på startskjermen</string>
     <string name="fs_nested_menu_blur">Uskarphet for undermenyer</string>
     <string name="fs_dock_ambient_glow">Fargeglød bak dokken</string>
+    <string name="fs_dock_glow_full">Full</string>
+    <string name="fs_dock_glow_only">Kun glød</string>
     <string name="fs_glass_material">Glasstil</string>
     <string name="fs_glass_material_title">Velg Liquid Glass-stil</string>
     <string name="glass_style_tonal">Frostet tonet</string>
@@ -164,11 +166,17 @@
     <string name="glass_style_frost_sub">Lyst perlemorglass med mørk grafitt-tekst og mørke ikoner</string>
     <string name="glass_style_clear">Klart krystall</string>
     <string name="glass_style_clear_sub">Luftig, krystallklart glass med tydelig optisk kantbrytning</string>
+    <string name="glass_style_liquid">Klart flytende glass</string>
+    <string name="glass_style_liquid_sub">Klart krystallglass over hele flaten med myk glans og optisk kantbrytning</string>
     <string name="glass_style_chromatic">Kromatisk tone</string>
     <string name="glass_style_chromatic_sub">Fyldig Material You-bakgrunnsfarge på paneler og indre kort</string>
     <string name="glass_style_auto">Auto (Dag / Natt)</string>
     <string name="glass_style_auto_sub">Frosthvit om dagen, Helt svart etter solnedgang</string>
     <string name="fs_remote_buttons">Fjernkontrollknapper</string>
+    <string name="fs_recents_addons">Tillegg i Nylige</string>
+    <string name="fs_recents_addons_hide">Skjult</string>
+    <string name="fs_recents_addons_cards">Modulkort</string>
+    <string name="fs_recents_addons_all">Vis alle</string>
     <string name="fs_ui_sounds">Myke klikkelyder i grensesnittet</string>
     <string name="fs_oled_drift">OLED-skjermsparer pikselforskyvning</string>
     <string name="fs_aerial_quality">Kvalitet på Aerial-videoer</string>

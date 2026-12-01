@@ -156,6 +156,8 @@
     <string name="fs_home_backdrop_blur">Rozostření pozadí na Home</string>
     <string name="fs_nested_menu_blur">Rozostření vnořených menu</string>
     <string name="fs_dock_ambient_glow">Barevná záře za dockem</string>
+    <string name="fs_dock_glow_full">Plná</string>
+    <string name="fs_dock_glow_only">Jen záře</string>
     <string name="fs_glass_material">Styl skla</string>
     <string name="fs_glass_material_title">Vyberte styl Liquid Glass</string>
     <string name="glass_style_tonal">Tónované sklo</string>
@@ -166,11 +168,17 @@
     <string name="glass_style_frost_sub">Perleťové světlé sklo s tmavým textem a ikonami</string>
     <string name="glass_style_clear">Křišťálově čiré</string>
     <string name="glass_style_clear_sub">Maximální průsvitnost a výrazný optický lom na hranách</string>
+    <string name="glass_style_liquid">Čisté tekuté sklo</string>
+    <string name="glass_style_liquid_sub">Průzračné křišťálové sklo po celé ploše se světelným leskem a lomem hran</string>
     <string name="glass_style_chromatic">Barevné (Material You)</string>
     <string name="glass_style_chromatic_sub">Bohaté probarvení panelů i vnitřních karet podle tapety</string>
     <string name="glass_style_auto">Auto (Den / Noc)</string>
     <string name="glass_style_auto_sub">Přes den Světlé mléčné, po západu slunce Čistě černé</string>
     <string name="fs_remote_buttons">Tlačítka ovladače</string>
+    <string name="fs_recents_addons">Doplňky v Nedávných</string>
+    <string name="fs_recents_addons_hide">Skryté</string>
+    <string name="fs_recents_addons_cards">Podle karet modulů</string>
+    <string name="fs_recents_addons_all">Všechny</string>
     <string name="fs_ui_sounds">Jemné zvuky rozhraní</string>
     <string name="fs_oled_drift">OLED ochrana spořiče (posun)</string>
     <string name="fs_aerial_quality">Kvalita Aerial videí</string>

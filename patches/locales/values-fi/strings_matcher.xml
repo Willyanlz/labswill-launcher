@@ -154,6 +154,8 @@
     <string name="fs_home_backdrop_blur">Taustasumennus kotinäkymässä</string>
     <string name="fs_nested_menu_blur">Alivalikoiden taustasumennus</string>
     <string name="fs_dock_ambient_glow">Värillinen hehku telakan takana</string>
+    <string name="fs_dock_glow_full">Täysi</string>
+    <string name="fs_dock_glow_only">Vain hehku</string>
     <string name="fs_glass_material">Lasityyli</string>
     <string name="fs_glass_material_title">Valitse Liquid Glass -tyyli</string>
     <string name="glass_style_tonal">Himmeä sävylasi</string>
@@ -164,11 +166,17 @@
     <string name="glass_style_frost_sub">Valoisa helmiäislasi tummalla grafiittitekstillä ja -kuvakkeilla</string>
     <string name="glass_style_clear">Kirkas kristalli</string>
     <string name="glass_style_clear_sub">Ilmava, erittäin kirkas lasi vahvalla optisella reunataitolla</string>
+    <string name="glass_style_liquid">Kirkas nestelasi</string>
+    <string name="glass_style_liquid_sub">Kirkas kristallilasi koko pinnalla, pehmeä kiilto ja optinen reunataitto</string>
     <string name="glass_style_chromatic">Kromaattinen sävy</string>
     <string name="glass_style_chromatic_sub">Täyteläinen Material You -taustakuvaväri paneeleissa ja korteissa</string>
     <string name="glass_style_auto">Autom. (Päivä / Yö)</string>
     <string name="glass_style_auto_sub">Huurrevalkoinen päivällä, Täysin musta auringonlaskun jälkeen</string>
     <string name="fs_remote_buttons">Kaukosäätimen painikkeet</string>
+    <string name="fs_recents_addons">Lisäosat Viimeisissä</string>
+    <string name="fs_recents_addons_hide">Piilotettu</string>
+    <string name="fs_recents_addons_cards">Moduulikortit</string>
+    <string name="fs_recents_addons_all">Kaikki</string>
     <string name="fs_ui_sounds">Pehmeät käyttöliittymän napsahdukset</string>
     <string name="fs_oled_drift">OLED-näytönsäästäjän pikselisiirto</string>
     <string name="fs_aerial_quality">Aerial-videoiden laatu</string>

@@ -30,13 +30,24 @@ final class FeaturePrefs {
     static final String KEY_HOME_BACKDROP_BLUR = "home_backdrop_blur";
     static final String KEY_NESTED_MENU_BLUR = "nested_menu_blur";
     static final String KEY_DOCK_AMBIENT_GLOW = "dock_ambient_glow";
+    static final String KEY_DOCK_AMBIENT_GLOW_MODE = "dock_ambient_glow_mode";
     static final String KEY_GLASS_MATERIAL = "glass_material";
+    static final String KEY_RECENTS_ADDONS = "recents_addons_mode";
     static final String KEY_UI_SOUNDS = "ui_click_sounds";
+
+    static final String DOCK_GLOW_FULL = "full";
+    static final String DOCK_GLOW_SOFT = "glow";
+    static final String DOCK_GLOW_OFF = "off";
+
+    static final String RECENTS_ADDONS_HIDE = "hide";
+    static final String RECENTS_ADDONS_CARDS = "cards";
+    static final String RECENTS_ADDONS_ALL = "all";
 
     static final String GLASS_TONAL = "tonal";
     static final String GLASS_OBSIDIAN = "obsidian";
     static final String GLASS_FROST = "frost";
     static final String GLASS_CLEAR = "clear";
+    static final String GLASS_LIQUID = "liquid";
     static final String GLASS_CHROMATIC = "chromatic";
     static final String GLASS_AUTO = "auto";
     static final String KEY_OLED_DRIFT = "oled_screensaver_drift";
@@ -150,13 +161,60 @@ final class FeaturePrefs {
         bumpRevision(ctx);
     }
 
+    static String dockAmbientGlowMode(Context ctx, boolean themeDefault) {
+        SharedPreferences p = prefs(ctx);
+        String raw = p.getString(KEY_DOCK_AMBIENT_GLOW_MODE, null);
+        if (raw != null && !raw.isEmpty()) return normalizeDockAmbientGlowMode(raw);
+        boolean legacyOn = p.getBoolean(KEY_DOCK_AMBIENT_GLOW, themeDefault);
+        return legacyOn ? DOCK_GLOW_FULL : DOCK_GLOW_OFF;
+    }
+
+    static String normalizeDockAmbientGlowMode(@Nullable String raw) {
+        if (raw == null || raw.isEmpty()) return DOCK_GLOW_FULL;
+        switch (raw.toLowerCase(Locale.US)) {
+            case DOCK_GLOW_SOFT:
+                return DOCK_GLOW_SOFT;
+            case DOCK_GLOW_OFF:
+                return DOCK_GLOW_OFF;
+            default:
+                return DOCK_GLOW_FULL;
+        }
+    }
+
+    static String nextDockAmbientGlowMode(@Nullable String current) {
+        switch (normalizeDockAmbientGlowMode(current)) {
+            case DOCK_GLOW_FULL:
+                return DOCK_GLOW_SOFT;
+            case DOCK_GLOW_SOFT:
+                return DOCK_GLOW_OFF;
+            default:
+                return DOCK_GLOW_FULL;
+        }
+    }
+
+    static boolean isAmbientGlowEnabled(@Nullable String mode) {
+        return !DOCK_GLOW_OFF.equals(normalizeDockAmbientGlowMode(mode));
+    }
+
+    static boolean isHeroArtGlowEnabled(@Nullable String mode) {
+        return DOCK_GLOW_FULL.equals(normalizeDockAmbientGlowMode(mode));
+    }
+
+    static void setDockAmbientGlowMode(Context ctx, String mode) {
+        String normalized = normalizeDockAmbientGlowMode(mode);
+        prefs(ctx).edit()
+                .putString(KEY_DOCK_AMBIENT_GLOW_MODE, normalized)
+                .putBoolean(KEY_DOCK_AMBIENT_GLOW, !DOCK_GLOW_OFF.equals(normalized))
+                .apply();
+        bumpRevision(ctx);
+    }
+
     static boolean isDockAmbientGlowEnabled(Context ctx, boolean themeDefault) {
-        return prefs(ctx).getBoolean(KEY_DOCK_AMBIENT_GLOW, themeDefault);
+        return isAmbientGlowEnabled(dockAmbientGlowMode(ctx, themeDefault));
     }
 
     static void setDockAmbientGlowEnabled(Context ctx, boolean on) {
-        prefs(ctx).edit().putBoolean(KEY_DOCK_AMBIENT_GLOW, on).apply();
-        bumpRevision(ctx);
+        setDockAmbientGlowMode(ctx, on ? DOCK_GLOW_FULL : DOCK_GLOW_OFF);
     }
 
     static String glassMaterial(Context ctx) {
@@ -189,6 +247,38 @@ final class FeaturePrefs {
             isDay = hour >= 7 && hour < 19;
         }
         return ExpressiveGlass.resolveAutoStyle(isDay);
+    }
+
+    static String recentsAddonsMode(Context ctx) {
+        return normalizeRecentsAddonsMode(prefs(ctx).getString(KEY_RECENTS_ADDONS, RECENTS_ADDONS_HIDE));
+    }
+
+    static String normalizeRecentsAddonsMode(@Nullable String raw) {
+        if (raw == null || raw.isEmpty()) return RECENTS_ADDONS_HIDE;
+        switch (raw.toLowerCase(Locale.US)) {
+            case RECENTS_ADDONS_CARDS:
+                return RECENTS_ADDONS_CARDS;
+            case RECENTS_ADDONS_ALL:
+                return RECENTS_ADDONS_ALL;
+            default:
+                return RECENTS_ADDONS_HIDE;
+        }
+    }
+
+    static String nextRecentsAddonsMode(@Nullable String current) {
+        switch (normalizeRecentsAddonsMode(current)) {
+            case RECENTS_ADDONS_HIDE:
+                return RECENTS_ADDONS_CARDS;
+            case RECENTS_ADDONS_CARDS:
+                return RECENTS_ADDONS_ALL;
+            default:
+                return RECENTS_ADDONS_HIDE;
+        }
+    }
+
+    static void setRecentsAddonsMode(Context ctx, String mode) {
+        prefs(ctx).edit().putString(KEY_RECENTS_ADDONS, normalizeRecentsAddonsMode(mode)).apply();
+        bumpRevision(ctx);
     }
 
     static boolean isUiSoundsEnabled(Context ctx) {

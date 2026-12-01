@@ -156,6 +156,8 @@
     <string name="fs_home_backdrop_blur">טשטוש רקע במסך הבית</string>
     <string name="fs_nested_menu_blur">טשטוש תפריטים מקוננים</string>
     <string name="fs_dock_ambient_glow">זוהר סביבתי מאחורי העגינה</string>
+    <string name="fs_dock_glow_full">מלא</string>
+    <string name="fs_dock_glow_only">זוהר בלבד</string>
     <string name="fs_glass_material">סגנון זכוכית</string>
     <string name="fs_glass_material_title">בחירת סגנון Liquid Glass</string>
     <string name="glass_style_tonal">זכוכית חלבית מאוזנת</string>
@@ -166,11 +168,17 @@
     <string name="glass_style_frost_sub">זכוכית פנינה בהירה ומוארת עם טקסט וסמלים כהים</string>
     <string name="glass_style_clear">קריסטל שקוף</string>
     <string name="glass_style_clear_sub">זכוכית אוורירית ושקופה במיוחד עם שבירת אור מודגשת בקצוות</string>
+    <string name="glass_style_liquid">זכוכית נוזלית צלולה</string>
+    <string name="glass_style_liquid_sub">זכוכית קריסטל צלולה לכל רוחב המשטח עם ברק עדין ושבירת אור בשוליים</string>
     <string name="glass_style_chromatic">גוון כרומטי</string>
     <string name="glass_style_chromatic_sub">צבעי Material You עשירים מהרקע בלוחות ובכרטיסים</string>
     <string name="glass_style_auto">אוטומטי (יום / לילה)</string>
     <string name="glass_style_auto_sub">לבן כפור ביום, שחור מוחלט אחרי השקיעה</string>
     <string name="fs_remote_buttons">כפתורי השלט</string>
+    <string name="fs_recents_addons">תוספים באחרונים</string>
+    <string name="fs_recents_addons_hide">מוסתר</string>
+    <string name="fs_recents_addons_cards">כרטיסי מודול</string>
+    <string name="fs_recents_addons_all">הכול</string>
     <string name="fs_ui_sounds">צלילי ממשק עדינים</string>
     <string name="fs_oled_drift">הגנת צריבה למסך OLED (הזזת פיקסלים)</string>
     <string name="fs_aerial_quality">איכות סרטוני Aerial</string>

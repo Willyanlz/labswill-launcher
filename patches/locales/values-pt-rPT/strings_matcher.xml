@@ -154,6 +154,8 @@
     <string name="fs_home_backdrop_blur">Desfoque do fundo no Início</string>
     <string name="fs_nested_menu_blur">Desfoque de menus aninhados</string>
     <string name="fs_dock_ambient_glow">Brilho ambiente atrás do dock</string>
+    <string name="fs_dock_glow_full">Completo</string>
+    <string name="fs_dock_glow_only">Apenas brilho</string>
     <string name="fs_glass_material">Estilo de vidro</string>
     <string name="fs_glass_material_title">Escolher estilo Liquid Glass</string>
     <string name="glass_style_tonal">Vidro fosco tonal</string>
@@ -164,11 +166,17 @@
     <string name="glass_style_frost_sub">Vidro claro perolado luminoso com texto e ícones em grafite escuro</string>
     <string name="glass_style_clear">Cristal transparente</string>
     <string name="glass_style_clear_sub">Vidro leve de elevada transparência com refração ótica marcada nos rebordos</string>
+    <string name="glass_style_liquid">Vidro líquido claro</string>
+    <string name="glass_style_liquid_sub">Vidro cristalino em toda a superfície com brilho luminoso e refração óptica</string>
     <string name="glass_style_chromatic">Tom cromático</string>
     <string name="glass_style_chromatic_sub">Cor Material You rica do fundo de ecrã em painéis e cartões internos</string>
     <string name="glass_style_auto">Auto (Dia / Noite)</string>
     <string name="glass_style_auto_sub">Branco gelo de dia, Preto puro após o pôr do sol</string>
     <string name="fs_remote_buttons">Botões do comando</string>
+    <string name="fs_recents_addons">Extras em Recentes</string>
+    <string name="fs_recents_addons_hide">Ocultos</string>
+    <string name="fs_recents_addons_cards">Cartões de módulo</string>
+    <string name="fs_recents_addons_all">Todos</string>
     <string name="fs_ui_sounds">Sons suaves de interface</string>
     <string name="fs_oled_drift">Deslocamento de píxeis OLED</string>
     <string name="fs_aerial_quality">Qualidade dos vídeos Aerial</string>

@@ -156,6 +156,8 @@
     <string name="fs_home_backdrop_blur">Розмиття фону на головному екрані</string>
     <string name="fs_nested_menu_blur">Розмиття вкладених меню</string>
     <string name="fs_dock_ambient_glow">Кольорове сяйво за доком</string>
+    <string name="fs_dock_glow_full">Повне</string>
+    <string name="fs_dock_glow_only">Лише сяйво</string>
     <string name="fs_glass_material">Стиль скла</string>
     <string name="fs_glass_material_title">Виберіть стиль Liquid Glass</string>
     <string name="glass_style_tonal">Матове тоноване</string>
@@ -166,11 +168,17 @@
     <string name="glass_style_frost_sub">Світле перламутрове скло з темним графітовим текстом і значками</string>
     <string name="glass_style_clear">Чистий кришталь</string>
     <string name="glass_style_clear_sub">Прозоре скло з виразним оптичним заломленням на краях</string>
+    <string name="glass_style_liquid">Чисте рідке скло</string>
+    <string name="glass_style_liquid_sub">Прозоре кришталеве скло по всій поверхні з ніжним полиском і заломленням</string>
     <string name="glass_style_chromatic">Кольорове (Material You)</string>
     <string name="glass_style_chromatic_sub">Насичені кольори шпалер Material You на панелях і картках</string>
     <string name="glass_style_auto">Авто (День / Ніч)</string>
     <string name="glass_style_auto_sub">Удень Морозно-біле, після заходу сонця Чисто чорне</string>
     <string name="fs_remote_buttons">Кнопки пульта</string>
+    <string name="fs_recents_addons">Доповнення в Недавніх</string>
+    <string name="fs_recents_addons_hide">Сховані</string>
+    <string name="fs_recents_addons_cards">Картки модулів</string>
+    <string name="fs_recents_addons_all">Усі</string>
     <string name="fs_ui_sounds">М’які звуки інтерфейсу</string>
     <string name="fs_oled_drift">Захист OLED на заставці (зсув пікселів)</string>
     <string name="fs_aerial_quality">Якість відео Aerial</string>

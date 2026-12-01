@@ -105,6 +105,11 @@ jobs:
           for d in glass_panel.xml input_row_bg.xml pill_bg.xml pill_text_mid.xml settings_choice_bg.xml ic_*.xml; do
             [ -f "patches/$d" ] && cp -f "patches/$d" "$L/main/res/drawable/"
           done
+          mkdir -p "$L/main/res/mipmap-xhdpi" "$L/main/res/mipmap-anydpi-v26" "$L/main/res/drawable-nodpi"
+          cp -f patches/ic_launcher.jpg "$L/main/res/mipmap-xhdpi/ic_launcher.jpg"
+          cp -f patches/ic_launcher_fg.jpg "$L/main/res/drawable-nodpi/ic_launcher_fg.jpg"
+          cp -f patches/banner.jpg "$L/main/res/drawable-nodpi/banner.jpg"
+          cp -f patches/adaptive_ic_launcher.xml "$L/main/res/mipmap-anydpi-v26/ic_launcher.xml"
           for ly in activity_main.xml activity_launcher_settings.xml activity_quick_settings.xml dialog_card_prompt.xml item_app.xml popup_cards.xml popup_inputs.xml dream_clock.xml; do
             cp -f "patches/$ly" "$L/main/res/layout/$ly"
           done

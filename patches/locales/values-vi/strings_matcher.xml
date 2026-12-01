@@ -154,6 +154,8 @@
     <string name="fs_home_backdrop_blur">Làm mờ nền Màn hình chính</string>
     <string name="fs_nested_menu_blur">Làm mờ menu lồng nhau</string>
     <string name="fs_dock_ambient_glow">Ánh sáng màu sau thanh dock</string>
+    <string name="fs_dock_glow_full">Đầy đủ</string>
+    <string name="fs_dock_glow_only">Chỉ ánh sáng</string>
     <string name="fs_glass_material">Kiểu kính</string>
     <string name="fs_glass_material_title">Chọn kiểu Liquid Glass</string>
     <string name="glass_style_tonal">Kính mờ theo tông</string>
@@ -164,11 +166,17 @@
     <string name="glass_style_frost_sub">Kính sáng ngọc trai rạng rỡ với chữ và biểu tượng than chì đậm</string>
     <string name="glass_style_clear">Pha lê trong suốt</string>
     <string name="glass_style_clear_sub">Kính trong trẻo độ nét cao với khúc xạ viền quang học nổi bật</string>
+    <string name="glass_style_liquid">Kính lỏng trong suốt</string>
+    <string name="glass_style_liquid_sub">Kính pha lê trong suốt toàn bề mặt với ánh phản chiếu nhẹ và khúc xạ viền</string>
     <string name="glass_style_chromatic">Ánh sắc đa màu</string>
     <string name="glass_style_chromatic_sub">Màu hình nền Material You sống động trên bảng điều khiển và thẻ bên trong</string>
     <string name="glass_style_auto">Tự động (Ngày / Đêm)</string>
     <string name="glass_style_auto_sub">Trắng sương mờ ban ngày, Đen thuần sau hoàng hôn</string>
     <string name="fs_remote_buttons">Nút điều khiển từ xa</string>
+    <string name="fs_recents_addons">Tiện ích trong Gần đây</string>
+    <string name="fs_recents_addons_hide">Ẩn</string>
+    <string name="fs_recents_addons_cards">Thẻ mô-đun</string>
+    <string name="fs_recents_addons_all">Tất cả</string>
     <string name="fs_ui_sounds">Âm thanh nhấn giao diện dịu nhẹ</string>
     <string name="fs_oled_drift">Dịch chuyển điểm ảnh bảo vệ màn hình OLED</string>
     <string name="fs_aerial_quality">Chất lượng video trên không</string>

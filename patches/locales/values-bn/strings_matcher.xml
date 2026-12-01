@@ -154,6 +154,8 @@
     <string name="fs_home_backdrop_blur">হোম ব্যাকড্রপ ব্লার</string>
     <string name="fs_nested_menu_blur">নেস্টেড মেনু ব্লার</string>
     <string name="fs_dock_ambient_glow">ডকের পেছনে রঙিন আভা</string>
+    <string name="fs_dock_glow_full">সম্পূর্ণ</string>
+    <string name="fs_dock_glow_only">শুধু আভা</string>
     <string name="fs_glass_material">গ্লাস স্টাইল</string>
     <string name="fs_glass_material_title">Liquid Glass স্টাইল বেছে নিন</string>
     <string name="glass_style_tonal">ফ্রস্টেড টোনাল</string>
@@ -164,11 +166,17 @@
     <string name="glass_style_frost_sub">গাঢ় গ্রাফাইট লেখা ও আইকনসহ উজ্জ্বল মুক্তো-সাদা গ্লাস</string>
     <string name="glass_style_clear">ক্লিয়ার ক্রিস্টাল</string>
     <string name="glass_style_clear_sub">স্পষ্ট অপটিক্যাল প্রান্ত প্রতিসরণসহ স্বচ্ছ ও হালকা গ্লাস</string>
+    <string name="glass_style_liquid">লিকুইড ক্লিয়ার</string>
+    <string name="glass_style_liquid_sub">উজ্জ্বল দীপ্তি ও প্রান্তের অপটিক্যাল প্রতিসরণসহ পুরো পৃষ্ঠজুড়ে স্বচ্ছ গ্লাস</string>
     <string name="glass_style_chromatic">ক্রোম্যাটিক টিন্ট</string>
     <string name="glass_style_chromatic_sub">প্যানেল ও কার্ড জুড়ে সমৃদ্ধ Material You ওয়ালপেপার রং</string>
     <string name="glass_style_auto">অটো (দিন / রাত)</string>
     <string name="glass_style_auto_sub">দিনে ফ্রস্ট হোয়াইট, সূর্যাস্তের পর পিওর ব্ল্যাক</string>
     <string name="fs_remote_buttons">রিমোট বাটন</string>
+    <string name="fs_recents_addons">সাম্প্রতিক তালিকায় অ্যাড-অন</string>
+    <string name="fs_recents_addons_hide">লুকানো</string>
+    <string name="fs_recents_addons_cards">মডিউল কার্ড অনুযায়ী</string>
+    <string name="fs_recents_addons_all">সব</string>
     <string name="fs_ui_sounds">মৃদু UI ক্লিক শব্দ</string>
     <string name="fs_oled_drift">OLED স্ক্রিনসেভার পিক্সেল ড্রিফট</string>
     <string name="fs_aerial_quality">Aerial ভিডিওর মান</string>

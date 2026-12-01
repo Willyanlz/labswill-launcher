@@ -1,16 +1,17 @@
-# Matcher Visual Gallery — Release `v1.1.2`
+# Matcher Visual Gallery — Release `v1.2.2`
 
-[![Gallery Release](https://img.shields.io/badge/Gallery_Release-v1.1.2-38BDF8?style=for-the-badge)](https://github.com/ryslavy/matcher/releases/tag/v1.1.2)
+[![Gallery Release](https://img.shields.io/badge/Gallery_Release-v1.2.2-38BDF8?style=for-the-badge)](https://github.com/ryslavy/matcher/releases/tag/v1.2.2)
 ![Hardware](https://img.shields.io/badge/Device-Xiaomi_TV_Box_S_3rd_Gen_(Android_14)-1E293B?style=for-the-badge)
 ![Resolution](https://img.shields.io/badge/Resolution-1920x1080-1E293B?style=for-the-badge)
-![Screenshots](https://img.shields.io/badge/Screenshots-47_Screens_(v1.1.2_%2B_v1.1.1)-22C55E?style=for-the-badge)
+![Screenshots](https://img.shields.io/badge/Screenshots-54_Screens_(v1.2.2_%2B_v1.1.2_%2B_v1.1.1)-22C55E?style=for-the-badge)
 
-> **Version-pinned gallery (`v1.1.2`):** All screenshots below were captured live on a **Xiaomi TV Box S 3rd Gen** (`MiTV-AFMU0`, Android 14 / SDK 34). The **4 highlight shots in Section 0** showcase **Matcher [`v1.1.2`](https://github.com/ryslavy/matcher/releases/tag/v1.1.2)** (*Sharp Home Mode*, per-panel frosted interior blur with GPU `RenderNode` caching, and crisp `960×540` optical Liquid Glass edges across Dock, top-right circular pills, clock, modals & add-ons) stored under [`docs/gallery/v1.1.2/`](gallery/v1.1.2/). Sections 1–5 preserve the full **43-screen `v1.1.1` reference gallery** ([`docs/gallery/v1.1.1/`](gallery/v1.1.1/)) covering every submenu, overlay, screensaver, and modular add-on.
+> **Version-pinned gallery (`v1.2.2`):** All screenshots below were captured live on a **Xiaomi TV Box S 3rd Gen** (`MiTV-AFMU0`, Android 14 / SDK 34). **Section 0** showcases **Matcher [`v1.2.2`](https://github.com/ryslavy/matcher/releases/tag/v1.2.2)** (7th Glass Style **Liquid Clear**, subtly wider optical glass edges, right-aligned dock dots & folder count, clean Recents without add-on clutter, 3-mode Dock Ambient Glow, and the new Matcher branding) stored under [`docs/gallery/v1.2.2/`](gallery/v1.2.2/). Sections 0b and 1–5 preserve the `v1.1.2` Sharp Home shots ([`docs/gallery/v1.1.2/`](gallery/v1.1.2/)) and the full **43-screen `v1.1.1` reference gallery** ([`docs/gallery/v1.1.1/`](gallery/v1.1.1/)).
 >
-> *Click any image to view it at full 1920×1080 resolution. Shown in Czech (`cs`); complete English (`en`) UI is included out of the box. Personal hometown and LAN IP were anonymized.*
+> *Click any image to view it at full 1920×1080 resolution. Shown in Czech (`cs`); complete 31-locale UI (incl. English) is included out of the box.*
 
 ### Jump to Section
-0. [New in `v1.1.2` — Sharp Home Mode & Crisp `960×540` Liquid Glass Edges (4)](#0-new-in-v112--sharp-home-mode--crisp-960540-liquid-glass-edges)
+0. [New in `v1.2.2` — *Liquid Clear* Glass Style, 7-Style Picker & Clean UI (7 + Banner)](#0-new-in-v122--liquid-clear-glass-style-7-style-picker--clean-ui)
+0b. [`v1.1.2` — Sharp Home Mode & Crisp `960×540` Liquid Glass Edges (4)](#0b-v112--sharp-home-mode--crisp-960540-liquid-glass-edges)
 1. [Home Screen, App Grid & Dock (4)](#1-home-screen-app-grid--dock)
 2. [Folders, Context Menus & Material 3 Expressive Nested Blur (8)](#2-folders-context-menus--material-3-expressive-nested-blur)
 3. [System Overlays & Ambient 4K Aerial Screensaver (8)](#3-system-overlays--ambient-4k-aerial-screensaver)
@@ -19,7 +20,37 @@
 
 ---
 
-## 0. New in `v1.1.2` — Sharp Home Mode & Crisp `960×540` Liquid Glass Edges
+## 0. New in `v1.2.2` — *Liquid Clear* Glass Style, 7-Style Picker & Clean UI
+
+> Select **Liquid Clear** (*Čisté tekuté sklo*) in *Launcher Settings → Glass style* for full-surface crystal-clear glass across the Dock and top pills, subtly wider curved Liquid Glass bezels across all surfaces, right-aligned dock dots & folder counts, clean add-on-free Recents, and 3-mode Dock Ambient Glow (*Full / Glow only / Off*).
+
+<p align="center">
+  <img src="gallery/v1.2.2/00-matcher-banner.jpg" alt="Matcher 16:9 Android TV Banner" width="640" />
+</p>
+
+| *Liquid Clear* Home — Crystal Dock, Top Pills & Right-Aligned Dots | *Liquid Clear* Folder Modal Over Sharp Home |
+|---|---|
+| ![Liquid Clear Home](gallery/v1.2.2/01-home-liquid-clear.jpg) | ![Liquid Clear Folder](gallery/v1.2.2/02-folder-liquid-clear.jpg) |
+| *Full-surface crystal transparency refracts the live wallpaper across the Dock and circular pills, with folder count & dock dots neatly aligned on the right.* | *Wider curved optical glass bezels bend the stadium pitch, title typography, and Dock below while keeping folder tiles razor-sharp.* |
+
+| *Liquid Clear* Control Center & Live Media Player | Clean Recents App Switcher (Add-ons Hidden by Default) |
+|---|---|
+| ![Liquid Clear Control Center](gallery/v1.2.2/03-control-center-liquid-clear.jpg) | ![Clean Recents Switcher](gallery/v1.2.2/04-recents-clean.jpg) |
+| *Floating tvOS-style Control Center with live Media controls, Brightness, Sleep Timer, Night Audio, Good Night, Bluetooth & Aerial toggles.* | *Modular utility add-ons are filtered out of Recents automatically (configurable between Hidden, Module cards, and Show all).* |
+
+| *Liquid Clear* App Library | Launcher Settings — Liquid Glass, 3-Mode Glow & Blur Controls |
+|---|---|
+| ![Liquid Clear App Library](gallery/v1.2.2/05-app-library.jpg) | ![Glass Settings](gallery/v1.2.2/06-glass-settings.jpg) |
+| *Full glass tile catalog floating cleanly over Home.* | *Independent toggles for Liquid Clock, Optics, Home/Nested Blur, 3-mode Dock Ambient Glow, and 7 Glass Styles.* |
+
+| 7-Style Liquid Glass Picker (Nested Crystal Over Sharp Settings) |
+|---|
+| ![7-Style Glass Picker](gallery/v1.2.2/07-glass-style-picker.jpg) |
+| *Nested Liquid Clear picker bending the Settings text underneath through its curved optical edge.* |
+
+---
+
+## 0b. `v1.1.2` — Sharp Home Mode & Crisp `960×540` Liquid Glass Edges
 
 > Toggle **Home backdrop blur** (*Rozostření pozadí na Home*) off in *Launcher Settings → Liquid Glass & Controls* to keep the Home screen **100% razor-sharp (0% dim)** outside floating sheets while every modal, context menu, and add-on renders its own hardware-cached (`RenderNode`) silky frosted interior blur and crisp untouched `960×540` optical Liquid Glass rim refraction — matching the Dock, top-right circular pills, and clock.
 

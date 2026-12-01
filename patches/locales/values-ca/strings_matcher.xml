@@ -154,6 +154,8 @@
     <string name="fs_home_backdrop_blur">Desenfocament del fons a l\'inici</string>
     <string name="fs_nested_menu_blur">Desenfocament de menús niats</string>
     <string name="fs_dock_ambient_glow">Brillantor ambiental darrere el dock</string>
+    <string name="fs_dock_glow_full">Complet</string>
+    <string name="fs_dock_glow_only">Només resplendor</string>
     <string name="fs_glass_material">Estil del vidre</string>
     <string name="fs_glass_material_title">Tria l\'estil de Liquid Glass</string>
     <string name="glass_style_tonal">Vidre esmerilat tonal</string>
@@ -164,11 +166,17 @@
     <string name="glass_style_frost_sub">Vidre clar nacrat amb text i icones en grafit fosc</string>
     <string name="glass_style_clear">Cristall transparent</string>
     <string name="glass_style_clear_sub">Vidre lleuger d\'alta claredat amb refracció òptica intensa a les vores</string>
+    <string name="glass_style_liquid">Vidre líquid clar</string>
+    <string name="glass_style_liquid_sub">Vidre cristal·lí a tota la superfície amb brillantor lluminosa i refracció òptica</string>
     <string name="glass_style_chromatic">Tint cromàtic</string>
     <string name="glass_style_chromatic_sub">Color intens Material You del fons als panells i targetes interiors</string>
     <string name="glass_style_auto">Automàtic (Dia / Nit)</string>
     <string name="glass_style_auto_sub">Blanc glaç de dia, Negre pur després de la posta de sol</string>
     <string name="fs_remote_buttons">Botons del comandament</string>
+    <string name="fs_recents_addons">Complements a Recents</string>
+    <string name="fs_recents_addons_hide">Ocults</string>
+    <string name="fs_recents_addons_cards">Targetes de mòdul</string>
+    <string name="fs_recents_addons_all">Tots</string>
     <string name="fs_ui_sounds">Sons suaus de clic de la interfície</string>
     <string name="fs_oled_drift">Desplaçament de píxels OLED a l\'estalvi</string>
     <string name="fs_aerial_quality">Qualitat dels vídeos Aerial</string>
