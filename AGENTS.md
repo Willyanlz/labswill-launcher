@@ -1,6 +1,6 @@
 # AGENTS.md — Technical Context & Invariants for AI Coding Agents
 
-This repository (**Matcher**) packages a heavily upgraded Apple tvOS 26–inspired **Liquid Glass** launcher, 8 matching frosted-glass modular add-ons, seasonal/mood wallpapers, two-level remote keymaps, and automated Windows PowerShell deployment scripts built on top of [`Gathin23/cleanyourtv`](https://github.com/Gathin23/cleanyourtv).
+This repository (**Matcher**) packages a heavily upgraded Apple tvOS 26–inspired **Liquid Glass** launcher, 8 matching frosted-glass modular add-ons, seasonal/mood wallpapers, three-level remote keymaps, and automated cross-platform Python 3 (`*.py`) + Windows PowerShell (`*.ps1`) deployment scripts built on top of [`Gathin23/cleanyourtv`](https://github.com/Gathin23/cleanyourtv).
 
 > **Operational Playbooks:** For step-by-step execution recipes (deploy, customize, edit code, add translations, debug overlays, rollback), see [`SKILL.md`](SKILL.md). For safe incremental updates or single-feature cherry-picking on an already configured TV (skipping debloat & preserving themes), see [`UPDATE.md`](UPDATE.md) and [`CHANGELOG.md`](CHANGELOG.md).
 
@@ -13,9 +13,9 @@ This repository (**Matcher**) packages a heavily upgraded Apple tvOS 26–inspir
   - Upstream `Gathin23/cleanyourtv` (pinned by default to verified CleanYourTV 3.6+ commit `be6087056a1c7d4f08f3f1cc778d92374d86ef27`, overridable via `-UpstreamRef`) is cloned into `./cleanyourtv/` (gitignored) by `apply-setup.ps1`.
   - All custom code, resources, translations, and unit tests are tracked in `./patches/` (launcher files at `patches/*`, add-on overrides under `patches/addons/<addon>/...`, plus unified diff `patches/appletv-frosted-glass.patch`).
   - Whenever you edit files inside `./cleanyourtv/`, **always mirror every modified file back into `./patches/`** and regenerate `patches/appletv-frosted-glass.patch` before committing.
-- **Portable Toolchain (Windows) & macOS/Linux Parity:**
-  - Windows (`apply-setup.ps1`): `JAVA_HOME = ./toolchain/jdk/jdk-17*` (Microsoft OpenJDK 17), `ANDROID_HOME = ./toolchain/android-sdk` (Android SDK 34), `adb = ./platform-tools/adb.exe` (or `./toolchain/android-sdk/platform-tools/adb.exe`).
-  - macOS / Linux: Use system JDK 17, Android SDK 34, `./gradlew`, `adb`, and upstream `./cleanyourtv/tools/*.sh` equivalents following the same patch/build/install sequence from `apply-setup.ps1`.
+- **Cross-Platform Toolchain (Linux / macOS / Windows):**
+  - Cross-platform Python 3 (`apply-setup.py`, `update.py`, `switch-theme.py`, `restore-all.py` — pure stdlib): auto-detects or downloads OS/arch-appropriate Google Platform-Tools (`adb`) and Microsoft OpenJDK 17 (verifying `version "17."` + `jlink`), writes forward-slash `sdk.dir` + Android SDK 34 licenses, and dispatches to upstream `./cleanyourtv/tools/*.sh` on Linux/macOS or `*.ps1` on Windows.
+  - Windows PowerShell (`apply-setup.ps1`, `update.ps1`, `switch-theme.ps1`, `restore-all.ps1`): `JAVA_HOME = ./toolchain/jdk/jdk-17*` (Microsoft OpenJDK 17), `ANDROID_HOME = ./toolchain/android-sdk` (Android SDK 34), `adb = ./platform-tools/adb.exe` (or `./toolchain/android-sdk/platform-tools/adb.exe`).
 
 ---
 

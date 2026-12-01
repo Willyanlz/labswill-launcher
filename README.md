@@ -100,7 +100,7 @@ All 8 default add-ons ship with **all 31 locales** (matching the launcher) and s
 
 Already have Matcher installed? See [`UPDATE.md`](UPDATE.md) and [`CHANGELOG.md`](CHANGELOG.md):
 - **On TV (OTA, no PC):** *Launcher Settings → Updates (GitHub Releases)* (for signed Release APKs `v1.2.0+`, automatically restores `HomeKeyService` after upgrade; also compatible with **Obtainium** matching `matcher-launcher-*.apk`).
-- **Fast binary update via ADB (no JDK / SDK):** `powershell -ExecutionPolicy Bypass -File .\update.ps1 -TvHost <TV_IP>` (Windows) or `./update.sh <TV_IP>` (macOS / Linux).
+- **Fast binary install/update via ADB (no JDK / SDK):** `python3 update.py <TV_IP>` (Linux / macOS / Windows — add `--install-addons` to also install all 8 signed add-ons!), `./update.sh <TV_IP>` (macOS / Linux), or `powershell -ExecutionPolicy Bypass -File .\update.ps1 -TvHost <TV_IP>` (Windows).
 - **AI Agent source update / single-feature cherry-pick:** Tell your agent *"Read `UPDATE.md` and `CHANGELOG.md` from `ryslavy/matcher` and update my launcher (or apply only feature X) without touching debloat or `my-theme/config.json`."*
 
 ---
@@ -126,8 +126,8 @@ Matcher is packaged as an **overlay patch kit** built on top of upstream [**`Gat
 ## Quick Start (ADB Deployment)
 
 ### Prerequisites
-- **Windows 10/11** with **Git** and **Python 3** installed (`apply-setup.ps1` automatically downloads portable **Microsoft OpenJDK 17**, **Android SDK 34**, **ADB Platform-Tools**, and clones the verified upstream `Gathin23/cleanyourtv` commit).
-- **macOS / Linux:** Clone both repos (`matcher` + `Gathin23/cleanyourtv` at commit `be60870`), copy `patches/` into `cleanyourtv/` following steps 6–7 of [`apply-setup.ps1`](apply-setup.ps1), and build/deploy with standard **JDK 17**, **Android SDK 34**, `./gradlew`, `adb`, and upstream `cleanyourtv/tools/*.sh`.
+- **Linux, macOS, or Windows** with **Git** and **Python 3** installed (pure Python 3 standard library — no `pip` needed for the root scripts!). `apply-setup.py` (and `apply-setup.ps1` on Windows) automatically detects or downloads **Google ADB Platform-Tools**, portable **Microsoft OpenJDK 17**, **Android SDK 34** licenses, and clones the verified upstream `Gathin23/cleanyourtv` commit. *(On Debian/Ubuntu, make sure `python3-venv` is installed.)*
+- **No-compile fast install/update:** Prefer pre-built signed APKs from GitHub Releases without JDK/SDK? Just install `adb` and run `python3 update.py <TV_IP> --install-addons`.
 - **Enable ADB on your TV / Box (same LAN):**
   1. On your TV, go to **Settings → System → About → Android TV OS build** and press **OK 7 times** until *Developer options* unlocks.
   2. Go to **Settings → System → Developer options** and enable **USB debugging** (or **Wireless debugging** on Android 14).
@@ -169,16 +169,26 @@ Before running any debloat or replacing your stock launcher:
 ### Deploy Everything in One Command
 
 **Option A — Any Android TV / Google TV box (recommended safe default — skips Xiaomi debloat list):**
+```bash
+# Linux / macOS / Windows (Python 3):
+python3 apply-setup.py <TV_IP> --skip-debloat
+```
 ```powershell
+# Windows (PowerShell):
 powershell -ExecutionPolicy Bypass -File .\apply-setup.ps1 -TvHost <TV_IP> -SkipDebloat
 ```
 
 **Option B — Xiaomi TV Box S 3rd Gen (`MiTV-AFMU0`) full debloat + launcher + 8 add-ons + theme:**
+```bash
+# Linux / macOS / Windows (Python 3):
+python3 apply-setup.py <TV_IP>
+```
 ```powershell
+# Windows (PowerShell):
 powershell -ExecutionPolicy Bypass -File .\apply-setup.ps1 -TvHost <TV_IP>
 ```
 
-> **Android 14 Wireless Debugging tip:** Pair once with `adb pair <TV_IP>:<PAIR_PORT>`, then pass the active connection port as `-TvHost <TV_IP>:<CONNECT_PORT>` (note that Android 14 rotates the wireless port after reboot).
+> **Android 14 Wireless Debugging tip:** Pair once with `adb pair <TV_IP>:<PAIR_PORT>`, then pass the active connection port as `<TV_IP>:<CONNECT_PORT>` (note that Android 14 rotates the wireless port after reboot).
 
 After deployment finishes, **wait 15 seconds before rebooting** so Android flushes package states to disk.
 
@@ -190,10 +200,10 @@ Matcher is intentionally opinionated, and **most visual elements can be toggled 
 
 | What you want to change | Where to change it | Rebuild needed? |
 |---|---|---|
-| Toggle **Glass style (6 presets)**, **Dock bar opacity (30–100%)**, **Dock ambient glow**, **Liquid Glass clock**, **Liquid Glass optics** (global across launcher & add-ons), **Home backdrop blur**, **Nested menu blur**, **Random web photo (Picsum)**, **Remote buttons**, **UI click sounds**, **OLED drift**, **Discover region**, **Reload launcher**, **OTA Updates** | On TV: **Control Center → Settings → Launcher settings** | No |
-| Toggle **Dock glass/opacity**, **Cinematic top shelf**, **Ambient/App glow**, **Grid columns**, **Reduced motion**, **Glow snap**, **Wallpapers**, **Dock apps**, **Remote buttons** | Edit [`my-theme/config.json`](my-theme/config.json) → run `.\switch-theme.ps1 my-theme -TvHost <TV_IP>` | No |
-| Switch to any of **30+ upstream themes** (keeping your dock & remote keys) | `.\switch-theme.ps1 -List` → `.\switch-theme.ps1 <name> -TvHost <TV_IP>` | No |
-| Change the **UI font** everywhere (Home clock, greeting & date, tiles, Settings, Control Center, glass modals, Clock screensaver): bundled **Manrope** or the TV's **system** font instead of the default **Outfit** | Add `"font": "manrope"` (or `"system"`) to [`my-theme/config.json`](my-theme/config.json) → `.\switch-theme.ps1 my-theme -TvHost <TV_IP>`, or import it from your phone via *Phone QR setup* | No |
+| Toggle **Glass style (7 presets)**, **Dock bar opacity (30–100%)**, **Dock ambient glow (Full / Glow only / Off)**, **Add-ons in Recents**, **Liquid Glass clock**, **Liquid Glass optics** (global across launcher & add-ons), **Home backdrop blur**, **Nested menu blur**, **Random web photo (Picsum)**, **Remote buttons**, **UI click sounds**, **OLED drift**, **Discover region**, **Reload launcher**, **OTA Updates** | On TV: **Control Center → Settings → Launcher settings** | No |
+| Toggle **Dock glass/opacity**, **Cinematic top shelf**, **Ambient/App glow**, **Grid columns**, **Reduced motion**, **Glow snap**, **Wallpapers**, **Dock apps**, **Remote buttons** | Edit [`my-theme/config.json`](my-theme/config.json) → run `python3 switch-theme.py my-theme <TV_IP>` (or `.\switch-theme.ps1 my-theme -TvHost <TV_IP>`) | No |
+| Switch to any of **30+ upstream themes** (keeping your dock & remote keys) | `python3 switch-theme.py --list` → `python3 switch-theme.py <name> <TV_IP>` | No |
+| Change the **UI font** everywhere (Home clock, greeting & date, tiles, Settings, Control Center, glass modals, Clock screensaver): bundled **Manrope** or the TV's **system** font instead of the default **Outfit** | Add `"font": "manrope"` (or `"system"`) to [`my-theme/config.json`](my-theme/config.json) → `python3 switch-theme.py my-theme <TV_IP>`, or import it from your phone via *Phone QR setup* | No |
 | Configure **TMDB, Trakt, Plex, Home Assistant, Immich** | On TV: **Control Center → Settings → Phone QR setup** | No |
 | Add or remove **modular add-ons** (from 40+ upstream add-ons) and visually match new ones with **Liquid Glass 2.0** | Hide in TV *Settings → Module cards*, uninstall via ADB, pass `-SkipAddons`, or drop `GlassKit.java` into any upstream add-on (see [`SKILL.md`](SKILL.md#playbook-4--adding-visually-matching-glasskit-or-removing-modular-add-ons)) | Only for new/patched add-on APKs |
 | Change **local weather city & sunrise/sunset coordinates** (defaults to `Prague`) | Edit `latitude`, `longitude`, `weather_city` in [`patches/launcher-config.xml`](patches/launcher-config.xml) (lines 503–505) | Yes (launcher APK) |
@@ -204,7 +214,12 @@ Matcher is intentionally opinionated, and **most visual elements can be toggled 
 > *"Read `AGENTS.md` and `SKILL.md`, detect my TV model against `cleanyourtv/docs/devices/`, inspect my installed apps and remote keys, set my weather city to `<Your City>`, remove World Clock, add `ad-blocking` and `game-day` from `cleanyourtv/addons/` matched to Liquid Glass with `GlassKit.java`, and deploy safely."*
 
 ### 2. Safe Full Rollback to Stock Google TV
+```bash
+# Linux / macOS / Windows (Python 3):
+python3 restore-all.py <TV_IP>
+```
 ```powershell
+# Windows (PowerShell):
 powershell -ExecutionPolicy Bypass -File .\restore-all.ps1 -TvHost <TV_IP>
 ```
 Or directly on the TV without a PC: **Control Center → Settings → Restore stock Google TV launcher (ADB)**.
@@ -222,22 +237,23 @@ matcher/
 ├── CONTRIBUTING.md                            # Developer workflow, Glass rules & translation guide
 ├── SKILL.md                                   # Reusable AI Agent Skill playbooks
 ├── LICENSE                                    # MIT License
-├── apply-setup.ps1                            # Full 1-command bootstrap, patch, build & deploy
-├── update.ps1 / update.sh                     # Fast no-SDK binary updater via GitHub Releases
-├── switch-theme.ps1                           # Switch themes while preserving dock & remote keys
-├── restore-all.ps1                            # Safe rollback to stock Google TV launcher
+├── apply-setup.py / apply-setup.ps1           # Full 1-command bootstrap, patch, build & deploy (Linux/macOS/Win)
+├── update.py / update.ps1 / update.sh         # Fast no-SDK binary installer/updater via GitHub Releases
+├── switch-theme.py / switch-theme.ps1         # Switch themes while preserving dock & remote keys
+├── restore-all.py / restore-all.ps1           # Safe rollback to stock Google TV launcher
 ├── tools/validate-addon-locales.py            # CI validator for all 8 add-ons x 31 locales
 ├── my-debloat.txt                             # Reference safe debloat list (Xiaomi TV Box S 3rd Gen)
 ├── my-theme/                                  # Active theme config.json + seasonal/mood wallpapers
 ├── presets/xiaomi-tv-box-s-3rd-gen/           # Device preset (debloat list & remote keymap)
 ├── docs/
-│   ├── GALLERY.md                             # Version-pinned v1.1.2 visual gallery (47 screenshots)
+│   ├── GALLERY.md                             # Version-pinned v1.2.2 visual gallery (54 screenshots)
+│   ├── gallery/v1.2.2/                        # 1920x1080 Liquid Clear & new UI showcase shots (v1.2.2)
 │   ├── gallery/v1.1.2/                        # 1920x1080 Sharp Home & crisp-edge shots (v1.1.2)
 │   ├── gallery/v1.1.1/                        # Full 43-screen reference gallery (v1.1.1)
 │   └── README-cs.md                           # Czech user & remote-control manual
 └── patches/                                   # All launcher & add-on source/resource overrides
     ├── *.java / *.xml                         # Launcher Java classes, layouts, drawables & 31-locale overlays
-    ├── *Test.java                             # 382 JVM unit tests (incl. 31-locale integrity tests)
+    ├── *Test.java                             # 389 JVM unit tests (incl. 31-locale integrity tests)
     ├── appletv-frosted-glass.patch            # Unified git diff against upstream cleanyourtv
     └── addons/                                # GlassKit, manifests, styles & all 31 locales for 8 add-ons
 ```

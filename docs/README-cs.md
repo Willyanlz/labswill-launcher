@@ -135,34 +135,38 @@ Matcher je otestovaný primárně na **Xiaomi TV Box S 3rd Gen** (`MiTV-AFMU0`, 
 ## 5. Vypínání vizuálních prvků a rychlé příkazy z PC
 
 Většinu efektů lze snadno vypnout nebo upravit i bez znalosti kódu (nebo o to požádat svého AI agenta — repozitář obsahuje `AGENTS.md` a `SKILL.md`):
-* **Přímo v TV (*Ovládací centrum → Nastavení → Nastavení launcheru*):** Styl skla (6 předvoleb), Krytí pruhu docku (30–100 %), Barevná záře za dockem, 3D Liquid Glass hodiny, **Optika tekutého skla** (globálně pro launcher i doplňky), **Rozostření pozadí na Home**, **Rozostření vnořených menu**, Náhodná webová tapeta (Picsum), Tlačítka ovladače (*Naučit tlačítko*), Zvuky kliknutí, OLED ochrana spořiče, Aerial videa, region Objevovat, Znovu načíst launcher a OTA Aktualizace (GitHub).
+* **Přímo v TV (*Ovládací centrum → Nastavení → Nastavení launcheru*):** Styl skla (7 předvoleb vč. *Čistého tekutého skla*), Krytí pruhu docku (30–100 %), Barevná záře za dockem (*Plná / Jen záře / Vypnuto*), Doplňky v Nedávných, 3D Liquid Glass hodiny, **Optika tekutého skla** (globálně pro launcher i doplňky), **Rozostření pozadí na Home**, **Rozostření vnořených menu**, Náhodná webová tapeta (Picsum), Tlačítka ovladače (*Naučit tlačítko*), Zvuky kliknutí, OLED ochrana spořiče, Aerial videa, region Objevovat, Znovu načíst launcher a OTA Aktualizace (GitHub).
 * **V [`my-theme/config.json`](../my-theme/config.json) (bez kompilace):** `dock_glass`, `dock_opacity`, `cinematic_home`, `ambient_glow`, `app_glow`, `reduced_motion`, `glow_snap`, `columns`, `dock_apps`, `app_labels`, `app_keys`, `font` (`"manrope"` nebo `"system"` místo výchozího písma Outfit pro celé rozhraní), vlastní tapety v `my-theme/wallpapers/`.
 * **Vlastní výběr doplňků:** nepotřebné doplňky můžeš kdykoliv odebrat nebo naopak přidat kterýkoliv ze 40+ doplňků z `cleanyourtv/addons/` a nechat AI agenta sladit jeho vzhled přes `GlassKit.java` (postup v [`SKILL.md`](../SKILL.md#playbook-4--adding-visually-matching-glasskit-or-removing-modular-add-ons)).
 * **Vlastní město pro počasí/slunce:** uprav `latitude`, `longitude`, `weather_city` v [`patches/launcher-config.xml`](../patches/launcher-config.xml) (výchozí `Prague`) před buildem.
 
 > **Důležité před prvním nasazením s debloatem na Android 14:** Na TV v **Nastavení → Síť a internet** nejdříve svou Wi-Fi **Zapomeň** a znovu se k ní připoj, aby síť nevlastnil `setupwraith`.
 >
-> **Bezdrátové ladění (Android 14) a macOS/Linux:** Pro Bezdrátové ladění nejprve spáruj TV přes `adb pair <IP>:<PAIR_PORT>` a pak předej aktivní port jako `-TvHost <IP>:<PORT>`. Na macOS/Linuxu fungují stejné kroky z `apply-setup.ps1` nativně přes JDK 17, `./gradlew` a `adb`.
+> **Bezdrátové ladění (Android 14) a Linux / macOS / Windows:** Pro Bezdrátové ladění nejprve spáruj TV přes `adb pair <IP>:<PAIR_PORT>` a pak předej aktivní port jako `<IP>:<PORT>`. Všechny skripty mají **nativní multiplatformní Python 3 verzi** (`apply-setup.py`, `update.py`, `switch-theme.py`, `restore-all.py` — čistá standardní knihovna bez nutnosti `pip`) fungující stejně na **Linuxu, macOS i Windows**, vedle původních Windows PowerShell skriptů `.ps1`.
 
-```powershell
+```bash
+# Linux / macOS / Windows (Python 3 — doporučeno):
 # Bezpečné nasazení na jakýkoliv Android TV / Google TV box (bez Xiaomi debloatu):
-powershell -ExecutionPolicy Bypass -File .\apply-setup.ps1 -TvHost <TV_IP> -SkipDebloat
+python3 apply-setup.py <TV_IP> --skip-debloat
 
 # Kompletní nasazení včetně debloatu (jen Xiaomi TV Box S 3rd Gen / MiTV-AFMU0):
-powershell -ExecutionPolicy Bypass -File .\apply-setup.ps1 -TvHost <TV_IP>
+python3 apply-setup.py <TV_IP>
 
-# Nahrání úprav v my-theme\config.json (vlastní appky, ovladač, vizuální přepínače):
-.\switch-theme.ps1 my-theme -TvHost <TV_IP>
+# Nahrání úprav v my-theme/config.json (vlastní appky, ovladač, vizuální přepínače):
+python3 switch-theme.py my-theme <TV_IP>
 
 # Vyzkoušení jiného z 30+ témat (zachová dock, názvy i tlačítka):
-.\switch-theme.ps1 -List
-.\switch-theme.ps1 aurora -TvHost <TV_IP>
+python3 switch-theme.py --list
+python3 switch-theme.py aurora <TV_IP>
 
-# Rychlá binární aktualizace již nainstalovaného podepsaného Matcheru (bez JDK/SDK):
-powershell -ExecutionPolicy Bypass -File .\update.ps1 -TvHost <TV_IP>
+# Rychlá binární instalace/aktualizace z GitHub Releases (bez JDK/SDK):
+python3 update.py <TV_IP>                     # aktualizace launcheru + nainstalovaných doplňků
+python3 update.py <TV_IP> --install-addons    # nainstaluje i všech 8 doplňků + oprávnění
 
 # Kompletní návrat do původního stavu:
-powershell -ExecutionPolicy Bypass -File .\restore-all.ps1 -TvHost <TV_IP>
+python3 restore-all.py <TV_IP>
 ```
+
+*(Na Windows můžeš případně použít i PowerShell ekvivalenty `.\apply-setup.ps1 -TvHost <TV_IP>`, `.\switch-theme.ps1`, `.\update.ps1` a `.\restore-all.ps1`.)*
 
 Po dokončení úprav počkej **15 sekund** před restartem TV boxu a vypni síťové ADB ladění v *Možnostech pro vývojáře*, pokud ho už nepotřebuješ.

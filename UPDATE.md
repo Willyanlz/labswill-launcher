@@ -24,7 +24,7 @@ When the user asks you to update an existing Matcher installation using this fil
 | Path | Who it is for | Needs JDK / Android SDK? | Preserves theme, folders, keys & debloat? |
 |---|---|---|---|
 | **Path A — In-App OTA Update (On TV)** | Users running official signed APKs from GitHub Releases (`v1.2.0+`) | **No** (no PC needed) | **Yes** |
-| **Path B — 1-Command Binary Update (`update.ps1` / `update.sh`)** | Users who want fast ADB updates from GitHub Releases without compiling | **No** (only `adb`) | **Yes** |
+| **Path B — 1-Command Binary Update (`update.py` / `update.ps1` / `update.sh`)** | Users who want fast ADB installs/updates from GitHub Releases without compiling | **No** (only `adb`) | **Yes** |
 | **Path C — AI Agent Full Source Update** | Users building from source / maintaining custom edits | Yes (existing local toolchain) | **Yes** |
 | **Path D — AI Agent Single-Feature Cherry-Pick** | Users who only want **one specific feature** (e.g., blur, glass styles, or 60 FPS dock fix) | Yes (existing local toolchain) | **Yes** |
 
@@ -48,17 +48,24 @@ When the user asks you to update an existing Matcher installation using this fil
 
 Downloads `manifest.json` from the latest GitHub Release, checks which installed APKs (launcher + only the add-ons you actually have installed) have newer versions, verifies SHA-256, installs via `adb install -r`, and restores Accessibility services:
 
+```bash
+# Linux / macOS / Windows (pure Python 3 — no curl or PowerShell needed):
+python3 update.py <TV_IP>
+# Add --install-addons to also install all 8 signed Liquid Glass add-ons + permissions:
+python3 update.py <TV_IP> --install-addons
+```
+
 ```powershell
-# Windows:
+# Windows (PowerShell):
 powershell -ExecutionPolicy Bypass -File .\update.ps1 -TvHost <TV_IP>
 ```
 
 ```bash
-# macOS / Linux:
+# macOS / Linux (Bash):
 ./update.sh <TV_IP>
 ```
 
-Pass `-LauncherOnly` / `--launcher-only` to update only the launcher and skip add-ons.
+Pass `--launcher-only` / `-LauncherOnly` to update only the launcher and skip add-ons.
 
 ---
 
