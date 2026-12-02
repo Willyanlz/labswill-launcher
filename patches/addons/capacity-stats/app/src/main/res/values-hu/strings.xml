@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Kapacitás adatok</string>
+    <string name="loading">Számlálók olvasása…</string>
+    <string name="unavailable">Az adatok nem érhetők el</string>
+    <string name="back">Vissza</string>
+    <string name="memory">Elérhető RAM: %1$s</string>
+    <string name="memory_used">Használt RAM: %1$s</string>
+    <string name="storage">Elérhető tárhely: %1$s</string>
+    <string name="note">Az elérhető RAM tartalmazza a felszabadítható gyorsítótárakat; a használt RAM az összes mínusz elérhető. A tárhely az adatpartícióra vonatkozik.</string>
+</resources>

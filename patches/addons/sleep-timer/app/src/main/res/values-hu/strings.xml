@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Elalvásidőzítő</string>
+    <string name="hint">Válaszd ki, mikor lépjen a TV készenlétbe. Egy perccel előtte figyelmeztetés jelenik meg.</string>
+    <string name="in_minutes">%1$d perc</string>
+    <string name="cancel">Időzítő törlése</string>
+    <string name="state_off">Nincs beállítva időzítő.</string>
+    <string name="state_on">Készenlét ekkor: %1$s.</string>
+    <string name="no_service">Az Elalvásidőzítő kisegítő szolgáltatása ki van kapcsolva (futtasd a telepítő szkriptet).</string>
+    <string name="warning_title">A TV kikapcsol</string>
+    <string name="warning_seconds">%1$d másodperc múlva</string>
+    <string name="more">Még 15 perc</string>
+    <string name="now">Kikapcsolás most</string>
+    <string name="service_label">Elalvásidőzítő</string>
+    <string name="quick_hint">◀ ▶ idő választása · OK bezár</string>
+    <string name="service_description">Csak az Elalvásidőzítő lejártakor helyezi készenlétbe a TV-t. Nem olvassa a képernyőt.</string>
+    <string name="schedule_row">Ütemezés</string>
+</resources>

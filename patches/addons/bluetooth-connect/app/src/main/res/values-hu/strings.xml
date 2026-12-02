@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Bluetooth kapcsolat</string>
+
+    <string name="perm_needed_install">Közeli eszközök engedély szükséges: futtasd egyszer az install.sh szkriptet, vagy engedélyezd az alkalmazás beállításaiban.</string>
+    <string name="perm_needed">Közeli eszközök engedély szükséges: engedélyezd az alkalmazás beállításaiban.</string>
+    <string name="bt_off">A Bluetooth ki van kapcsolva. Kapcsold be a TV beállításaiban.</string>
+    <string name="state_working">Folyamatban…</string>
+    <string name="state_connected">Csatlakoztatva</string>
+    <string name="state_not_connected">Nincs csatlakoztatva</string>
+    <string name="action_disconnect">Leválasztás</string>
+    <string name="action_connect">Csatlakozás</string>
+    <string name="status_none">Nincs párosított hangszóró. Először párosíts egyet a TV Bluetooth beállításaiban.</string>
+    <string name="status_hint">OK csatlakoztatja vagy leválasztja a hangszórót.</string>
+    <string name="status_refused">Az Android elutasította. Használd a TV Bluetooth beállításait: %1$s</string>
+</resources>

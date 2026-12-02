@@ -79,7 +79,7 @@ Výchozí mapa pro **Xiaomi TV Box S 3rd Gen** (upravíš v [`my-theme/config.js
 
 ## 3. Modulární doplňky (8 výchozích + 40+ dalších v upstreamu)
 
-Výchozí sada 8 doplňků má **100% přeložené rozhraní ve všech 31 jazycích** (včetně češtiny, slovenštiny, polštiny a angličtiny — v `v1.2.1` doplněny i všechny zbývající texty pro *Jas*, *Noční zvuk* a *Bluetooth připojení*) a sdílí [`GlassKit.java`](../patches/addons/brightness/app/src/main/java/io/github/maxhayim/brightness/GlassKit.java) (Liquid Glass 2.0 + 7 stylů skla vč. *Čistého tekutého skla* + Material 3 Expressive blur + přepínač optiky a rozostření vnořených menu + živý focus ring):
+Výchozí sada 8 doplňků má **100% přeložené rozhraní ve všech 32 jazycích** (včetně češtiny, slovenštiny, polštiny, maďarštiny a angličtiny — v `v1.2.1` doplněny i všechny zbývající texty pro *Jas*, *Noční zvuk* a *Bluetooth připojení*) a sdílí [`GlassKit.java`](../patches/addons/brightness/app/src/main/java/io/github/maxhayim/brightness/GlassKit.java) (Liquid Glass 2.0 + 7 stylů skla vč. *Čistého tekutého skla* + Material 3 Expressive blur + přepínač optiky a rozostření vnořených menu + živý focus ring):
 
 1. **Jas (`Brightness`)** — ztlumení pod minimum TV + teplý noční filtr + rychlá lišta.
 2. **Časovač spánku (`Sleep Timer`)** — uspání za 15–120 min, týdenní rozvrh a výjimky, HDMI-CEC + rychlá lišta.
@@ -96,7 +96,7 @@ Výchozí sada 8 doplňků má **100% přeložené rozhraní ve všech 31 jazyc�
 
 ## 4. Kde najít zbytek zdrojového kódu a jak začít na vlastní TV / boxu
 
-Matcher funguje jako **overlay sada patchů** nad upstream projektem [**`Gathin23/cleanyourtv`**](https://github.com/Gathin23/cleanyourtv) (ověřeno na CleanYourTV 3.6+, commit [`be60870`](https://github.com/Gathin23/cleanyourtv/commit/be6087056a1c7d4f08f3f1cc778d92374d86ef27)). Proto jsou ve složce `patches/` jen naše nové a upravené soubory — samotný Gradle projekt, základ launcheru, zdrojáky add-onů, 33+ témat a profily pro 504+ TV jsou v upstreamu a [`apply-setup.ps1`](../apply-setup.ps1) si ověřený commit stáhne automaticky.
+Matcher funguje jako **overlay sada patchů** nad upstream projektem [**`Gathin23/cleanyourtv`**](https://github.com/Gathin23/cleanyourtv) (ověřeno na CleanYourTV 3.6+, commit [`b3ba652`](https://github.com/Gathin23/cleanyourtv/commit/b3ba652f81ef752d45ac93a950dd9256a09b3ada)). Proto jsou ve složce `patches/` jen naše nové a upravené soubory — samotný Gradle projekt, základ launcheru, zdrojáky add-onů, 34+ témat a profily pro 518+ TV jsou v upstreamu a [`apply-setup.py`](../apply-setup.py) / [`apply-setup.ps1`](../apply-setup.ps1) si ověřený commit stáhnou automaticky.
 
 | Co hledáš | Kde to najdeš |
 |---|---|

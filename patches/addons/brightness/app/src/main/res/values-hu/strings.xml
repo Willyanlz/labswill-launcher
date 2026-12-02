@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Fényerő</string>
+    <string name="quick_brightness">Fényerő %1$d%%</string>
+    <string name="quick_night_brightness">Éjszakai fényerő %1$d%%</string>
+    <string name="quick_hint">◀ ▶ állítás · OK bezár</string>
+    <string name="channel_name">Képernyő sötétítése</string>
+    <string name="notification_text">A képernyő sötétítve van. Nyisd meg a Fényerőt a módosításhoz vagy kikapcsoláshoz.</string>
+
+    <string name="perm_title">Megjelenítés más alkalmazások felett</string>
+    <string name="perm_detail">Más alkalmazások sötétítéséhez szükséges. OK megnyitja a beállítást.</string>
+    <string name="perm_denied">Nincs engedélyezve</string>
+    <string name="perm_no_screen">Ezen a TV-n nincs hozzá képernyő. Számítógépről: adb shell appops set %1$s SYSTEM_ALERT_WINDOW allow</string>
+    <string name="row_dimming">Sötétítés</string>
+    <string name="row_dimming_detail">Kikapcsolva a képernyő azonnal visszaáll. Az alábbi beállítások megmaradnak.</string>
+    <string name="row_brightness">Fényerő</string>
+    <string name="row_brightness_detail">Milyen világos a kép az éjszakai módon kívül.</string>
+    <string name="row_night_mode">Éjszakai mód</string>
+    <string name="row_night_brightness">Éjszakai fényerő</string>
+    <string name="row_night_brightness_detail">Milyen világos a kép éjszakai módban.</string>
+    <string name="row_warmth">Melegség</string>
+    <string name="row_warmth_detail">Csak éjszakai módban: kevesebb kék fény, melegebb kép.</string>
+    <string name="row_night_starts">Éjszaka kezdete</string>
+    <string name="row_night_starts_detail">Az ütemezett éjszakai mód kezdete. ◀ ▶ 15 percet lép.</string>
+    <string name="row_night_ends">Éjszaka vége</string>
+    <string name="row_night_ends_detail">Visszatérés a nappali fényerőhöz.</string>
+    <string name="row_tv_picture">TV képe éjszaka</string>
+    <string name="row_tv_picture_detail">Éjszakára csökkenti a TV saját háttérvilágítását, kontrasztját és fényerejét, reggel pedig visszaállítja.</string>
+    <string name="row_tv_perm">TV képvezérlés engedélyezése</string>
+    <string name="row_tv_perm_detail">A TV egyszer rákérdez, hogy az alkalmazás módosíthatja-e a képbeállításokat. OK kéri.</string>
+    <string name="row_tv_backlight">Éjszakai háttérvilágítás</string>
+    <string name="row_tv_backlight_detail">A TV háttérvilágítása: a panel által kibocsátott fény.</string>
+    <string name="row_tv_contrast">Éjszakai kontraszt</string>
+    <string name="row_tv_contrast_detail">A TV kontrasztja. Alacsonyabb érték csökkenti a fehéreket.</string>
+    <string name="row_tv_brightness">Éjszakai TV fényerő</string>
+    <string name="row_tv_brightness_detail">A TV fényereje. Alacsonyabb érték sötétíti az árnyékokat.</string>
+    <string name="row_tv_dynamic">Éjszakai dinamikus háttérvilágítás</string>
+    <string name="row_tv_dynamic_detail">A TV tovább csökkenti a háttérvilágítást sötét jeleneteknél.</string>
+    <string name="row_tv_take">Jelenlegi TV kép használata</string>
+    <string name="row_tv_take_detail">Átveszi a TV saját képmenüjének értékeit éjszakai beállításként.</string>
+    <string name="val_reading">Beolvasás…</string>
+    <string name="val_taken">Átvéve</string>
+    <string name="val_on">Be</string>
+    <string name="val_off">Ki</string>
+    <string name="val_scheduled">Ütemezett</string>
+    <string name="night_detail_scheduled">Minden nap az alábbi időpontok között.</string>
+    <string name="night_detail_on">Most, amíg itt ki nem kapcsolod.</string>
+    <string name="night_detail_off">Folyamatosan nappali fényerő.</string>
+    <string name="status_off">Ki: a képernyő normál állapotban van.</string>
+    <string name="status_no_perm">Be, de semmi nem jelenik meg, amíg a megjelenítés más alkalmazások felett nincs engedélyezve.</string>
+    <string name="status_night_now">Éjszakai mód most: %1$d %%, melegség %2$d %%.</string>
+    <string name="status_night_until">Éjszakai mód most: %1$d %%, melegség %2$d %%, eddig: %3$s.</string>
+    <string name="status_day_now">Most: %1$d %%.</string>
+    <string name="status_day_until">Most: %1$d %%. Éjszakai mód ettől: %2$s.</string>
+</resources>

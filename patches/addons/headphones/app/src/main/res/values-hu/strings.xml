@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Fejhallgató</string>
+    <string name="plays_through">A hang jelenleg itt szól: %1$s</string>
+    <string name="output_speakers">a TV hangszórói</string>
+    <string name="output_fixed">a TV hangkimenete (HDMI ARC vagy optikai)</string>
+    <string name="allow_title">Bluetooth hozzáférés engedélyezése</string>
+    <string name="allow_detail">A fejhallgatók listázásához és a lecsatlakozás észleléséhez. OK kéri.</string>
+    <string name="not_allowed">Nincs engedélyezve</string>
+    <string name="pair_title">Fejhallgató párosítása vagy csatlakoztatása</string>
+    <string name="pair_detail">Megnyitja a TV Bluetooth beállításait. Először tedd párosítási módba a fejhallgatót.</string>
+    <string name="guard_title">Csend lecsatlakozáskor</string>
+    <string name="guard_detail">Szünetelteti a lejátszást és elnémítja a TV hangszóróit, ha a fejhallgató lecsatlakozik, hogy ne szólaljon meg a szobában. Visszacsatlakozáskor feloldja.</string>
+    <string name="guard_detail_fixed">Szünetelteti a lejátszást, ha a fejhallgató lecsatlakozik. A TV hangereje rögzített (ARC vagy erősítő), így a hangszórókat nem tudja elnémítani.</string>
+    <string name="on">Be</string>
+    <string name="off">Ki</string>
+    <string name="unmute_title">Hangszórók némításának feloldása</string>
+    <string name="unmute_detail">Elnémítva a fejhallgató lecsatlakozásakor.</string>
+    <string name="muted">Némítva</string>
+    <string name="heading_paired">Párosított fejhallgatók és hangszórók</string>
+    <string name="no_bluetooth">Nincs Bluetooth ezen a TV-n</string>
+    <string name="bluetooth_off">A Bluetooth ki van kapcsolva</string>
+    <string name="bluetooth_off_detail">Kapcsold be a TV beállításaiban.</string>
+    <string name="none_yet">Még nincs</string>
+    <string name="none_yet_detail">Használd a fenti sort a párosításhoz.</string>
+    <string name="connected">Csatlakoztatva</string>
+    <string name="connected_battery">Csatlakoztatva, akkumulátor %1$s</string>
+    <string name="not_connected_detail">Nincs csatlakoztatva. OK megnyitja a Bluetooth beállításokat a csatlakozáshoz.</string>
+    <string name="unnamed">Névtelen eszköz</string>
+    <string name="heading_several">Több fejhallgató egyszerre</string>
+    <string name="sharing_one_pair">Ez a TV egyszerre egy Bluetooth fejhallgatóra küld hangot. Két párhoz használj dual-link Bluetooth adót a TV fejhallgató vagy optikai kimenetén.</string>
+    <string name="sharing_auracast">Ez a TV egyszerre több LE Audio (Auracast) fejhallgatóra is sugározhat: indítsd el a megosztást a TV Bluetooth beállításaiban.</string>
+    <string name="sharing_no_broadcast">Ez a TV egyszerre egy Bluetooth fejhallgatóra küld hangot; nincs LE Audio sugárzás. Két párhoz használj dual-link Bluetooth adót a TV fejhallgató vagy optikai kimenetén.</string>
+</resources>

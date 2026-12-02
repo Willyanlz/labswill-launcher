@@ -46,6 +46,7 @@ TARGET_LOCALES = [
     "values-es",
     "values-fi",
     "values-fr",
+    "values-hu",
     "values-in",
     "values-it",
     "values-iw",

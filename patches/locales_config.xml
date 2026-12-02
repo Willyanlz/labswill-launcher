@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Languages Matcher is translated into (all 30 upstream CleanYourTV locales + Slovak).
+<!-- Languages Matcher is translated into (all 31 upstream CleanYourTV locales + Slovak = 32 locales).
      Lets Android 13+ set the launcher language independently via `cmd locale set-app-locales`. -->
 <locale-config xmlns:android="http://schemas.android.com/apk/res/android">
     <locale android:name="en" />
@@ -34,4 +34,5 @@
     <locale android:name="da" />
     <locale android:name="sv" />
     <locale android:name="ast" />
+    <locale android:name="hu" />
 </locale-config>

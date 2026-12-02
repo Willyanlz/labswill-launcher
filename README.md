@@ -91,8 +91,8 @@ All 8 default add-ons ship with **all 31 locales** (matching the launcher) and s
 
 | Component | Languages Included | Notes |
 |---|---|---|
-| **Launcher (`com.gathin.tvhome`)** | **All 31 locales** (`en`, `cs`, `sk`, `pl`, `de`, `es`, `es-419`, `fr`, `it`, `pt`, `pt-PT`, `nl`, `ru`, `uk`, `tr`, `ar`, `iw`, `ko`, `zh-CN`, `zh-TW`, `da`, `sv`, `nb`, `fi`, `ca`, `ast`, `sr-Latn`, `th`, `vi`, `in`, `bn`, `uz`) | Clean `strings_matcher.xml` overlays beside upstream `strings.xml`, guarded by `LocaleIntegrityTest` (valid XML + 100% placeholder parity). Community translation refinements welcome via PR! |
-| **8 Modular Add-ons** | **All 31 locales** (`en` + same 30 languages + `sk` across `brightness`, `sleep-timer`, `headphones`, `bluetooth-connect`, `quiet-hours`, `weather`, `world-clock`, `capacity-stats`) | 100% localized add-on UIs (including all 81 upstream strings extracted in `brightness`, `quiet-hours`, and `bluetooth-connect` + runtime locale forwarding); validated in CI by [`tools/validate-addon-locales.py`](tools/validate-addon-locales.py) (`248/248` checks). Native-speaker refinements welcome via [`CONTRIBUTING.md`](CONTRIBUTING.md#3-adding-or-improving-translations)! |
+| **Launcher (`com.gathin.tvhome`)** | **All 32 locales** (`en`, `cs`, `sk`, `pl`, `hu`, `de`, `es`, `es-419`, `fr`, `it`, `pt`, `pt-PT`, `nl`, `ru`, `uk`, `tr`, `ar`, `iw`, `ko`, `zh-CN`, `zh-TW`, `da`, `sv`, `nb`, `fi`, `ca`, `ast`, `sr-Latn`, `th`, `vi`, `in`, `bn`, `uz`) | Clean `strings_matcher.xml` overlays beside upstream `strings.xml`, guarded by `LocaleIntegrityTest` (valid XML + 100% placeholder parity). Community translation refinements welcome via PR! |
+| **8 Modular Add-ons** | **All 32 locales** (`en` + same 31 languages + `sk` across `brightness`, `sleep-timer`, `headphones`, `bluetooth-connect`, `quiet-hours`, `weather`, `world-clock`, `capacity-stats`) | 100% localized add-on UIs (including all 81 upstream strings extracted in `brightness`, `quiet-hours`, and `bluetooth-connect` + runtime locale forwarding); validated by [`tools/validate-addon-locales.py`](tools/validate-addon-locales.py) (`256/256` checks). Native-speaker refinements welcome via [`CONTRIBUTING.md`](CONTRIBUTING.md#3-adding-or-improving-translations)! |
 
 ---
 
@@ -107,7 +107,7 @@ Already have Matcher installed? See [`UPDATE.md`](UPDATE.md) and [`CHANGELOG.md`
 
 ## How Matcher Works & Where the Rest of the Source Lives
 
-Matcher is packaged as an **overlay patch kit** built on top of upstream [**`Gathin23/cleanyourtv`**](https://github.com/Gathin23/cleanyourtv) (verified against CleanYourTV 3.6+, commit [`be60870`](https://github.com/Gathin23/cleanyourtv/commit/be6087056a1c7d4f08f3f1cc778d92374d86ef27)). That is why `patches/` contains only our new and modified files — Gradle build scripts, base launcher classes, add-on projects, themes, and 500+ TV profiles live upstream and are fetched automatically by [`apply-setup.ps1`](apply-setup.ps1).
+Matcher is packaged as an **overlay patch kit** built on top of upstream [**`Gathin23/cleanyourtv`**](https://github.com/Gathin23/cleanyourtv) (verified against CleanYourTV 3.6+, commit [`b3ba652`](https://github.com/Gathin23/cleanyourtv/commit/b3ba652f81ef752d45ac93a950dd9256a09b3ada)). That is why `patches/` contains only our new and modified files — Gradle build scripts, base launcher classes, add-on projects, themes, and 500+ TV profiles live upstream and are fetched automatically by [`apply-setup.py`](apply-setup.py) / [`apply-setup.ps1`](apply-setup.ps1).
 
 | What you are looking for | Where it lives |
 |---|---|
@@ -119,7 +119,7 @@ Matcher is packaged as an **overlay patch kit** built on top of upstream [**`Gat
 | **Safety rules, config switches & troubleshooting** | [`DOS-AND-DONTS.md`](https://github.com/Gathin23/cleanyourtv/blob/main/docs/DOS-AND-DONTS.md), [`switches.md`](https://github.com/Gathin23/cleanyourtv/blob/main/docs/switches.md), [`TROUBLESHOOTING.md`](https://github.com/Gathin23/cleanyourtv/blob/main/docs/TROUBLESHOOTING.md) |
 | **Matcher's Liquid Glass 2.0, Control Center, Folders, Discover, Camera PiP & add-on overrides** | [`patches/`](patches/) in this repository (applied automatically by `apply-setup.ps1`) |
 
-> **Reproducible builds:** `apply-setup.ps1` pins the verified upstream commit (`be6087056a1c7d4f08f3f1cc778d92374d86ef27`) by default so future upstream refactors will not break your build. To test against the latest upstream `main`, pass `-UpstreamRef main`.
+> **Reproducible builds:** `apply-setup.py` / `apply-setup.ps1` pin the verified upstream commit (`b3ba652f81ef752d45ac93a950dd9256a09b3ada`) by default so future upstream refactors will not break your build. To test against the latest upstream `main`, pass `--upstream-ref main` / `-UpstreamRef main`.
 
 ---
 
@@ -241,7 +241,7 @@ matcher/
 ├── update.py / update.ps1 / update.sh         # Fast no-SDK binary installer/updater via GitHub Releases
 ├── switch-theme.py / switch-theme.ps1         # Switch themes while preserving dock & remote keys
 ├── restore-all.py / restore-all.ps1           # Safe rollback to stock Google TV launcher
-├── tools/validate-addon-locales.py            # CI validator for all 8 add-ons x 31 locales
+├── tools/validate-addon-locales.py            # Validator for all 8 add-ons x 32 locales
 ├── my-debloat.txt                             # Reference safe debloat list (Xiaomi TV Box S 3rd Gen)
 ├── my-theme/                                  # Active theme config.json + seasonal/mood wallpapers
 ├── presets/xiaomi-tv-box-s-3rd-gen/           # Device preset (debloat list & remote keymap)
@@ -252,10 +252,10 @@ matcher/
 │   ├── gallery/v1.1.1/                        # Full 43-screen reference gallery (v1.1.1)
 │   └── README-cs.md                           # Czech user & remote-control manual
 └── patches/                                   # All launcher & add-on source/resource overrides
-    ├── *.java / *.xml                         # Launcher Java classes, layouts, drawables & 31-locale overlays
-    ├── *Test.java                             # 389 JVM unit tests (incl. 31-locale integrity tests)
+    ├── *.java / *.xml                         # Launcher Java classes, layouts, drawables & 32-locale overlays
+    ├── *Test.java                             # 399 JVM unit tests (incl. 32-locale integrity & CPU stat tests)
     ├── appletv-frosted-glass.patch            # Unified git diff against upstream cleanyourtv
-    └── addons/                                # GlassKit, manifests, styles & all 31 locales for 8 add-ons
+    └── addons/                                # GlassKit, manifests, styles & all 32 locales for 8 add-ons
 ```
 
 ---

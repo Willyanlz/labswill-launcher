@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remote_hours">"Óra"</string>
+    <string name="remote_minutes">"Perc"</string>
+    <string name="remote_day">"Nap"</string>
+    <string name="remote_month">"Hónap"</string>
+    <string name="remote_year">"Év"</string>
+    <string name="remote_hint">"Balra / Jobbra: mező · Fel / Le: érték · OK: tovább · Vissza: mégse"</string>
+    <string name="remote_page_hint">"Válassz egy sort a nyilakkal és nyomj OK-t. A változások Mentés után lépnek életbe."</string>
+    <string name="remote_events">"HETI ESEMÉNYEK"</string>
+    <string name="remote_exclusions">"AUTOMATIKUS ÉBRESZTÉS NÉLKÜLI IDŐSZAKOK"</string>
+    <string name="remote_wake_time">"Ébresztési idő"</string>
+    <string name="remote_sleep_time">"Elalvási idő"</string>
+</resources>

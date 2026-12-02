@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Időjárás</string>
+
+    <string name="feels_like">Hőérzet %1$d°</string>
+    <string name="humidity">Páratartalom %1$d%%</string>
+    <string name="wind">Szél %1$d km/h</string>
+    <string name="wind_mph">Szél %1$d mph</string>
+    <string name="other_unit_c">%1$d°C</string>
+    <string name="other_unit_f">%1$d°F</string>
+    <string name="high_low">%1$d° / %2$d°</string>
+    <string name="aqi_line">Levegőminőség %1$d · %2$s</string>
+    <string name="updated">Frissítve %1$s · Open-Meteo</string>
+    <string name="change_city">Város módosítása</string>
+    <string name="weather_settings">Időjárás beállításai</string>
+    <string name="settings_done">Kész</string>
+    <string name="setting_units">Hőmérsékleti egység</string>
+    <string name="unit_c">Celsius (°C)</string>
+    <string name="unit_f">Fahrenheit (°F)</string>
+    <string name="setting_both_units">Mindkét egység mutatása</string>
+    <string name="setting_days">Előrejelzés hossza</string>
+    <plurals name="day_count">
+        <item quantity="one">%1$d nap</item>
+        <item quantity="other">%1$d nap</item>
+    </plurals>
+    <string name="setting_humidity">Páratartalom mutatása</string>
+    <string name="setting_wind">Szél mutatása</string>
+    <string name="setting_reset">Időjárás beállítások visszaállítása</string>
+    <string name="setting_value">%1$s · %2$s</string>
+    <string name="option_on">Be</string>
+    <string name="option_off">Ki</string>
+    <string name="loading">Időjárás betöltése…</string>
+    <string name="offline">Az Open-Meteo nem érhető el. Ellenőrizd a TV internetkapcsolatát; 5 perc múlva újrapróbálja.</string>
+
+    <string name="pick_title">Melyik város?</string>
+    <string name="pick_hint">Város neve, pl. Budapest</string>
+    <string name="pick_search">Keresés</string>
+    <string name="pick_none">Nincs \"%1$s\" nevű hely</string>
+    <string name="pick_first">Válassz várost az időjárás megtekintéséhez.</string>
+
+    <string name="aqi_good">Jó</string>
+    <string name="aqi_moderate">Mérsékelt</string>
+    <string name="aqi_sensitive">Érzékenyek számára egészségtelen</string>
+    <string name="aqi_unhealthy">Egészségtelen</string>
+    <string name="aqi_very_unhealthy">Nagyon egészségtelen</string>
+    <string name="aqi_hazardous">Veszélyes</string>
+
+    <string name="sky_clear">Derült</string>
+    <string name="sky_sunny">Napos</string>
+    <string name="sky_mostly_clear">Többnyire derült</string>
+    <string name="sky_mostly_sunny">Többnyire napos</string>
+    <string name="sky_partly_cloudy">Részben felhős</string>
+    <string name="sky_cloudy">Felhős</string>
+    <string name="sky_fog">Köd</string>
+    <string name="sky_drizzle">Szitálás</string>
+    <string name="sky_freezing_drizzle">Ónos szitálás</string>
+    <string name="sky_light_rain">Gyenge eső</string>
+    <string name="sky_rain">Eső</string>
+    <string name="sky_heavy_rain">Erős eső</string>
+    <string name="sky_freezing_rain">Ónos eső</string>
+    <string name="sky_light_snow">Gyenge havazás</string>
+    <string name="sky_snow">Havazás</string>
+    <string name="sky_heavy_snow">Erős havazás</string>
+    <string name="sky_snow_grains">Hódara</string>
+    <string name="sky_showers">Zápor</string>
+    <string name="sky_snow_showers">Hózápor</string>
+    <string name="sky_thunderstorm">Zivatar</string>
+</resources>

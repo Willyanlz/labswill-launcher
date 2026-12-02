@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sched_0">"TV ütemezés"</string>
+    <string name="sched_1">"Az időpontok a kiválasztott naptári naphoz tartoznak. A kivételi időszakok csak az automatikus ébresztést tiltják. A Vissza elveti a mentetlen módosításokat."</string>
+    <string name="sched_2">"Ütemezés: BE"</string>
+    <string name="sched_3">"Ütemezés: KI"</string>
+    <string name="sched_4">"+ Ébresztési / elalvási idő hozzáadása"</string>
+    <string name="sched_5">"Nincs ébresztés: "</string>
+    <string name="sched_6">"Ébresztési kivételi időszak"</string>
+    <string name="sched_7">"Dátumok szerkesztése"</string>
+    <string name="sched_8">"Törlés"</string>
+    <string name="sched_9">"+ Kivételi időszak hozzáadása"</string>
+    <string name="sched_10">"Mentés"</string>
+    <string name="sched_11">"Ébresztés  "</string>
+    <string name="sched_12">"Elalvás  "</string>
+    <string name="sched_13">"Esemény hozzáadása"</string>
+    <string name="sched_14">"Ébresztés"</string>
+    <string name="sched_15">"Elalvás"</string>
+    <string name="sched_16">"A hét napjai"</string>
+    <string name="sched_17">"Mégse"</string>
+    <string name="sched_18">"Időpont"</string>
+    <string name="sched_19">"Válassz legalább egy napot"</string>
+    <string name="sched_20">"A végének a kezdetén vagy utána kell lennie"</string>
+    <string name="sched_21">"Utolsó nap (beleértve)"</string>
+    <string name="sched_22">"Első nap (beleértve)"</string>
+    <string name="sched_23">"Hétfő"</string>
+    <string name="sched_24">"Kedd"</string>
+    <string name="sched_25">"Szerda"</string>
+    <string name="sched_26">"Csütörtök"</string>
+    <string name="sched_27">"Péntek"</string>
+    <string name="sched_28">"Szombat"</string>
+    <string name="sched_29">"Vasárnap"</string>
+</resources>

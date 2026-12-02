@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Csendes órák</string>
+    <string name="channel_name">Hangerőkorlát</string>
+    <string name="notification_text">A hangerő a korlát alatt tartva. Nyisd meg a Csendes órákat a módosításhoz.</string>
+
+    <string name="row_quiet_hours">Csendes órák</string>
+    <string name="row_volume_cap">Hangerőkorlát</string>
+    <string name="row_volume_cap_detail">A legnagyobb hangerő, amivel a TV csendes órákban szólhat.</string>
+    <string name="row_volume_cap_step">A legnagyobb hangerő csendes órákban: %1$d / %2$d fokozat.</string>
+    <string name="row_starts">Kezdés</string>
+    <string name="row_starts_detail">◀ ▶ 15 percet lép.</string>
+    <string name="row_ends">Befejezés</string>
+    <string name="row_headphones">Fejhallgató</string>
+    <string name="row_headphones_detail">A fejhallgató nem ébreszti fel a szobát, így hangosabban is szólhat.</string>
+    <string name="val_off">Ki</string>
+    <string name="val_always">Mindig</string>
+    <string name="val_scheduled">Ütemezett</string>
+    <string name="mode_detail_scheduled">Minden nap az alábbi időpontok között.</string>
+    <string name="mode_detail_always">A korlát egész nap érvényes.</string>
+    <string name="mode_detail_off">Nincs korlát.</string>
+    <string name="val_no_cap">Nincs korlát</string>
+    <string name="val_capped_too">Szintén korlátozva</string>
+    <string name="status_fixed_volume">A TV hangereje rögzített (HDMI ARC vagy erősítő), így az Android nem tudja korlátozni.</string>
+    <string name="status_off">Hangerő: %1$d / %2$d. A csendes órák ki vannak kapcsolva.</string>
+    <string name="status_capped">Hangerő: %1$d / %2$d. Korlátozva: %3$d.</string>
+    <string name="status_capped_until">Hangerő: %1$d / %2$d. Korlátozva: %3$d eddig: %4$s.</string>
+    <string name="status_capped_hp">Hangerő: %1$d / %2$d. Korlátozva: %3$d. Fejhallgató: nincs korlát.</string>
+    <string name="status_capped_until_hp">Hangerő: %1$d / %2$d. Korlátozva: %3$d eddig: %4$s. Fejhallgató: nincs korlát.</string>
+    <string name="status_from">Hangerő: %1$d / %2$d. Csendes órák ettől: %3$s.</string>
+</resources>

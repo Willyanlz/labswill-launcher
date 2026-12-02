@@ -6,7 +6,7 @@
 param(
     [Parameter(Mandatory = $true)][string]$TvHost,
     [string]$DebloatFile = (Join-Path $PSScriptRoot 'my-debloat.txt'),
-    [string]$UpstreamRef = 'be6087056a1c7d4f08f3f1cc778d92374d86ef27',
+    [string]$UpstreamRef = 'b3ba652f81ef752d45ac93a950dd9256a09b3ada',
     [switch]$SkipDebloat,
     [switch]$SkipAddons,
     [switch]$SkipTheme

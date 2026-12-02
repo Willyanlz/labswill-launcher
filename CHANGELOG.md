@@ -4,6 +4,35 @@ All notable Matcher releases, with an explicit **Feature → Files Map** so user
 
 ---
 
+## Unreleased (`main`) — Cross-Platform Python 3 Scripts, Upstream CleanYourTV Sync (`b3ba652`) & 32nd Locale (Hungarian)
+
+### Highlights
+- **Cross-Platform Pure Python 3 Scripts (`apply-setup.py`, `update.py`, `switch-theme.py`, `restore-all.py`):** Full Linux / macOS / Windows parity using pure Python 3 stdlib (zero third-party deps), auto-detecting/downloading OS-appropriate Google Platform-Tools + OpenJDK 17 (`jlink`), plus `--install-addons` in `update.py` for no-SDK signed installs.
+- **Launcher Upstream Bugfixes (`Gathin23/cleanyourtv` → `b3ba652f`):**
+  - **Low-RAM Tile Release on `onStop()` (PR #4532):** Queries `ActivityManager.getMyMemoryState()` when Home leaves foreground so tile bitmaps are freed under memory pressure even while `HomeKeyService` keeps the process in foreground.
+  - **Accurate Idle CPU Stat Line (PR #4671):** Removed the blocking `Thread.sleep(200)` in `readStatsLine()` that sampled inside Home's draw-burst and falsely reported 77–99% idle CPU; extracted `MainActivity.parseProcStatLine()` (guarded by upstream `CpuStatTest`).
+  - **Coocaa OS `stock_home_redirect` Support (PR #4313):** Added `STOCK_HOME_CATEGORIES` (`HOME.CC`, `HOME.CC_MAIN`) and `bootHomeActivity()` (`persist.service.homepage.pkg`/`cls`) in `HomeKeyService` (guarded by `HomeKeyServiceTest`).
+  - **Upstream Base Improvements:** Slimmer `outfit.ttf` (-9 KB), completed German/Turkish base strings, opt-in `LAUNCHER_APPLICATION_ID` in `launcher/build-and-install.*`, updated TV profiles, `addons/releases` (Sonarr/Radarr), and `themes/bursa`.
+- **Bundled Add-on Upstream Bugfixes:**
+  - **Sleep Timer (PR #4509, #4510):** Re-arms running sleep timer alarms after a TV reboot (`Timer.restore()` in `ScheduleBootReceiver`), and auto-dismisses the 1-minute `WarningActivity` when the timer is pushed back from the quick bar or picker.
+  - **Brightness (PR #4584, #4585):** Keeps `DimService` running when night mode only changes the TV's own picture settings (`tvNightNow` in `Dimming.needsService()` + `DimmingTest`), alongside our existing `stopIfIdle` race guard.
+  - **Bluetooth Connect (PR #4578, #4579):** Added `BLUETOOTH_ADMIN` (`maxSdkVersion="30"`) for Android 9–11 support (alongside our existing `pending.clear()` fix in `onPause()`).
+  - **Headphones (PR #4580):** Preserves manual mute (`isStreamMute`) so reconnecting headphones no longer unmutes a TV muted by the owner.
+- **32nd Locale — Hungarian (`values-hu`) Across Launcher & All 8 Add-ons:** Added complete Hungarian translations (`patches/locales/values-hu/strings_matcher.xml`, `locales_config.xml`, and `values-hu/*.xml` across all 8 add-ons — `399/399` JVM launcher tests + `256/256` add-on locale validations passing).
+
+### Feature → Files Map (`Unreleased`)
+| Feature (for Path D cherry-picking) | Files in `patches/` | Add-ons affected? |
+|---|---|---|
+| **Low-RAM Tile Release (`onStop`) + Idle CPU Stat Fix** | `MainActivity.java` (+ upstream `CpuStatTest.java`) | No |
+| **Coocaa OS `stock_home_redirect`** | `HomeKeyService.java` (+ upstream `HomeKeyServiceTest.java`) | No |
+| **Sleep Timer Reboot Restore & Warning Dismiss** | — | Yes (`sleep-timer`: `WarningActivity.java` + upstream `Timer.java`, `ScheduleBootReceiver.java`) |
+| **Brightness Night TV Picture Service Keep-Alive** | — | Yes (`brightness`: upstream `Dimming.java`, `DimmingTest.java`) |
+| **Bluetooth Connect Android 9–11 (`BLUETOOTH_ADMIN`)** | — | Yes (`bluetooth-connect`: `AndroidManifest.xml` + upstream `Link.java`) |
+| **Headphones Preserve Manual Mute** | — | Yes (`headphones`: upstream `QuietReceiver.java`) |
+| **Hungarian (`hu`, 32nd Locale)** | `locales_config.xml`, `patches/locales/values-hu/strings_matcher.xml` | Yes (all 8 `patches/addons/*/…/values-hu/*.xml`) |
+
+---
+
 ## `v1.2.2` — Liquid Clear Glass Style, Matcher Branding, 3-Mode Dock Glow, Recents Add-on Filter, Dock Header Polish & Theme UI Fonts
 
 ### Highlights

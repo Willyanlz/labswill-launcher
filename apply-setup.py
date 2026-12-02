@@ -28,7 +28,7 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
-DEFAULT_UPSTREAM_REF = "be6087056a1c7d4f08f3f1cc778d92374d86ef27"
+DEFAULT_UPSTREAM_REF = "b3ba652f81ef752d45ac93a950dd9256a09b3ada"
 UPSTREAM_REPO_URL = "https://github.com/Gathin23/cleanyourtv.git"
 ANDROID_SDK_LICENSE = (
     "8933bad161af4178b1185d1a37fbf41ea5269c55\n"

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Világóra</string>
+    <string name="add_city">Város hozzáadása</string>
+    <string name="clock_format">Óra formátuma</string>
+    <string name="local">Helyi</string>
+    <string name="search_city">Város vagy időzóna</string>
+    <string name="search_hint">Nyomj OK-t a gépeléshez; Le a város kiválasztásához</string>
+    <string name="no_cities">Nincs egyező város</string>
+    <string name="change_city">Város módosítása</string>
+    <string name="move_earlier">Áthelyezés előre</string>
+    <string name="move_later">Áthelyezés hátra</string>
+    <string name="remove_city">Város eltávolítása</string>
+    <string name="city_limit">Legfeljebb hat óra választható</string>
+    <string name="already_shown">Ez az óra már megjelenik</string>
+    <string name="same_day">Ugyanaz a nap, mint helyben</string>
+    <string name="tomorrow">Holnap ebben a városban</string>
+    <string name="yesterday">Tegnap ebben a városban</string>
+    <plurals name="day_difference">
+        <item quantity="one">%1$+d nap a helyihez képest</item>
+        <item quantity="other">%1$+d nap a helyihez képest</item>
+    </plurals>
+    <string name="local_reference">Dátumok összehasonlítva ezzel: %1$s</string>
+    <string name="controls">Nyilak: mozgás · OK: város opciói · Vissza: kilépés</string>
+    <string name="format_system">TV beállítás használata</string>
+    <string name="format_12">12 órás idő</string>
+    <string name="format_24">24 órás idő</string>
+    <string name="close">Bezárás</string>
+    <string name="screensaver">Képernyővédő</string>
+    <string name="preview">Előnézet · bármely gomb visszatér</string>
+    <string name="background_option">Háttér: %1$s</string>
+    <string name="motion_option">Mozgás: %1$s</string>
+    <string name="brightness_option">Óra fényereje: %1$s</string>
+    <string name="gradient">Égbolt színátmenet</string>
+    <string name="plain">Fekete</string>
+    <string name="motion_on">Be</string>
+    <string name="motion_reduced">Csökkentett (álló)</string>
+    <string name="clock_brightness">Óra fényereje</string>
+    <string name="dim">Halvány</string>
+    <string name="medium">Közepes</string>
+    <string name="bright">Világos</string>
+    <string name="tv_screensaver_settings">TV képernyővédő beállításai</string>
+    <string name="screensaver_unavailable">Ez a TV nem teszi elérhetővé a képernyővédő beállításait. Az előnézet továbbra is működik.</string>
+    <string name="background">Háttér</string>
+    <string name="starfield">Csillagmező</string>
+    <string name="world_map">Világtérkép</string>
+    <string name="zone_detail">%1$s · %2$s</string>
+</resources>

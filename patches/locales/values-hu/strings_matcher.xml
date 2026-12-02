@@ -1,0 +1,259 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App folders -->
+    <string name="folder_add_to">Hozzáadás mappához…</string>
+    <string name="folder_new">+ Új mappa</string>
+    <string name="folder_new_title">Új mappa</string>
+    <string name="folder_rename">Mappa átnevezése…</string>
+    <string name="folder_rename_title">Mappa átnevezése</string>
+    <string name="folder_open">Mappa megnyitása</string>
+    <string name="folder_add_apps">Alkalmazások hozzáadása…</string>
+    <string name="folder_add_apps_title">Alkalmazások hozzáadása ide: %1$s</string>
+    <string name="folder_add_apps_empty">Már minden kezdőképernyős alkalmazás mappában van</string>
+    <string name="folder_dissolve">Mappa felbontása</string>
+    <string name="folder_remove_app">Eltávolítás a mappából</string>
+    <string name="folder_move_to">Áthelyezés mappába…</string>
+    <string name="folder_hint">OK megnyit · OK nyomva tartása: opciók · Fel: mappaműveletek</string>
+    <string name="folder_default_name">%1$d. mappa</string>
+    <string name="folder_name_hint">Mappa neve</string>
+    <string name="folder_create">Létrehozás</string>
+    <string name="folder_save">Mentés</string>
+    <string name="folder_cancel">Mégse</string>
+    <string name="folder_btn_add">+ Hozzáadás</string>
+    <string name="folder_btn_reorder">Átrendezés</string>
+    <string name="folder_btn_done">Kész</string>
+    <string name="folder_btn_rename">Átnevezés</string>
+    <string name="folder_preset_streaming">Streaming</string>
+    <string name="folder_preset_tv">TV</string>
+    <string name="folder_preset_sport">Sport</string>
+    <string name="folder_preset_music">Zene</string>
+    <string name="folder_preset_games">Játékok</string>
+    <string name="folder_preset_tools">Eszközök</string>
+
+    <!-- Now Playing media mini-player -->
+    <string name="media_now_playing">Most játszott</string>
+    <string name="media_playing">Lejátszás</string>
+    <string name="media_paused">Szüneteltetve</string>
+    <string name="media_live">Élő</string>
+    <string name="media_prev">Előző</string>
+    <string name="media_play_pause">Lejátszás vagy szünet</string>
+    <string name="media_next">Következő</string>
+    <string name="media_open_app">Alkalmazás megnyitása</string>
+    <string name="media_switch_hint">Fel: alkalmazásváltás · OK: lejátszás folytatása</string>
+
+    <!-- Recents App Switcher -->
+    <string name="recents_title">Legutóbbi alkalmazások</string>
+    <string name="recents_hint">OK vált · Kétszer Fel a bezáráshoz · OK nyomva tartása: opciók</string>
+    <string name="recents_empty">Nincs nyitott legutóbbi alkalmazás</string>
+    <string name="recents_switch">Váltás az alkalmazásra</string>
+    <string name="recents_close_app">Alkalmazás bezárása</string>
+    <string name="recents_close_all">Összes bezárása</string>
+    <string name="recents_swipe_close">Nyomd meg újra a Fel gombot a bezáráshoz</string>
+    <string name="recents_playing_badge">Lejátszás</string>
+    <string name="recents_free_ram">Szabad RAM: %1$d MB</string>
+    <string name="recents_just_now">Épp most</string>
+    <string name="recents_minutes_ago">%1$d perce</string>
+    <string name="recents_hours_ago">%1$d órája</string>
+    <plurals name="recents_closed_all_toast">
+        <item quantity="one">%1$d alkalmazás bezárva</item>
+        <item quantity="other">%1$d alkalmazás bezárva</item>
+    </plurals>
+
+    <!-- Ambient Screensaver -->
+    <string name="ambient_controls_hint">◄ ► szám · ▼ lejátszás/szünet · ▲ megnyitás</string>
+    <string name="ambient_action_prev">Előző szám</string>
+    <string name="ambient_action_next">Következő szám</string>
+    <string name="ambient_vpn_badge">VPN</string>
+    <string name="weather_clear">Derült</string>
+    <string name="weather_partly">Részben felhős</string>
+    <string name="weather_cloudy">Borult</string>
+    <string name="weather_fog">Köd</string>
+    <string name="weather_drizzle">Szitálás</string>
+    <string name="weather_rain">Eső</string>
+    <string name="weather_snow">Hó</string>
+    <string name="weather_showers">Zápor</string>
+    <string name="weather_storm">Zivatar</string>
+
+    <!-- Control Center, Night Audio, Bedtime & Aerial Videos -->
+    <string name="cc_title">Vezérlőközpont</string>
+    <string name="cc_bedtime">Jó éjszakát</string>
+    <string name="cc_bedtime_sub">30p időzítő · Sötétítés · Éjszakai hang</string>
+    <string name="cc_bedtime_on">Aktív</string>
+    <string name="cc_night_audio">Éjszakai hang</string>
+    <string name="cc_night_audio_on">Hangos csúcsok csillapítva</string>
+    <string name="cc_night_audio_off">Ki</string>
+    <string name="cc_night_audio_unavailable">Hangfeldolgozó nem érhető el</string>
+    <string name="cc_audio">Hang</string>
+    <string name="cc_audio_tv">TV hangszórók</string>
+    <string name="cc_sleep_timer">Elalvásidőzítő</string>
+    <string name="cc_sleep_timer_sub">Időzítő beállítása</string>
+    <string name="cc_brightness">Fényerő</string>
+    <string name="cc_brightness_sub">Fényerő sáv</string>
+    <string name="cc_aerial">Aerial videók</string>
+    <string name="cc_aerial_on">1080p videó</string>
+    <string name="cc_aerial_on_4k">4K HEVC videó</string>
+    <string name="cc_aerial_off">Háttérképek</string>
+    <string name="cc_screensaver">Képernyővédő</string>
+    <string name="cc_settings">Beállítások</string>
+    <string name="cc_sleep_tv">TV altatása</string>
+    <string name="cc_reorder_tiles">Csempék átrendezése</string>
+    <string name="cc_footer_hint">OK nyomva tartása a TV altatásán az újraindításhoz · Vissza bezár</string>
+    <string name="cc_on">Be</string>
+    <string name="cc_off">Ki</string>
+    <string name="close">Bezárás</string>
+
+    <!-- QR Phone Setup, Discover, Home Assistant, Immich, Watchdog & Self-Updater -->
+    <string name="qr_setup_title">Beállítás telefonról</string>
+    <string name="qr_setup_subtitle">Olvasd be a telefonodon (ugyanazon a Wi-Fi-n) a távirányító gombjai, háttérkép, város vagy TMDB / Trakt / Plex / HA / Immich szerkesztéséhez</string>
+    <string name="qr_setup_short">QR beállítás</string>
+    <string name="qr_setup_no_wifi">Először csatlakoztasd a TV-t Wi-Fi-hez vagy Ethernethez</string>
+    <string name="qr_setup_waiting">Várakozás a telefonra… (5 percig érvényes)</string>
+    <string name="qr_setup_expired">A QR munkamenet lejárt — nyisd meg újra új kódhoz</string>
+
+    <string name="discover_title">Felfedezés és Folytatás</string>
+    <string name="discover_refresh">Frissítés</string>
+    <string name="discover_continue_watching">Megtekintés folytatása</string>
+    <string name="discover_trending">Népszerű ajánlatok (reklámmentes)</string>
+    <string name="discover_tab_all">Összes</string>
+    <string name="discover_tab_movies">Filmek</string>
+    <string name="discover_tab_shows">Sorozatok</string>
+    <string name="discover_grant_watchnext_msg">Engedélyezd a TV-műsorlisták jogosultságot a Folytatás megjelenítéséhez</string>
+    <string name="discover_grant_adb_btn">Engedélyezés ADB-vel</string>
+    <string name="discover_grant_success">Megtekintés folytatása engedélyezve</string>
+    <string name="discover_hidden_toast">Elrejtve a Folytatás listából</string>
+    <string name="discover_empty_no_key">Adj meg ingyenes TMDB API kulcsot (vagy Plex szervert) a QR beállításban a reklámmentes ajánlásokhoz.</string>
+    <string name="discover_empty_no_matches">Jelenleg nincs egyező tartalom a telepített streaming alkalmazásaidhoz.</string>
+
+    <string name="adb_connecting">Csatlakozás a helyi ADB-hez…</string>
+    <string name="adb_accept_prompt">Fogadd el az „USB-hibakeresés mindig engedélyezése” ablakot a TV-n</string>
+
+    <string name="ha_section_title">Okosotthon</string>
+    <string name="ha_action_failed">Home Assistant művelet sikertelen</string>
+    <string name="ha_state_unavailable">Nem elérhető</string>
+    <string name="ha_state_open">Nyitva</string>
+    <string name="ha_state_closed">Zárva</string>
+    <string name="ha_state_camera">Élő PiP</string>
+    <string name="ha_camera_title">Otthoni kamera</string>
+    <string name="ha_camera_connecting">Csatlakozás a kamerához…</string>
+    <string name="ha_camera_unavailable">A kamera nem érhető el</string>
+    <string name="ha_camera_hint_pip">OK: Nagyítás · Vissza: Bezárás</string>
+    <string name="ha_camera_hint_expanded">OK: Mini PiP · Vissza: Bezárás</string>
+    <string name="ha_camera_hint_pip_multi">OK: Nagyítás · ◀ ▶: Kamera · Vissza: Bezárás</string>
+    <string name="ha_camera_hint_expanded_multi">OK: Mini PiP · ◀ ▶: Kamera · Vissza: Bezárás</string>
+
+    <string name="aerial_fav_added">Mentve a kedvencek közé</string>
+    <string name="aerial_fav_removed">Eltávolítva a kedvencekből</string>
+
+    <string name="updater_installed">Frissítés telepítve</string>
+    <string name="updater_failed">Frissítés sikertelen</string>
+
+    <!-- Launcher Feature Settings & Glass Material System -->
+    <string name="fs_sec_glass">Liquid Glass és élmény</string>
+    <string name="fs_liquid_clock">Liquid Glass óra (iOS 26)</string>
+    <string name="fs_home_liquid">Liquid Glass optika</string>
+    <string name="fs_home_backdrop_blur">Kezdőképernyő háttér-elmosása</string>
+    <string name="fs_nested_menu_blur">Beágyazott menü elmosása</string>
+    <string name="fs_dock_ambient_glow">Dock környezeti ragyogás</string>
+    <string name="fs_dock_glow_full">Teljes</string>
+    <string name="fs_dock_glow_only">Csak ragyogás</string>
+    <string name="fs_glass_material">Üveg stílus</string>
+    <string name="fs_glass_material_title">Liquid Glass stílus választása</string>
+    <string name="glass_style_tonal">Matt tónusos</string>
+    <string name="glass_style_tonal_sub">Kiegyensúlyozott sötét üveg háttérképhez igazodó belső kártyákkal</string>
+    <string name="glass_style_obsidian">Tiszta fekete (OLED)</string>
+    <string name="glass_style_obsidian_sub">Mély obszidián kristály éles Fresnel peremmel sötét szobákhoz</string>
+    <string name="glass_style_frost">Fagyos fehér</string>
+    <string name="glass_style_frost_sub">Világos gyöngyház üveg sötét grafit szöveggel és ikonokkal</string>
+    <string name="glass_style_clear">Tiszta kristály</string>
+    <string name="glass_style_clear_sub">Légies, nagy tisztaságú üveg határozott optikai éltöréssel</string>
+    <string name="glass_style_liquid">Folyékony tiszta</string>
+    <string name="glass_style_liquid_sub">Teljes felületű tiszta kristályüveg fénylő csillogással és optikai éltöréssel</string>
+    <string name="glass_style_chromatic">Kromatikus tónus</string>
+    <string name="glass_style_chromatic_sub">Gazdag Material You háttérképszín a paneleken és belső kártyákon</string>
+    <string name="glass_style_auto">Automatikus (Nappal / Éjszaka)</string>
+    <string name="glass_style_auto_sub">Fagyos fehér nappal, Tiszta fekete naplemente után</string>
+    <string name="fs_remote_buttons">Távirányító gombjai</string>
+    <string name="fs_recents_addons">Bővítmények a Legutóbbiakban</string>
+    <string name="fs_recents_addons_hide">Rejtett</string>
+    <string name="fs_recents_addons_cards">Modulkártyák</string>
+    <string name="fs_recents_addons_all">Összes mutatása</string>
+    <string name="fs_ui_sounds">Finom felületi kattintáshangok</string>
+    <string name="fs_oled_drift">OLED képernyővédő pixel-eltolás</string>
+    <string name="fs_aerial_quality">Aerial videóminőség</string>
+    <string name="fs_aerial_1080p">1080p AVC</string>
+    <string name="fs_aerial_4k">4K HEVC</string>
+    <string name="fs_aerial_favorites_only">Csak kedvenc Aerial videók (OK nyomva tartva)</string>
+
+    <string name="fs_sec_content">Tartalom és Felfedezés</string>
+    <string name="fs_open_discover">Felfedezés megnyitása (Folytatás és ajánlatok)</string>
+    <string name="fs_watch_next">Megtekintés folytatása</string>
+    <string name="fs_open_nuvio">Ajánlatok megnyitása közvetlenül Nuvióban</string>
+    <string name="fs_watch_saver">Ajánlatok indítása képernyővédőről (OK)</string>
+    <string name="fs_hide_animation">Animációs és anime ajánlatok elrejtése</string>
+    <string name="fs_region">Streaming régió</string>
+    <string name="fs_trakt">Trakt.tv fiók</string>
+    <string name="fs_trakt_code_msg">Nyisd meg: %1$s és add meg a kódot: %2$s</string>
+    <string name="fs_trakt_signed_in">Bejelentkezve a Traktba (%1$s)</string>
+    <string name="fs_trakt_signed_out">Kijelentkezve a Traktból</string>
+
+    <string name="fs_sec_smart">Okosotthon, fotók és telefonos beállítás</string>
+    <string name="fs_qr_setup">Kulcsok, távirányító és háttérkép beállítása QR-rel</string>
+    <string name="fs_ha_toggle">Home Assistant a Vezérlőközpontban</string>
+    <string name="fs_immich_toggle">Immich fotók a képernyővédőn</string>
+    <string name="fs_immich_sync">Immich fotók szinkronizálása most</string>
+    <string name="fs_immich_album">Immich album</string>
+    <string name="fs_immich_all_albums">Összes fotó</string>
+
+    <string name="fs_sec_system">Biztonság és helyreállítás</string>
+    <string name="fs_watchdog">Összeomlás-védelmi őr</string>
+    <string name="fs_check_updates">Frissítések (GitHub Releases)</string>
+    <string name="fs_updates_title">Frissítések (GitHub)</string>
+    <string name="fs_updates_current">Telepítve: %1$s · %2$s</string>
+    <string name="fs_updates_check_now">Frissítések keresése most</string>
+    <string name="fs_updates_checking">GitHub Releases ellenőrzése…</string>
+    <string name="fs_updates_downloading">Letöltés és SHA-256 ellenőrzés…</string>
+    <string name="fs_updates_install_launcher">Matcher %1$s telepítése</string>
+    <string name="fs_updates_install_addon">%1$s frissítése (%2$s)</string>
+    <string name="fs_updates_weekly">Heti háttérben futó frissítés-ellenőrzés</string>
+    <string name="fs_update_uptodate">Az indító naprakész (%1$s)</string>
+    <string name="fs_update_found">Új verzió érhető el: %1$s</string>
+    <string name="fs_restore_stock">Gyári Google TV indító visszaállítása (ADB)</string>
+    <string name="fs_restore_confirm_title">Gyári indító visszaállítása?</string>
+    <string name="fs_restore_confirm_msg">Biztonságosan először a Google TV indítót engedélyezi, beállítja kezdőképernyőnek, majd visszakapcsolja a SetupWraith-ot és szinkronizálja a lemezt.</string>
+    <string name="fs_restore_ok">Visszaállítás most</string>
+    <string name="fs_cancel">Mégse</string>
+
+    <!-- In-App Learn Remote Button Remapper -->
+    <string name="rm_title">Távirányító gombjai</string>
+    <string name="rm_subtitle_ready">Rendelj rövid nyomást, dupla nyomást vagy nyomva tartást bármely gombhoz</string>
+    <string name="rm_subtitle_need_a11y">Engedélyezd a Kisegítő lehetőségek → Kezdőlap gomb szolgáltatást a TV beállításaiban a globális átkiosztáshoz</string>
+    <string name="rm_open_a11y">TV Kisegítő lehetőségek megnyitása</string>
+    <string name="rm_open_a11y_sub">Szükséges a távirányító globális átkiosztásához</string>
+    <string name="rm_learn_btn">Távirányító gomb megtanítása</string>
+    <string name="rm_learn_sub">Nyomj meg bármely fizikai gombot a keycode és scancode felismeréséhez</string>
+    <string name="rm_empty">Még nincs mentett egyéni gomb (a téma alapértelmezései érvényesek)</string>
+    <string name="rm_reset_all">Egyéni gombok visszaállítása</string>
+    <string name="rm_reset_all_sub">Visszatérés a téma config.json kiosztásához</string>
+    <string name="rm_reset_done">Egyéni gombkiosztások törölve</string>
+    <string name="rm_capture_title">Nyomj meg egy gombot a távirányítón</string>
+    <string name="rm_capture_hint">A nyilak, az OK, a Vissza és a Hangerő foglaltak · Vissza a megszakításhoz</string>
+    <string name="rm_capture_waiting">Várakozás gombnyomásra…</string>
+    <string name="rm_edit_subtitle">Gomb azonosító: %1$s</string>
+    <string name="rm_slot_tap">Rövid nyomás</string>
+    <string name="rm_slot_double">Dupla nyomás</string>
+    <string name="rm_slot_hold">Hosszú nyomás (0,5 mp)</string>
+    <string name="rm_short_tap">Nyomás</string>
+    <string name="rm_short_double">2×</string>
+    <string name="rm_short_hold">Tartás</string>
+    <string name="rm_target_none">Nincs hozzárendelve</string>
+    <string name="rm_delete_btn">Egyéni gomb eltávolítása</string>
+    <string name="rm_saved">Gombkiosztás mentve</string>
+    <string name="rm_action_mute">Hang némítása</string>
+    <string name="rm_action_ignore">Gomb figyelmen kívül hagyása (letiltás)</string>
+    <string name="wallpaper_picsum">Véletlenszerű webfotó (Picsum)</string>
+    <string name="wallpaper_picsum_next">Új webfotó betöltése most</string>
+    <string name="wallpaper_picsum_loading">Új webfotó betöltése…</string>
+    <string name="wallpaper_picsum_failed">Nem sikerült betölteni a webfotót</string>
+    <string name="settings_reload_launcher">Indító újratöltése</string>
+    <string name="launcher_updated_toast">A Matcher frissítve erre: v%1$s</string>
+</resources>
