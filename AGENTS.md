@@ -38,6 +38,7 @@ This repository (**Matcher**) packages a heavily upgraded Apple tvOS 26–inspir
      - **Vendor packages that must NEVER be disabled** (HDMI inputs, picture/HDR engine, TV tuner, Bluetooth, Wi-Fi, Cast, Play Services — especially critical on integrated Sony, TCL, Philips, Hisense, and Panasonic TVs).
      - **GPU/RAM limits** (`SDK < 33` falls back cleanly without AGSL `RuntimeShader`; weak GPUs like MediaTek MT5895 or 1–1.5 GB RAM TVs should enable `"reduced_motion": true` and `"glow_snap": true`).
    - **NEVER run `my-debloat.txt` on any device other than `MiTV-AFMU0`.** For all other devices, default to `-SkipDebloat` or assemble a model-verified list from CleanYourTV's device guide.
+   - **Amazon Fire TV / Fire OS is a separate, experimental path:** do not run the full `apply-setup` deployment or any debloat list. Use `update.py <TV_IP> --launcher-only`, keep `com.amazon.tv.launcher` installed and enabled, and treat Home on Fire as an external accessibility redirect (not a system HOME replacement). Follow [`docs/amazon-fire-tv.md`](docs/amazon-fire-tv.md); never try to disable or uninstall Amazon's protected launcher.
 
 2. **Backup Before Touching Anything & Reversible-Only Changes:**
    - Before disabling any package or modifying settings on a new TV, save a local recovery snapshot inside gitignored `./backup/` (`pm list packages -e`, `pm list packages -d`, `cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME`, and `settings get secure enabled_accessibility_services`).
