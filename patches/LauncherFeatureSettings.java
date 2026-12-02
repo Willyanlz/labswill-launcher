@@ -2,12 +2,14 @@ package com.gathin.tvhome;
 
 import android.app.Activity;
 import android.app.Dialog;
+import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Handler;
 import android.os.Looper;
+import android.provider.Settings;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
@@ -276,6 +278,17 @@ final class LauncherFeatureSettings {
             MainActivity.requestGracefulReload(activity.getApplicationContext(), true);
             activity.finish();
         });
+        addActionRow(R.string.fs_set_default_home,
+                () -> FeaturePrefs.isMatcherDefaultHome(activity)
+                        ? activity.getString(R.string.fs_default_home_active)
+                        : "ADB",
+                this::confirmSetDefaultLauncher);
+        addActionRow(R.string.fs_home_redirect_a11y, () -> {
+            if (!FeaturePrefs.isHomeRedirectEnabled(activity)) return activity.getString(R.string.cc_off);
+            return HomeKeyService.isServiceRunning()
+                    ? activity.getString(R.string.cc_on)
+                    : activity.getString(R.string.fs_home_redirect_enable);
+        }, this::handleHomeRedirectClick);
         addActionRow(R.string.fs_restore_stock, () -> "ADB", this::confirmRestoreStockLauncher);
     }
 
@@ -971,7 +984,106 @@ final class LauncherFeatureSettings {
         }));
     }
 
+    private void handleHomeRedirectClick() {
+        boolean currentlyOn = FeaturePrefs.isHomeRedirectEnabled(activity);
+        if (!currentlyOn) {
+            FeaturePrefs.setHomeRedirectEnabled(activity, true);
+            HomeKeyService.reloadConfig();
+            refresh();
+            if (!HomeKeyService.isServiceRunning()) {
+                showHomeRedirectAccessibilityPrompt();
+            }
+            return;
+        }
+        if (!HomeKeyService.isServiceRunning()) {
+            showHomeRedirectAccessibilityPrompt();
+            return;
+        }
+        FeaturePrefs.setHomeRedirectEnabled(activity, false);
+        HomeKeyService.reloadConfig();
+        refresh();
+    }
+
+    private void showHomeRedirectAccessibilityPrompt() {
+        showConfirmDialog(
+                R.string.fs_home_redirect_dialog_title,
+                R.string.fs_home_redirect_dialog_msg,
+                R.string.rm_open_a11y,
+                0xFF38BDF8,
+                () -> {
+                    try {
+                        activity.startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
+                    } catch (Exception ignored) {
+                        Toast.makeText(activity, R.string.not_available, Toast.LENGTH_SHORT).show();
+                    }
+                });
+    }
+
+    private void confirmSetDefaultLauncher() {
+        showConfirmDialog(
+                R.string.fs_set_default_confirm_title,
+                R.string.fs_set_default_confirm_msg,
+                R.string.fs_set_default_ok,
+                0xFF38BDF8,
+                () -> {
+                    Toast.makeText(activity, R.string.adb_connecting, Toast.LENGTH_SHORT).show();
+                    new Thread(() -> {
+                        LocalAdbClient.DefaultHomeResult res = null;
+                        String err = null;
+                        try {
+                            res = LocalAdbClient.setAsDefaultLauncher(activity, () -> main.post(() ->
+                                    Toast.makeText(activity, R.string.adb_accept_prompt, Toast.LENGTH_LONG).show()));
+                        } catch (Exception e) {
+                            err = e.getMessage();
+                        }
+                        final LocalAdbClient.DefaultHomeResult fRes = res;
+                        final String fErr = err;
+                        main.post(() -> {
+                            if (fErr != null) {
+                                Toast.makeText(activity, fErr, Toast.LENGTH_LONG).show();
+                            } else if (fRes == LocalAdbClient.DefaultHomeResult.ALREADY_DEFAULT) {
+                                Toast.makeText(activity, R.string.fs_set_default_already, Toast.LENGTH_LONG).show();
+                            } else if (fRes == LocalAdbClient.DefaultHomeResult.WIFI_OWNED_BY_SETUPWRAITH) {
+                                Toast.makeText(activity, R.string.fs_set_default_wifi_trap, Toast.LENGTH_LONG).show();
+                            } else if (fRes == LocalAdbClient.DefaultHomeResult.BLOCKED_USE_ACCESSIBILITY) {
+                                Toast.makeText(activity, R.string.fs_set_default_blocked, Toast.LENGTH_LONG).show();
+                            } else {
+                                Toast.makeText(activity, R.string.fs_set_default_done, Toast.LENGTH_LONG).show();
+                            }
+                            refresh();
+                        });
+                    }, "adb-set-default-home").start();
+                });
+    }
+
     private void confirmRestoreStockLauncher() {
+        showConfirmDialog(
+                R.string.fs_restore_confirm_title,
+                R.string.fs_restore_confirm_msg,
+                R.string.fs_restore_ok,
+                0xFFEF4444,
+                () -> {
+                    Toast.makeText(activity, R.string.adb_connecting, Toast.LENGTH_SHORT).show();
+                    new Thread(() -> {
+                        String err = null;
+                        try {
+                            LocalAdbClient.restoreStockLauncher(activity, () -> main.post(() ->
+                                    Toast.makeText(activity, R.string.adb_accept_prompt, Toast.LENGTH_LONG).show()));
+                        } catch (Exception e) {
+                            err = e.getMessage();
+                        }
+                        final String fErr = err;
+                        main.post(() -> {
+                            Toast.makeText(activity,
+                                    fErr != null ? fErr : activity.getString(R.string.fs_restore_done),
+                                    Toast.LENGTH_LONG).show();
+                            refresh();
+                        });
+                    }, "adb-restore-stock").start();
+                });
+    }
+
+    private void showConfirmDialog(int titleRes, int msgRes, int okRes, int okAccent, Runnable onConfirm) {
         dismissActiveDialog();
         LinearLayout box = new LinearLayout(activity);
         box.setOrientation(LinearLayout.VERTICAL);
@@ -981,7 +1093,7 @@ final class LauncherFeatureSettings {
         ExpressiveGlass.applyPanelSurface(box, density, 24f, true, false);
 
         TextView title = new TextView(activity);
-        title.setText(R.string.fs_restore_confirm_title);
+        title.setText(titleRes);
         title.setTextColor(Color.WHITE);
         title.setTextSize(19f);
         title.setTypeface(UiFont.family(title.getContext(), "sans-serif-medium", R.string.font_medium));
@@ -989,7 +1101,7 @@ final class LauncherFeatureSettings {
         box.addView(title);
 
         TextView msg = new TextView(activity);
-        msg.setText(R.string.fs_restore_confirm_msg);
+        msg.setText(msgRes);
         msg.setTextColor(0xD0DCE8F8);
         msg.setTextSize(14f);
         LinearLayout.LayoutParams mLp = new LinearLayout.LayoutParams(-1, -2);
@@ -1015,7 +1127,7 @@ final class LauncherFeatureSettings {
         cLp.rightMargin = dp(10);
         buttons.addView(cancel, cLp);
 
-        TextView confirm = makeDialogBtn(R.string.fs_restore_ok, 0xFFEF4444);
+        TextView confirm = makeDialogBtn(okRes, okAccent);
         buttons.addView(confirm);
         box.addView(buttons);
         ExpressiveGlass.applyAdaptiveContentTheme(box);
@@ -1044,7 +1156,7 @@ final class LauncherFeatureSettings {
             w.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
             ExpressiveGlass.clearDialogShadow(w);
             ExpressiveGlass.setWindowDimOnly(w, 0f);
-            w.setLayout(dp(460) + 2 * dialogPad, ViewGroup.LayoutParams.WRAP_CONTENT);
+            w.setLayout(dp(480) + 2 * dialogPad, ViewGroup.LayoutParams.WRAP_CONTENT);
             w.setWindowAnimations(0);
         }
 
@@ -1066,22 +1178,7 @@ final class LauncherFeatureSettings {
         dismissRunner[0] = () -> animateClose.accept(null);
 
         cancel.setOnClickListener(v -> dismissRunner[0].run());
-        confirm.setOnClickListener(v -> animateClose.accept(() -> {
-            Toast.makeText(activity, R.string.adb_connecting, Toast.LENGTH_SHORT).show();
-            new Thread(() -> {
-                String err = null;
-                try {
-                    LocalAdbClient.restoreStockLauncher(activity, () -> main.post(() ->
-                            Toast.makeText(activity, R.string.adb_accept_prompt, Toast.LENGTH_LONG).show()));
-                } catch (Exception e) {
-                    err = e.getMessage();
-                }
-                final String fErr = err;
-                main.post(() -> Toast.makeText(activity,
-                        fErr != null ? fErr : "Google TV Launcher obnoven \u2713",
-                        Toast.LENGTH_LONG).show());
-            }, "adb-restore-stock").start();
-        }));
+        confirm.setOnClickListener(v -> animateClose.accept(onConfirm));
 
         dlg.setOnDismissListener(d1 -> {
             Motion.cancelPanelAnim(keyHost);

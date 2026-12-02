@@ -73,7 +73,7 @@ Výchozí mapa pro **Xiaomi TV Box S 3rd Gen** (upravíš v [`my-theme/config.js
 ### Zvuky, Air-Mouse a Ochrana proti pádu
 - **Jemné UI zvuky kliknutí** a **podpora myši / Air-Mouse** na všech obrazovkách i vyskakovacích oknech.
 - **Crash Watchdog** hlídá opakované pády launcheru a umí bezpečně přepnout zpět na výchozí systémový launcher.
-- **Bezpečný návrat na původní Google TV** přímo z TV (*Nastavení → Obnovit původní Google TV launcher (ADB)*).
+- **Výchozí launcher & bezpečný návrat přímo na TV:** v *Nastavení launcheru → Bezpečnost a obnova* lze jedním klikem nastavit **Matcher jako výchozí launcher (lokální ADB)** (včetně Wi-Fi pojistky pro `setupwraith` a automatického rollbacku), zapnout **Přesměrování tlačítka Domů (Přístupnost)** pro zamčené TV boxy bez ADB, nebo kdykoliv bezpečně **Obnovit původní launcher (ADB)**.
 
 ---
 

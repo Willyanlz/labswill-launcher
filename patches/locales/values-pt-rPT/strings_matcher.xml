@@ -256,4 +256,18 @@
     <string name="wallpaper_picsum_failed">Não foi possível carregar a fotografia</string>
     <string name="settings_reload_launcher">Recarregar iniciador</string>
     <string name="launcher_updated_toast">Matcher atualizado para v%1$s</string>
+    <string name="fs_set_default_home">Definir como iniciador predefinido (ADB)</string>
+    <string name="fs_default_home_active">Predefinido ✓</string>
+    <string name="fs_set_default_confirm_title">Definir Matcher como ecrã inicial predefinido?</string>
+    <string name="fs_set_default_confirm_msg">Verifica primeiro a segurança Wi-Fi do Android 14, desativa o iniciador de origem com segurança, define o Matcher como Início, ativa a Acessibilidade do botão Início e sincroniza o disco. Requer ADB local (porta 5555).</string>
+    <string name="fs_set_default_ok">Definir predefinido</string>
+    <string name="fs_set_default_done">O Matcher é agora o iniciador predefinido ✓</string>
+    <string name="fs_set_default_already">O Matcher já é o iniciador predefinido ✓</string>
+    <string name="fs_set_default_wifi_trap">PARE: Primeiro esqueça e volte a ligar o Wi-Fi nas Definições da TV (o SetupWraith detém o seu perfil Wi-Fi no Android 14).</string>
+    <string name="fs_set_default_blocked">O firmware da TV impediu a desativação do iniciador de origem. Ative em vez disso «Redirecionar botão Início (Acessibilidade)».</string>
+    <string name="fs_home_redirect_a11y">Redirecionar botão Início (Acessibilidade)</string>
+    <string name="fs_home_redirect_enable">Ativar</string>
+    <string name="fs_home_redirect_dialog_title">Ativar Acessibilidade do botão Início</string>
+    <string name="fs_home_redirect_dialog_msg">Para TV boxes que bloqueiam a mudança de iniciador predefinido: ative Acessibilidade → Botão Início nas Definições da TV para abrir o Matcher automaticamente.</string>
+    <string name="fs_restore_done">Iniciador de origem restaurado ✓</string>
 </resources>

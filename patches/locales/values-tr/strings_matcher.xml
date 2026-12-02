@@ -256,4 +256,18 @@
     <string name="wallpaper_picsum_failed">Web fotoğrafı yüklenemedi</string>
     <string name="settings_reload_launcher">Başlatıcıyı yeniden yükle</string>
     <string name="launcher_updated_toast">Matcher v%1$s sürümüne güncellendi</string>
+    <string name="fs_set_default_home">Varsayılan başlatıcı yap (ADB)</string>
+    <string name="fs_default_home_active">Varsayılan ✓</string>
+    <string name="fs_set_default_confirm_title">Matcher varsayılan ana ekran yapılsın mı?</string>
+    <string name="fs_set_default_confirm_msg">Önce Android 14 Wi-Fi güvenliğini denetler, stok başlatıcıyı güvenle devre dışı bırakır, Matcher\'ı Ana Ekran yapar, Ana Ekran tuşu Erişilebilirliğini açar ve diski senkronize eder. Yerel ADB (port 5555) gerekir.</string>
+    <string name="fs_set_default_ok">Varsayılan yap</string>
+    <string name="fs_set_default_done">Matcher artık varsayılan başlatıcı ✓</string>
+    <string name="fs_set_default_already">Matcher zaten varsayılan başlatıcı ✓</string>
+    <string name="fs_set_default_wifi_trap">DUR: Önce TV Ayarlarından Wi-Fi ağınızı unutup yeniden bağlanın (Android 14\'te Wi-Fi profili SetupWraith\'a ait).</string>
+    <string name="fs_set_default_blocked">Bu TV yazılımı stok başlatıcıyı kapatmayı engelledi. Bunun yerine “Ana Ekran tuşu yönlendirmesi (Erişilebilirlik)” seçeneğini açın.</string>
+    <string name="fs_home_redirect_a11y">Ana Ekran tuşu yönlendirmesi (Erişilebilirlik)</string>
+    <string name="fs_home_redirect_enable">Etkinleştir</string>
+    <string name="fs_home_redirect_dialog_title">Ana Ekran Tuşu Erişilebilirliğini Aç</string>
+    <string name="fs_home_redirect_dialog_msg">Varsayılan başlatıcı değişikliğine izin vermeyen TV kutuları için: TV Ayarlarından Erişilebilirlik → Ana Ekran tuşu hizmetini açın; Home tuşu otomatik olarak Matcher\'ı açacaktır.</string>
+    <string name="fs_restore_done">Stok başlatıcı geri yüklendi ✓</string>
 </resources>

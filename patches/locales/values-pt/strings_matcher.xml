@@ -256,4 +256,18 @@
     <string name="wallpaper_picsum_failed">Não foi possível carregar a foto</string>
     <string name="settings_reload_launcher">Recarregar launcher</string>
     <string name="launcher_updated_toast">Matcher atualizado para v%1$s</string>
+    <string name="fs_set_default_home">Definir como launcher padrão (ADB)</string>
+    <string name="fs_default_home_active">Padrão ✓</string>
+    <string name="fs_set_default_confirm_title">Definir Matcher como tela inicial padrão?</string>
+    <string name="fs_set_default_confirm_msg">Verifica primeiro a segurança Wi-Fi do Android 14, desativa o launcher de fábrica com segurança, define Matcher como Home, ativa a Acessibilidade do botão Home e sincroniza o disco. Requer ADB local (porta 5555).</string>
+    <string name="fs_set_default_ok">Definir padrão</string>
+    <string name="fs_set_default_done">Matcher agora é o launcher padrão ✓</string>
+    <string name="fs_set_default_already">Matcher já é o launcher padrão ✓</string>
+    <string name="fs_set_default_wifi_trap">PARE: Primeiro esqueça e reconecte seu Wi-Fi nas Configurações da TV (o SetupWraith controla seu perfil Wi-Fi no Android 14).</string>
+    <string name="fs_set_default_blocked">O firmware da TV bloqueou a desativação do launcher padrão. Ative “Redirecionar botão Home (Acessibilidade)” em vez disso.</string>
+    <string name="fs_home_redirect_a11y">Redirecionar botão Home (Acessibilidade)</string>
+    <string name="fs_home_redirect_enable">Ativar</string>
+    <string name="fs_home_redirect_dialog_title">Ativar Acessibilidade do botão Home</string>
+    <string name="fs_home_redirect_dialog_msg">Para TV boxes que bloqueiam a troca do launcher padrão: ative Acessibilidade → Botão Home nas Configurações da TV para que o botão Home abra o Matcher automaticamente.</string>
+    <string name="fs_restore_done">Launcher padrão restaurado ✓</string>
 </resources>

@@ -256,4 +256,18 @@
     <string name="wallpaper_picsum_failed">Kan webfoto niet laden</string>
     <string name="settings_reload_launcher">Launcher opnieuw laden</string>
     <string name="launcher_updated_toast">Matcher bijgewerkt naar v%1$s</string>
+    <string name="fs_set_default_home">Instellen als standaard launcher (ADB)</string>
+    <string name="fs_default_home_active">Standaard ✓</string>
+    <string name="fs_set_default_confirm_title">Matcher als standaard startscherm instellen?</string>
+    <string name="fs_set_default_confirm_msg">Controleert eerst Android 14 Wi-Fi-beveiliging, schakelt de standaard launcher veilig uit, stelt Matcher in als Home, schakelt Toegankelijkheid voor de Home-knop in en synchroniseert de schijf. Vereist lokale ADB (poort 5555).</string>
+    <string name="fs_set_default_ok">Als standaard instellen</string>
+    <string name="fs_set_default_done">Matcher is nu de standaard launcher ✓</string>
+    <string name="fs_set_default_already">Matcher is al de standaard launcher ✓</string>
+    <string name="fs_set_default_wifi_trap">STOP: Vergeet eerst je Wi-Fi-netwerk en verbind opnieuw in TV-instellingen (SetupWraith beheert je Wi-Fi-profiel op Android 14).</string>
+    <string name="fs_set_default_blocked">Deze TV-firmware blokkeert het uitschakelen van de standaard launcher. Schakel in plaats daarvan “Home-knop omleiden (Toegankelijkheid)” in.</string>
+    <string name="fs_home_redirect_a11y">Home-knop omleiden (Toegankelijkheid)</string>
+    <string name="fs_home_redirect_enable">Inschakelen</string>
+    <string name="fs_home_redirect_dialog_title">Toegankelijkheid voor Home-knop inschakelen</string>
+    <string name="fs_home_redirect_dialog_msg">Voor TV-boxen die geen andere standaard launcher toestaan: schakel Toegankelijkheid → Home-knop in bij TV-instellingen zodat Home automatisch Matcher opent.</string>
+    <string name="fs_restore_done">Standaard launcher hersteld ✓</string>
 </resources>

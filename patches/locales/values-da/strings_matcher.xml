@@ -256,4 +256,18 @@
     <string name="wallpaper_picsum_failed">Kunne ikke indlæse webfoto</string>
     <string name="settings_reload_launcher">Genindlæs launcher</string>
     <string name="launcher_updated_toast">Matcher opdateret til v%1$s</string>
+    <string name="fs_set_default_home">Angiv som standardlauncher (ADB)</string>
+    <string name="fs_default_home_active">Standard ✓</string>
+    <string name="fs_set_default_confirm_title">Angiv Matcher som standard-startskærm?</string>
+    <string name="fs_set_default_confirm_msg">Tjekker Android 14 Wi-Fi-sikkerhed først, deaktiverer standardlauncheren sikkert, angiver Matcher som Home, aktiverer Tilgængelighed for Home-knappen og synkroniserer disken. Kræver lokal ADB (port 5555).</string>
+    <string name="fs_set_default_ok">Angiv som standard</string>
+    <string name="fs_set_default_done">Matcher er nu standardlauncher ✓</string>
+    <string name="fs_set_default_already">Matcher er allerede standardlauncher ✓</string>
+    <string name="fs_set_default_wifi_trap">STOP: Glem og tilslut dit Wi-Fi igen i TV-indstillinger først (SetupWraith ejer din Wi-Fi-profil på Android 14).</string>
+    <string name="fs_set_default_blocked">TV-firmwaren blokerede deaktivering af standardlauncheren. Slå i stedet “Omdiriger Home-knap (Tilgængelighed)” til.</string>
+    <string name="fs_home_redirect_a11y">Omdiriger Home-knap (Tilgængelighed)</string>
+    <string name="fs_home_redirect_enable">Aktivér</string>
+    <string name="fs_home_redirect_dialog_title">Aktivér Tilgængelighed for Home-knap</string>
+    <string name="fs_home_redirect_dialog_msg">Til TV-bokse der blokerer skift af standardlauncher: aktivér Tilgængelighed → Home-knap i TV-indstillinger, så tryk på Home automatisk åbner Matcher.</string>
+    <string name="fs_restore_done">Standardlauncher gendannet ✓</string>
 </resources>

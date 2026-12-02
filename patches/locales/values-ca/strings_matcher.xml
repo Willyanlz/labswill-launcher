@@ -256,4 +256,18 @@
     <string name="wallpaper_picsum_failed">No s\'ha pogut carregar la foto web</string>
     <string name="settings_reload_launcher">Recarrega el llançador</string>
     <string name="launcher_updated_toast">Matcher actualitzat a la v%1$s</string>
+    <string name="fs_set_default_home">Defineix com a llançador predeterminat (ADB)</string>
+    <string name="fs_default_home_active">Predeterminat ✓</string>
+    <string name="fs_set_default_confirm_title">Vols definir Matcher com a inici predeterminat?</string>
+    <string name="fs_set_default_confirm_msg">Comprova primer la seguretat Wi-Fi d\'Android 14, desactiva el llançador de fàbrica amb seguretat, defineix Matcher com a inici, activa l\'Accessibilitat del botó Inici i sincronitza el disc. Requereix ADB local (port 5555).</string>
+    <string name="fs_set_default_ok">Defineix per defecte</string>
+    <string name="fs_set_default_done">Matcher ara és el llançador predeterminat ✓</string>
+    <string name="fs_set_default_already">Matcher ja és el llançador predeterminat ✓</string>
+    <string name="fs_set_default_wifi_trap">ATURA: Primer oblida i torna a connectar la Wi-Fi a Configuració del TV (SetupWraith controla el perfil Wi-Fi a Android 14).</string>
+    <string name="fs_set_default_blocked">El firmware del TV ha bloquejat desactivar el llançador de fàbrica. Activa en lloc seu «Redirigeix el botó Inici (Accessibilitat)».</string>
+    <string name="fs_home_redirect_a11y">Redirigeix el botó Inici (Accessibilitat)</string>
+    <string name="fs_home_redirect_enable">Activa</string>
+    <string name="fs_home_redirect_dialog_title">Activa l\'Accessibilitat del botó Inici</string>
+    <string name="fs_home_redirect_dialog_msg">Per a TV boxes que impedeixen canviar el llançador predeterminat: activa Accessibilitat → Botó Inici a Configuració del TV perquè prémer Inici obri Matcher automàticament.</string>
+    <string name="fs_restore_done">Llançador de fàbrica restaurat ✓</string>
 </resources>

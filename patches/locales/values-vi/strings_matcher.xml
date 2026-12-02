@@ -256,4 +256,18 @@
     <string name="wallpaper_picsum_failed">Không thể tải ảnh web</string>
     <string name="settings_reload_launcher">Tải lại trình khởi chạy</string>
     <string name="launcher_updated_toast">Matcher đã cập nhật lên v%1$s</string>
+    <string name="fs_set_default_home">Đặt làm trình khởi chạy mặc định (ADB)</string>
+    <string name="fs_default_home_active">Mặc định ✓</string>
+    <string name="fs_set_default_confirm_title">Đặt Matcher làm màn hình chính mặc định?</string>
+    <string name="fs_set_default_confirm_msg">Kiểm tra an toàn Wi-Fi Android 14 trước, tắt an toàn trình khởi chạy gốc, đặt Matcher làm Màn hình chính, bật Trợ năng nút Home và đồng bộ đĩa. Cần ADB cục bộ (cổng 5555).</string>
+    <string name="fs_set_default_ok">Đặt làm mặc định</string>
+    <string name="fs_set_default_done">Matcher hiện là trình khởi chạy mặc định ✓</string>
+    <string name="fs_set_default_already">Matcher đã là trình khởi chạy mặc định ✓</string>
+    <string name="fs_set_default_wifi_trap">DỪNG: Hãy quên và kết nối lại Wi-Fi trong Cài đặt TV trước (SetupWraith giữ hồ sơ Wi-Fi trên Android 14).</string>
+    <string name="fs_set_default_blocked">Phần mềm TV chặn tắt trình khởi chạy gốc. Hãy bật “Chuyển hướng nút Home (Trợ năng)” thay thế.</string>
+    <string name="fs_home_redirect_a11y">Chuyển hướng nút Home (Trợ năng)</string>
+    <string name="fs_home_redirect_enable">Bật</string>
+    <string name="fs_home_redirect_dialog_title">Bật Trợ năng cho nút Home</string>
+    <string name="fs_home_redirect_dialog_msg">Dành cho TV box chặn đổi trình khởi chạy mặc định: bật Trợ năng → Nút Home trong Cài đặt TV để bấm Home tự động mở Matcher.</string>
+    <string name="fs_restore_done">Đã khôi phục trình khởi chạy gốc ✓</string>
 </resources>

@@ -477,6 +477,7 @@ public final class LauncherSettingsActivity extends Activity {
         if (initialRevealDone && !closing && overHome) {
             MainActivity.setSettingsOpen(true);
         }
+        if (featureSettings != null) featureSettings.refresh();
     }
 
     @Override

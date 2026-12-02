@@ -354,4 +354,60 @@ public class NewFeaturesTest {
 
         assertTrue(Config.requiresStructuralRebuild(null, null));
     }
+
+    @Test
+    public void defaultHomeHelpersAndSafetyGuards() {
+        assertTrue(LocalAdbClient.wifiOwnedBySetupWraith(
+                "  cname=com.google.android.tungsten.setupwraith cuid=10072\n"));
+        assertTrue(LocalAdbClient.wifiOwnedBySetupWraith(
+                "  creatorName=com.google.android.tungsten.setupwraith\n"));
+        assertFalse(LocalAdbClient.wifiOwnedBySetupWraith(
+                "  cname=android.uid.system:1000 cuid=1000\n"));
+        assertFalse(LocalAdbClient.wifiOwnedBySetupWraith(""));
+        assertFalse(LocalAdbClient.wifiOwnedBySetupWraith(null));
+
+        assertEquals("com.google.android.apps.tv.launcherx",
+                LocalAdbClient.parseResolvedHomePackage(
+                        "priority=2 preferredOrder=0\ncom.google.android.apps.tv.launcherx/.MainActivity\n"));
+        assertEquals("android",
+                LocalAdbClient.parseResolvedHomePackage("android/com.android.internal.app.ResolverActivity"));
+        assertEquals("com.google.android.tvlauncher/.MainActivity",
+                LocalAdbClient.parseResolvedComponent("priority=1\ncom.google.android.tvlauncher/.MainActivity"));
+        assertEquals("", LocalAdbClient.parseResolvedComponent("No activity found"));
+
+        assertTrue(LocalAdbClient.isKnownStockLauncher("com.google.android.apps.tv.launcherx"));
+        assertTrue(LocalAdbClient.isKnownStockLauncher("com.google.android.tvlauncher"));
+        assertFalse(LocalAdbClient.isKnownStockLauncher("com.gathin.tvhome"));
+        assertFalse(LocalAdbClient.isKnownStockLauncher("android"));
+
+        assertEquals("com.gathin.tvhome/.HomeKeyService",
+                LocalAdbClient.mergeAccessibilityService("", "com.gathin.tvhome/.HomeKeyService"));
+        assertEquals("com.gathin.tvhome/.HomeKeyService",
+                LocalAdbClient.mergeAccessibilityService("null", "com.gathin.tvhome/.HomeKeyService"));
+        assertEquals("io.github.luyzfernando08.sleeptimer/.SleepService:com.gathin.tvhome/.HomeKeyService",
+                LocalAdbClient.mergeAccessibilityService(
+                        "io.github.luyzfernando08.sleeptimer/.SleepService",
+                        "com.gathin.tvhome/.HomeKeyService"));
+        assertEquals("com.gathin.tvhome/.HomeKeyService:io.github.luyzfernando08.sleeptimer/.SleepService",
+                LocalAdbClient.mergeAccessibilityService(
+                        "com.gathin.tvhome/.HomeKeyService:io.github.luyzfernando08.sleeptimer/.SleepService",
+                        "com.gathin.tvhome/.HomeKeyService"));
+
+        assertEquals("com.google.android.apps.tv.launcherx",
+                FeaturePrefs.pickStockLauncherCandidate(
+                        java.util.Arrays.asList(
+                                "com.gathin.tvhome",
+                                "com.google.android.tungsten.setupwraith",
+                                "com.custom.other",
+                                "com.google.android.apps.tv.launcherx"),
+                        "com.gathin.tvhome"));
+        assertEquals("com.vendor.home",
+                FeaturePrefs.pickStockLauncherCandidate(
+                        java.util.Arrays.asList("android", "com.gathin.tvhome", "com.vendor.home"),
+                        "com.gathin.tvhome"));
+        assertEquals("",
+                FeaturePrefs.pickStockLauncherCandidate(
+                        java.util.Arrays.asList("com.gathin.tvhome", "com.google.android.tungsten.setupwraith"),
+                        "com.gathin.tvhome"));
+    }
 }

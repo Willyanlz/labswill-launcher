@@ -256,4 +256,18 @@
     <string name="wallpaper_picsum_failed">Veb-suratni yuklab boʻlmadi</string>
     <string name="settings_reload_launcher">Ishga tushirgichni qayta yuklash</string>
     <string name="launcher_updated_toast">Matcher v%1$s versiyasiga yangilandi</string>
+    <string name="fs_set_default_home">Standart launcher qilib belgilash (ADB)</string>
+    <string name="fs_default_home_active">Standart ✓</string>
+    <string name="fs_set_default_confirm_title">Matcher standart bosh ekran qilinsinmi?</string>
+    <string name="fs_set_default_confirm_msg">Avval Android 14 Wi-Fi xavfsizligini tekshiradi, zavod launcherini xavfsiz oʻchiradi, Matcherni Home qiladi, Home tugmasi Qulaylik xizmatini yoqadi va diskni sinxronlaydi. Mahalliy ADB (5555-port) kerak.</string>
+    <string name="fs_set_default_ok">Standart qilish</string>
+    <string name="fs_set_default_done">Matcher endi standart launcher ✓</string>
+    <string name="fs_set_default_already">Matcher allaqachon standart launcher ✓</string>
+    <string name="fs_set_default_wifi_trap">TOʻXTANG: Avval TV sozlamalarida Wi-Fi tarmogʻini unutib qayta ulaning (Android 14 da Wi-Fi profili SetupWraith ga tegishli).</string>
+    <string name="fs_set_default_blocked">TV proshivkasi zavod launcherini oʻchirishni blokladi. Oʻrniga “Home tugmasini yoʻnaltirish (Qulaylik)” funksiyasini yoqing.</string>
+    <string name="fs_home_redirect_a11y">Home tugmasini yoʻnaltirish (Qulaylik)</string>
+    <string name="fs_home_redirect_enable">Yoqish</string>
+    <string name="fs_home_redirect_dialog_title">Home tugmasi Qulaylik xizmatini yoqish</string>
+    <string name="fs_home_redirect_dialog_msg">Standart launcherni almashtirishni bloklaydigan TV-boxlar uchun: TV sozlamalarida Qulaylik → Home tugmasi xizmatini yoqing, shunda Home bosilganda Matcher avtomatik ochiladi.</string>
+    <string name="fs_restore_done">Zavod launcheri tiklandi ✓</string>
 </resources>

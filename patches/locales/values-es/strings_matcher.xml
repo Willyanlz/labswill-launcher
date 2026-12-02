@@ -256,4 +256,18 @@
     <string name="wallpaper_picsum_failed">No se pudo cargar la foto web</string>
     <string name="settings_reload_launcher">Recargar lanzador</string>
     <string name="launcher_updated_toast">Matcher actualizado a v%1$s</string>
+    <string name="fs_set_default_home">Establecer como lanzador predeterminado (ADB)</string>
+    <string name="fs_default_home_active">Predeterminado ✓</string>
+    <string name="fs_set_default_confirm_title">¿Establecer Matcher como inicio predeterminado?</string>
+    <string name="fs_set_default_confirm_msg">Comprueba primero la seguridad Wi-Fi de Android 14, desactiva el lanzador de fábrica de forma segura, establece Matcher como inicio, activa la Accesibilidad del botón Inicio y sincroniza el disco. Requiere ADB local (puerto 5555).</string>
+    <string name="fs_set_default_ok">Establecer</string>
+    <string name="fs_set_default_done">Matcher es ahora el lanzador predeterminado ✓</string>
+    <string name="fs_set_default_already">Matcher ya es el lanzador predeterminado ✓</string>
+    <string name="fs_set_default_wifi_trap">ALTO: Primero olvida y vuelve a conectar tu Wi-Fi en Ajustes del TV (SetupWraith controla tu perfil Wi-Fi en Android 14).</string>
+    <string name="fs_set_default_blocked">El firmware del TV bloqueó desactivar el lanzador de fábrica. Activa en su lugar «Redirigir botón Inicio (Accesibilidad)».</string>
+    <string name="fs_home_redirect_a11y">Redirigir botón Inicio (Accesibilidad)</string>
+    <string name="fs_home_redirect_enable">Activar</string>
+    <string name="fs_home_redirect_dialog_title">Activar Accesibilidad del botón Inicio</string>
+    <string name="fs_home_redirect_dialog_msg">Para TV boxes que bloquean cambiar el lanzador predeterminado: activa Accesibilidad → Botón Inicio en Ajustes del TV para que pulsar Inicio abra Matcher automáticamente.</string>
+    <string name="fs_restore_done">Lanzador de fábrica restaurado ✓</string>
 </resources>

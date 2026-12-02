@@ -256,4 +256,18 @@
     <string name="wallpaper_picsum_failed">Gagal memuat foto web</string>
     <string name="settings_reload_launcher">Muat ulang peluncur</string>
     <string name="launcher_updated_toast">Matcher diperbarui ke v%1$s</string>
+    <string name="fs_set_default_home">Jadikan peluncur bawaan (ADB)</string>
+    <string name="fs_default_home_active">Bawaan ✓</string>
+    <string name="fs_set_default_confirm_title">Jadikan Matcher sebagai Beranda bawaan?</string>
+    <string name="fs_set_default_confirm_msg">Memeriksa keamanan Wi-Fi Android 14 dulu, menonaktifkan peluncur bawaan dengan aman, menetapkan Matcher sebagai Beranda, mengaktifkan Aksesibilitas tombol Home, dan menyinkronkan disk. Memerlukan ADB lokal (port 5555).</string>
+    <string name="fs_set_default_ok">Jadikan bawaan</string>
+    <string name="fs_set_default_done">Matcher kini menjadi peluncur bawaan ✓</string>
+    <string name="fs_set_default_already">Matcher sudah menjadi peluncur bawaan ✓</string>
+    <string name="fs_set_default_wifi_trap">BERHENTI: Lupakan lalu sambungkan ulang Wi-Fi di Setelan TV terlebih dahulu (SetupWraith memiliki profil Wi-Fi di Android 14).</string>
+    <string name="fs_set_default_blocked">Firmware TV memblokir penonaktifan peluncur bawaan. Aktifkan “Alihkan tombol Home (Aksesibilitas)” sebagai gantinya.</string>
+    <string name="fs_home_redirect_a11y">Alihkan tombol Home (Aksesibilitas)</string>
+    <string name="fs_home_redirect_enable">Aktifkan</string>
+    <string name="fs_home_redirect_dialog_title">Aktifkan Aksesibilitas Tombol Home</string>
+    <string name="fs_home_redirect_dialog_msg">Untuk TV box yang memblokir penggantian peluncur bawaan: aktifkan Aksesibilitas → Tombol Home di Setelan TV agar menekan Home otomatis membuka Matcher.</string>
+    <string name="fs_restore_done">Peluncur bawaan dipulihkan ✓</string>
 </resources>

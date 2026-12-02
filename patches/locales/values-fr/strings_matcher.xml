@@ -256,4 +256,18 @@
     <string name="wallpaper_picsum_failed">Impossible de charger la photo web</string>
     <string name="settings_reload_launcher">Recharger le lanceur</string>
     <string name="launcher_updated_toast">Matcher mis à jour vers v%1$s</string>
+    <string name="fs_set_default_home">Définir comme lanceur par défaut (ADB)</string>
+    <string name="fs_default_home_active">Par défaut ✓</string>
+    <string name="fs_set_default_confirm_title">Définir Matcher comme accueil par défaut ?</string>
+    <string name="fs_set_default_confirm_msg">Vérifie d\'abord la sécurité Wi-Fi Android 14, désactive le lanceur d\'origine en toute sécurité, définit Matcher comme accueil, active l\'Accessibilité du bouton Accueil et synchronise le disque. Nécessite ADB local (port 5555).</string>
+    <string name="fs_set_default_ok">Définir par défaut</string>
+    <string name="fs_set_default_done">Matcher est maintenant le lanceur par défaut ✓</string>
+    <string name="fs_set_default_already">Matcher est déjà le lanceur par défaut ✓</string>
+    <string name="fs_set_default_wifi_trap">STOP : Oubliez puis reconnectez d\'abord votre Wi-Fi dans les paramètres TV (SetupWraith possède votre profil Wi-Fi sous Android 14).</string>
+    <string name="fs_set_default_blocked">Le firmware TV a bloqué la désactivation du lanceur d\'origine. Activez plutôt « Redirection bouton Accueil (Accessibilité) ».</string>
+    <string name="fs_home_redirect_a11y">Redirection bouton Accueil (Accessibilité)</string>
+    <string name="fs_home_redirect_enable">Activer</string>
+    <string name="fs_home_redirect_dialog_title">Activer l\'Accessibilité du bouton Accueil</string>
+    <string name="fs_home_redirect_dialog_msg">Pour les box TV empêchant de changer de lanceur par défaut : activez Accessibilité → Bouton Accueil dans les paramètres TV pour qu\'un appui sur Accueil ouvre Matcher automatiquement.</string>
+    <string name="fs_restore_done">Lanceur d\'origine restauré ✓</string>
 </resources>

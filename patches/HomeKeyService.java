@@ -131,6 +131,21 @@ public class HomeKeyService extends AccessibilityService {
     }
     static volatile KeyCaptureListener keyCaptureListener;
 
+    /** True while HomeKeyService is actively bound by Android Accessibility. */
+    static boolean isServiceRunning() {
+        return running != null;
+    }
+
+    /** Reloads full HomeKeyService config live (including stock_home_redirect & window events). */
+    static void reloadConfig() {
+        Config.invalidateCache();
+        HomeKeyService service = running;
+        if (service != null) {
+            service.handler.post(service::loadConfig);
+        }
+        InputKeyService.reloadRemoteKeys();
+    }
+
     /** Reloads app_keys live on the bound service right after saving custom remote button mappings. */
     static void reloadRemoteKeys() {
         Config.invalidateCache();
@@ -311,8 +326,12 @@ public class HomeKeyService extends AccessibilityService {
         // home_key_service.xml subscribes to no events, so the redirects ask for window changes only when one is on.
         baseWindowEvents = !stockHome.isEmpty() || !powerOnLiveTv.isEmpty() || watchFront;
         AccessibilityServiceInfo info = getServiceInfo();
-        if (info != null && baseWindowEvents) {
-            info.eventTypes |= AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED;
+        if (info != null) {
+            if (baseWindowEvents) {
+                info.eventTypes |= AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED;
+            } else if (!AppForceStopper.isRunning()) {
+                info.eventTypes &= ~AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED;
+            }
             // setServiceInfo() rewrites flags and drops the XML's flagRequestFilterKeyEvents, so a
             // key_filter build that also uses a window-watching redirect loses key filtering (gear/app
             // keys stop reaching the helper). Re-assert the filter flag here when key_filter is on.

@@ -10677,7 +10677,7 @@ index 116d443..26f45c7 100644
      }
  }
 diff --git a/launcher/app/src/main/java/com/gathin/tvhome/Config.java b/launcher/app/src/main/java/com/gathin/tvhome/Config.java
-index e9cfccd..81d7ff9 100644
+index e9cfccd..5d83023 100644
 --- a/launcher/app/src/main/java/com/gathin/tvhome/Config.java
 +++ b/launcher/app/src/main/java/com/gathin/tvhome/Config.java
 @@ -24,6 +24,7 @@ import java.util.HashMap;
@@ -10799,7 +10799,12 @@ index e9cfccd..81d7ff9 100644
          boolean libraryButton = res.getBoolean(R.bool.library_button);
          boolean showLibraryPill = res.getBoolean(R.bool.show_library_pill);
          int wifiLabelWidth = res.getInteger(R.integer.wifi_label_width);
-@@ -509,7 +541,6 @@ final class Config {
+@@ -505,11 +537,10 @@ final class Config {
+         boolean librarySelection = res.getBoolean(R.bool.app_library_selection);
+         boolean libraryOkOpens = res.getBoolean(R.bool.library_ok_opens);
+         boolean uniformTiles = res.getBoolean(R.bool.uniform_tiles);
+-        int background = 0xFF000000;
++        int background = 0xFF0A0814;
          int skyIntensity = res.getInteger(R.integer.sky_intensity);
          int[] settingsKeycodes = res.getIntArray(R.array.settings_key_keycodes);
          boolean settingsKeyPanel = res.getBoolean(R.bool.settings_key_panel);
@@ -10833,7 +10838,7 @@ index e9cfccd..81d7ff9 100644
              restoreKeyServices = bool(json, "restore_key_services", restoreKeyServices);
              inputKeycodes = intArray(json, "input_key_keycodes", inputKeycodes);
              handleViewInputs = bool(json, "handle_view_inputs", handleViewInputs);
-@@ -676,9 +704,26 @@ final class Config {
+@@ -676,9 +704,29 @@ final class Config {
          }
          // A top-bar app is moved there, not copied: it leaves the grid.
          for (String pkg : topBarApps) if (!hidden.contains(pkg)) hidden.add(pkg);
@@ -10855,13 +10860,25 @@ index e9cfccd..81d7ff9 100644
 +            hidden = new ArrayList<>(hidden);
 +            for (String pkg : userHidden) if (!hidden.contains(pkg)) hidden.add(pkg);
 +        }
++        if (stockHomeRedirect.isEmpty() && FeaturePrefs.isHomeRedirectEnabled(ctx)) {
++            stockHomeRedirect = FeaturePrefs.detectStockLauncherPackage(ctx);
++        }
          // A theme push or reset invalidates choices made on the TV. On first use, remember the
          // current theme without clearing choices from an older launcher version.
 -        SharedPreferences choices = ctx.getSharedPreferences(SETTINGS_NAME, Context.MODE_PRIVATE);
          // Unmounted storage looks like a theme reset; compare only once the file is readable.
          if (mounted) syncThemeChoices(choices, dir, file);
          int chosenColumns = choices.getInt("columns", columns);
-@@ -701,34 +746,54 @@ final class Config {
+@@ -694,41 +742,62 @@ final class Config {
+         if (!wallpaperEnabled) wallpaper = null;
+         int rotationMinutes = json == null ? 0 : integer(json, "wallpaper_rotation_minutes", 0, 0, 1440);
+         int wallpaperDim = json == null ? 0 : integer(json, "wallpaper_dim", 0, 0, 90);
+-        int dockOpacity = json == null ? 100 : integer(json, "dock_opacity", 100, 30, 100);
++        int defaultDockOpacity = dockGlass ? 30 : 100;
++        int dockOpacity = json == null ? defaultDockOpacity : integer(json, "dock_opacity", defaultDockOpacity, 30, 100);
+         dockOpacity = chosenDockOpacity(choices.getInt(DOCK_OPACITY_KEY, -1), dockOpacity);
+         clockFormat = choices.getString(CLOCK_FORMAT_KEY, clockFormat);
+         String wallpaperOrder = json == null ? WallpaperRotation.ORDER_SHUFFLE
                  : string(json, "wallpaper_order", WallpaperRotation.ORDER_SHUFFLE);
          // An unknown order must not silently change how an existing collection rotates.
          if (!WallpaperRotation.validOrder(wallpaperOrder)) wallpaperOrder = WallpaperRotation.ORDER_SHUFFLE;
@@ -10928,7 +10945,7 @@ index e9cfccd..81d7ff9 100644
                  wallpapers, rotationMinutes, wallpaperDim, dockOpacity, wallpaperOrder, applied, festival, inputKeycodes, appKeys, stockHomeRedirect,
                  json == null ? Collections.emptyList() : raceCalendar(json), cinematic, ambientGlow, appGlow, fadeRows,
                  Math.max(0, idleClockMinutes), keyFilter, dockGlass, glowStyle, wallpaperCaptions, handleViewInputs, tileMenu, dockEvenPadding,
-@@ -737,7 +802,87 @@ final class Config {
+@@ -737,7 +806,87 @@ final class Config {
                  Math.max(0, Math.min(90, clockWallpaperDim)), clockGlow, glassStyle, singleRow && dockRow, dockBandAll, lunar, lunarOffset,
                  dateBelowClock, vpnPill, locale, powerOnHomeAlways, inputsConnectedOnly, inputsCecStateOnly,
                  Math.max(0, Math.min(600, openOnStartNetworkWait)), openOnStartOnWake, iconOnlyVpn, clockFormat, backOpensClock, glowSnap,
@@ -11017,7 +11034,7 @@ index e9cfccd..81d7ff9 100644
      }
  
      /**
-@@ -820,13 +965,27 @@ final class Config {
+@@ -820,13 +969,27 @@ final class Config {
          File copy = new File(ctx.getFilesDir(), FILE_NAME);
          if (!mounted) return read(copy);
          JSONObject json = read(file);
@@ -11049,7 +11066,7 @@ index e9cfccd..81d7ff9 100644
              }
          }
          return json;
-@@ -861,18 +1020,23 @@ final class Config {
+@@ -861,18 +1024,23 @@ final class Config {
          }
      }
  
@@ -12892,7 +12909,7 @@ index c2071aa..bd538e0 100644
      }
  }
 diff --git a/launcher/app/src/main/java/com/gathin/tvhome/HomeKeyService.java b/launcher/app/src/main/java/com/gathin/tvhome/HomeKeyService.java
-index 8ec064c..de9d846 100644
+index 8ec064c..c76aa2c 100644
 --- a/launcher/app/src/main/java/com/gathin/tvhome/HomeKeyService.java
 +++ b/launcher/app/src/main/java/com/gathin/tvhome/HomeKeyService.java
 @@ -9,6 +9,8 @@ import android.content.Context;
@@ -12934,7 +12951,7 @@ index 8ec064c..de9d846 100644
      private Map<Integer, String> holdAppKeys = Collections.emptyMap();
      private Map<Integer, String> holdAppScancodes = Collections.emptyMap();
  
-@@ -96,9 +105,62 @@ public class HomeKeyService extends AccessibilityService {
+@@ -96,9 +105,77 @@ public class HomeKeyService extends AccessibilityService {
      private BroadcastReceiver standbyExit;
      /** disableSelf is how this service leaves for standby, not the user turning it off. */
      private boolean steppingOut;
@@ -12963,6 +12980,21 @@ index 8ec064c..de9d846 100644
 +        boolean onCapturedKey(KeyEvent event);
 +    }
 +    static volatile KeyCaptureListener keyCaptureListener;
++
++    /** True while HomeKeyService is actively bound by Android Accessibility. */
++    static boolean isServiceRunning() {
++        return running != null;
++    }
++
++    /** Reloads full HomeKeyService config live (including stock_home_redirect & window events). */
++    static void reloadConfig() {
++        Config.invalidateCache();
++        HomeKeyService service = running;
++        if (service != null) {
++            service.handler.post(service::loadConfig);
++        }
++        InputKeyService.reloadRemoteKeys();
++    }
 +
 +    /** Reloads app_keys live on the bound service right after saving custom remote button mappings. */
 +    static void reloadRemoteKeys() {
@@ -12997,7 +13029,7 @@ index 8ec064c..de9d846 100644
      @Override
      protected void onServiceConnected() {
          super.onServiceConnected();
-@@ -109,6 +171,7 @@ public class HomeKeyService extends AccessibilityService {
+@@ -109,6 +186,7 @@ public class HomeKeyService extends AccessibilityService {
          // unlock. Config.load reads credential-protected storage, so wait for the unlock before reading it.
          UserManager users = getSystemService(UserManager.class);
          if (users.isUserUnlocked()) {
@@ -13005,7 +13037,7 @@ index 8ec064c..de9d846 100644
              loadConfig();
              return;
          }
-@@ -116,6 +179,7 @@ public class HomeKeyService extends AccessibilityService {
+@@ -116,6 +194,7 @@ public class HomeKeyService extends AccessibilityService {
              @Override
              public void onReceive(Context context, Intent intent) {
                  stopWaitingForUnlock();
@@ -13013,7 +13045,7 @@ index 8ec064c..de9d846 100644
                  loadConfig();
              }
          };
-@@ -123,6 +187,7 @@ public class HomeKeyService extends AccessibilityService {
+@@ -123,6 +202,7 @@ public class HomeKeyService extends AccessibilityService {
          // The unlock may have happened between the check and the registration.
          if (users.isUserUnlocked()) {
              stopWaitingForUnlock();
@@ -13021,7 +13053,7 @@ index 8ec064c..de9d846 100644
              loadConfig();
          }
      }
-@@ -145,6 +210,8 @@ public class HomeKeyService extends AccessibilityService {
+@@ -145,6 +225,8 @@ public class HomeKeyService extends AccessibilityService {
      public void onDestroy() {
          if (running == this) running = null;
          handler.removeCallbacks(recheckRedirect);
@@ -13030,7 +13062,7 @@ index 8ec064c..de9d846 100644
          RemoteKeys.frontPackage = "";
          RemoteKeys.release(this);
          stopWaitingForUnlock();
-@@ -220,10 +287,7 @@ public class HomeKeyService extends AccessibilityService {
+@@ -220,10 +302,7 @@ public class HomeKeyService extends AccessibilityService {
                  }
              }
              // The activity the firmware actually shows at boot may declare no home category at all; on Coocaa
@@ -13042,18 +13074,24 @@ index 8ec064c..de9d846 100644
              String bootHome = bootHomeActivity(
                      systemProperty("persist.service.homepage.pkg"),
                      systemProperty("persist.service.homepage.cls"),
-@@ -245,8 +309,9 @@ public class HomeKeyService extends AccessibilityService {
+@@ -245,9 +324,14 @@ public class HomeKeyService extends AccessibilityService {
              powerOnUntil = 0;
          }
          // home_key_service.xml subscribes to no events, so the redirects ask for window changes only when one is on.
 +        baseWindowEvents = !stockHome.isEmpty() || !powerOnLiveTv.isEmpty() || watchFront;
          AccessibilityServiceInfo info = getServiceInfo();
 -        if (info != null && (!stockHome.isEmpty() || !powerOnLiveTv.isEmpty() || watchFront)) {
-+        if (info != null && baseWindowEvents) {
-             info.eventTypes |= AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED;
+-            info.eventTypes |= AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED;
++        if (info != null) {
++            if (baseWindowEvents) {
++                info.eventTypes |= AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED;
++            } else if (!AppForceStopper.isRunning()) {
++                info.eventTypes &= ~AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED;
++            }
              // setServiceInfo() rewrites flags and drops the XML's flagRequestFilterKeyEvents, so a
              // key_filter build that also uses a window-watching redirect loses key filtering (gear/app
-@@ -256,6 +321,8 @@ public class HomeKeyService extends AccessibilityService {
+             // keys stop reaching the helper). Re-assert the filter flag here when key_filter is on.
+@@ -256,6 +340,8 @@ public class HomeKeyService extends AccessibilityService {
          }
          if (!stockHome.isEmpty() || !powerOnLiveTv.isEmpty()) probeAtBoot();
          armStandbyExit();
@@ -13062,7 +13100,7 @@ index 8ec064c..de9d846 100644
          holdAppKeys = RemoteKeys.parseHoldAppKeys(config.appKeys);
          holdAppScancodes = RemoteKeys.parseHoldAppScancodes(config.appKeys);
          // gamepad_passthrough and volume_pauses_filter, off by default.
-@@ -281,6 +348,21 @@ public class HomeKeyService extends AccessibilityService {
+@@ -281,6 +367,21 @@ public class HomeKeyService extends AccessibilityService {
  
      @Override
      protected boolean onKeyEvent(KeyEvent event) {
@@ -13084,7 +13122,7 @@ index 8ec064c..de9d846 100644
          // power_on_home: the first key after power-on hands the TV to the user (power and wake keys don't count).
          if (powerOnUntil != 0 && event.getAction() == KeyEvent.ACTION_DOWN
                  && event.getKeyCode() != KeyEvent.KEYCODE_POWER && event.getKeyCode() != KeyEvent.KEYCODE_WAKEUP) {
-@@ -289,14 +371,17 @@ public class HomeKeyService extends AccessibilityService {
+@@ -289,14 +390,17 @@ public class HomeKeyService extends AccessibilityService {
          if (consumeVolumeKeys && VolumeKeys.handle(this, event)) return true;
          // A scancode entry is more specific than any keycode, so it goes first.
          if (RemoteKeys.handle(this, event, inFront(appScancodes, frontAppScancodes, event.getScanCode()),
@@ -13103,7 +13141,7 @@ index 8ec064c..de9d846 100644
              return true;
          }
          // The stock launcher handled the remote's Settings button; with it disabled the button does nothing.
-@@ -304,43 +389,126 @@ public class HomeKeyService extends AccessibilityService {
+@@ -304,43 +408,126 @@ public class HomeKeyService extends AccessibilityService {
              RemoteKeys.handle(this, event, null, hold);
              boolean held = hold != null && event.getEventTime() - event.getDownTime() >= RemoteKeys.HOLD_MS;
              if (event.getAction() == KeyEvent.ACTION_UP && !event.isCanceled() && !held) {
@@ -13245,7 +13283,7 @@ index 8ec064c..de9d846 100644
          if (event.getEventType() != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return;
          // app_keys "front:" entries: only activities count, so a toast or the volume bar doesn't change the app in front.
          if ((!frontAppKeys.isEmpty() || !frontAppScancodes.isEmpty())
-@@ -391,12 +559,9 @@ public class HomeKeyService extends AccessibilityService {
+@@ -391,12 +578,9 @@ public class HomeKeyService extends AccessibilityService {
      private boolean otherWindowSinceRedirect;
      private final Runnable recheckRedirect = this::recheckRedirect;
  
@@ -13260,7 +13298,7 @@ index 8ec064c..de9d846 100644
          otherWindowSinceRedirect = false;
          rechecksLeft = REDIRECT_RECHECKS;
          openHome();
-@@ -454,7 +619,6 @@ public class HomeKeyService extends AccessibilityService {
+@@ -454,7 +638,6 @@ public class HomeKeyService extends AccessibilityService {
          HomeKeyService service = running;
          if (service == null) return;
          service.powerOnUntil = 0;
@@ -13268,7 +13306,7 @@ index 8ec064c..de9d846 100644
          service.handler.removeCallbacks(service.recheckRedirect);
      }
  
-@@ -469,6 +633,17 @@ public class HomeKeyService extends AccessibilityService {
+@@ -469,6 +652,17 @@ public class HomeKeyService extends AccessibilityService {
          if (service != null) service.performGlobalAction(GLOBAL_ACTION_POWER_DIALOG);
      }
  
@@ -13286,7 +13324,7 @@ index 8ec064c..de9d846 100644
      static boolean powerOnRedirect(String liveTv, CharSequence pkg, long now, long armedUntil) {
          return !liveTv.isEmpty() && pkg != null && liveTv.contentEquals(pkg) && now < armedUntil;
      }
-@@ -497,8 +672,7 @@ public class HomeKeyService extends AccessibilityService {
+@@ -497,8 +691,7 @@ public class HomeKeyService extends AccessibilityService {
      }
  
      /** The boot home activity named by the firmware's persist.service.homepage pair, or "" when it names
@@ -13296,7 +13334,7 @@ index 8ec064c..de9d846 100644
       *  com.tianci.movieplatform, #1351). */
      static String bootHomeActivity(String homepagePkg, String homepageCls, String stockPackage) {
          if (homepagePkg == null || homepageCls == null || stockPackage == null) return "";
-@@ -537,6 +711,14 @@ public class HomeKeyService extends AccessibilityService {
+@@ -537,6 +730,14 @@ public class HomeKeyService extends AccessibilityService {
          return upTime - downTime < longPressTimeout;
      }
  
@@ -13311,7 +13349,7 @@ index 8ec064c..de9d846 100644
      private void openHome() {
          Intent open = stockHomeStays() ? new Intent(this, MainActivity.class)
                  : new Intent(Intent.ACTION_MAIN).setPackage(getPackageName());
-@@ -559,6 +741,142 @@ public class HomeKeyService extends AccessibilityService {
+@@ -559,6 +760,142 @@ public class HomeKeyService extends AccessibilityService {
          return home != null && stockHomePackage.equals(home.activityInfo.packageName);
      }
  
@@ -13518,7 +13556,7 @@ index 4d0b9b5..739efbb 100644
          if (!isInputKey(event.getKeyCode())) return false;
          if (event.getAction() == KeyEvent.ACTION_UP && !event.isCanceled()) {
 diff --git a/launcher/app/src/main/java/com/gathin/tvhome/LauncherSettingsActivity.java b/launcher/app/src/main/java/com/gathin/tvhome/LauncherSettingsActivity.java
-index 60ea401..323ae27 100644
+index 60ea401..4c1bc96 100644
 --- a/launcher/app/src/main/java/com/gathin/tvhome/LauncherSettingsActivity.java
 +++ b/launcher/app/src/main/java/com/gathin/tvhome/LauncherSettingsActivity.java
 @@ -1,26 +1,99 @@
@@ -13832,7 +13870,7 @@ index 60ea401..323ae27 100644
              changed();
              refresh();
          });
-@@ -172,9 +332,191 @@ public final class LauncherSettingsActivity extends Activity {
+@@ -172,9 +332,192 @@ public final class LauncherSettingsActivity extends Activity {
                  open(new Intent(this, HomeSettingsActivity.class)));
          findViewById(R.id.tvSettingsChoice).setOnClickListener(v ->
                  open(SystemSettings.intent(this, Settings.ACTION_SETTINGS)));
@@ -13983,6 +14021,7 @@ index 60ea401..323ae27 100644
 +        if (initialRevealDone && !closing && overHome) {
 +            MainActivity.setSettingsOpen(true);
 +        }
++        if (featureSettings != null) featureSettings.refresh();
 +    }
 +
 +    @Override
@@ -14026,7 +14065,7 @@ index 60ea401..323ae27 100644
      }
  
      private void reverseRow(TextView[] views) {
-@@ -183,40 +525,368 @@ public final class LauncherSettingsActivity extends Activity {
+@@ -183,40 +526,368 @@ public final class LauncherSettingsActivity extends Activity {
          for (int i = views.length - 1; i >= 0; i--) row.addView(views[i]);
      }
  
@@ -14418,7 +14457,7 @@ index 60ea401..323ae27 100644
      }
  
      /** Off, then every app with a TV entry point by name. Saved at once; it is read on the next boot. */
-@@ -240,19 +910,14 @@ public final class LauncherSettingsActivity extends Activity {
+@@ -240,19 +911,14 @@ public final class LauncherSettingsActivity extends Activity {
              labels[i + 1] = apps.get(i)[0];
              if (apps.get(i)[1].equals(current)) checked = i + 1;
          }
@@ -14446,7 +14485,7 @@ index 60ea401..323ae27 100644
      }
  
      /** The picked app's name, its package when it is gone, or Off. */
-@@ -294,16 +959,24 @@ public final class LauncherSettingsActivity extends Activity {
+@@ -294,16 +960,24 @@ public final class LauncherSettingsActivity extends Activity {
  
      private void refresh() {
          for (int i = 0; i < columnChoices.length; i++) {
@@ -14475,7 +14514,7 @@ index 60ea401..323ae27 100644
          }
          animationsChoice.setText(getString(R.string.animations_state,
                  getString(animations ? R.string.on : R.string.off)));
-@@ -313,11 +986,17 @@ public final class LauncherSettingsActivity extends Activity {
+@@ -313,11 +987,17 @@ public final class LauncherSettingsActivity extends Activity {
          advancedChoice.setAlpha(animations ? 1f : 0.5f);
          String wallpaperCurrent = choices.getString(Config.WALLPAPER_CHOICE_KEY, null);
          wallpaperChoice.setText(getString(R.string.wallpaper_state,
@@ -14496,7 +14535,7 @@ index 60ea401..323ae27 100644
      }
  
      private boolean hasOnTvChoices() {
-@@ -334,4 +1013,8 @@ public final class LauncherSettingsActivity extends Activity {
+@@ -334,4 +1014,8 @@ public final class LauncherSettingsActivity extends Activity {
              Toast.makeText(this, R.string.not_available, Toast.LENGTH_LONG).show();
          }
      }
@@ -27209,7 +27248,7 @@ zC*-D`%?XJ82qQ9HC}SEPY#=LGNq9YU$#L^MWYTW`X!ogtv;AFxvI&kF>ZdZuSfzJQ
 xpft)E-Rf9bM4N*D{mD4Wbm?~uT)cG-q2}Ot&l|;;EZYpOh{0F&94Ou1{R;_b2R#4)
 
 diff --git a/launcher/app/src/main/res/values/config.xml b/launcher/app/src/main/res/values/config.xml
-index 6619937..26607bb 100644
+index 6619937..7ed0507 100644
 --- a/launcher/app/src/main/res/values/config.xml
 +++ b/launcher/app/src/main/res/values/config.xml
 @@ -18,10 +18,10 @@
@@ -27247,6 +27286,15 @@ index 6619937..26607bb 100644
      <!-- true: those Settings buttons clear the TV Settings task before opening Settings (with settings_key_panel off).
           On some MediaTek boards KEYCODE_SETTINGS is also a global key: com.mediatek.tv.service opens Display & Sound in
           the same task before the helper sees the press, so Settings stacked on it and Back landed there (Skyworth
+@@ -204,7 +199,7 @@
+          off the enabled list. true: Home puts the helpers that were running back when it starts; one turned off in
+          Settings stays off. Needs WRITE_SECURE_SETTINGS, which build-and-install grants with RESTORE_KEY_SERVICES=1
+          (-RestoreKeyServices on Windows) and takes back on an install without it. Can also be set with "restore_key_services": true in a theme's config.json. -->
+-    <bool name="restore_key_services">false</bool>
++    <bool name="restore_key_services">true</bool>
+ 
+     <!-- More remote buttons that open the input switcher, by Android keycode (INPUT_KEY_SERVICE=1
+          build-and-install.sh; KEYCODE_TV always does). For buttons only a disabled app answered: the Xiaomi
 @@ -249,6 +244,11 @@
           where the firmware hands KEYCODE_GUIDE (172) to the stock launcher and no app ever receives it. Leave empty
           to omit. -->
@@ -27259,7 +27307,109 @@ index 6619937..26607bb 100644
      </string-array>
  
      <!-- Package of the stock launcher, for TVs whose firmware turns it back on after it was disabled. XGIMI's
-@@ -500,8 +500,9 @@
+@@ -298,7 +298,7 @@
+     <bool name="show_greeting">true</bool>
+     <!-- The date and the line between the clock and the date in the clock's full white instead of dimmed. Can also be
+          set with "header_white" in a theme. -->
+-    <bool name="header_white">false</bool>
++    <bool name="header_white">true</bool>
+     <!-- Optional VPN app the network pill opens (hold the pill for Wi-Fi settings), e.g. the package of the
+          VPN you use. Empty: the pill opens Wi-Fi settings. The green VPN badge shows for any VPN either way;
+          with an app set here, a red "VPN off" badge also shows while no VPN is up. -->
+@@ -322,9 +322,8 @@
+          Off by default; a theme can set "launcher_settings_button": true. -->
+     <bool name="launcher_settings_button">false</bool>
+     <!-- The dock band as light frosted glass, like the Inputs, Wi-Fi and Settings pills, so a sky or wallpaper shows
+-         through it. false (the default) keeps the solid near-black band, or the cinematic shelf's dark glass. Can
+-         also be set with "dock_glass": true in a theme's config.json. -->
+-    <bool name="dock_glass">false</bool>
++         through it. false keeps the solid near-black band. Can also be set with "dock_glass" in a theme's config.json. -->
++    <bool name="dock_glass">true</bool>
+     <!-- Draw the dock band and its edge. false leaves the tiles floating on the wallpaper (config.xml dock_band). -->
+     <bool name="dock_band">true</bool>
+     <!-- Every app in one row: the dock apps first, the rest after them, and the row scrolls sideways when focus
+@@ -337,13 +336,13 @@
+     <!-- The dock band's padding equals the gap between its tiles on all four sides (as far as the grid's edges leave room),
+          so its corners are concentric with the tiles' and the spacing reads even. false (the default) keeps the fixed
+          14dp above and below, up to 22dp at the sides and 26dp corners. Can also be set with "dock_even_padding": true in a theme's config.json. -->
+-    <bool name="dock_even_padding">false</bool>
++    <bool name="dock_even_padding">true</bool>
+     <!-- A reorder button (two arrows) in the top bar. Off by default: reordering is also in the Settings
+          button's long-press menu, so it needs no extra button on screen. -->
+     <bool name="reorder_button">false</bool>
+     <!-- Wi-Fi and Settings as round icon-only buttons (the network name moves to the talkback description);
+          Inputs keeps its label. -->
+-    <bool name="icon_only_buttons">false</bool>
++    <bool name="icon_only_buttons">true</bool>
+     <!-- The Inputs pill as a round icon button too (the label moves to the talkback description). -->
+     <bool name="icon_only_inputs">false</bool>
+     <!-- With vpn_pill, the VPN pill as a round icon button too: an open lock on the plain glass button while no VPN is
+@@ -357,17 +356,17 @@
+     <!-- true colours the Wi-Fi pill's icon green while the TV is online and leaves it white while it is not (dark on
+          the focused pill either way), so the connection shows at a glance, also as an icon-only button. Can also be
+          set with "wifi_status_color": true in a theme's config.json. -->
+-    <bool name="wifi_status_color">false</bool>
++    <bool name="wifi_status_color">true</bool>
+     <!-- With wifi_status_color: the icon orange while the TV is connected but Android has not reached the internet
+          through it (a hotel or holiday-park Wi-Fi waiting for its login page) and red while it is offline, instead
+          of white for both. Can also be set with "wifi_status_warnings": true in a theme's config.json. -->
+-    <bool name="wifi_status_warnings">false</bool>
++    <bool name="wifi_status_warnings">true</bool>
+     <!-- The app library as a round button in the top bar, beside Settings (app_library must be on too). -->
+-    <bool name="library_button">false</bool>
++    <bool name="library_button">true</bool>
+     <!-- The App library pill after the last Home row. false hides it while library_button is on, so the top-bar
+          button stays the way in, and Down from the last row stays put as with app_library off. Can also be set
+          with "show_library_pill": false in a theme's config.json. -->
+-    <bool name="show_library_pill">true</bool>
++    <bool name="show_library_pill">false</bool>
+     <!-- With icon_only_buttons: keep the network name on the Wi-Fi pill up to this width in dp, cut with an ellipsis.
+          0 leaves the Wi-Fi pill as an icon. -->
+     <integer name="wifi_label_width">0</integer>
+@@ -398,7 +397,7 @@
+     <bool name="always_show_names">false</bool>
+     <!-- Wallpapers decode as RGB_565 (2 bytes a pixel, 4 MB at 1080p), which bands dark gradients such as a night
+          sky, most of all under wallpaper_dim. true decodes them in 32-bit colour: 8 MB, for TVs with 2 GB or more. -->
+-    <bool name="wallpaper_true_color">false</bool>
++    <bool name="wallpaper_true_color">true</bool>
+     <!-- Rotating wallpapers: show each picture's name under the top-right buttons, from a captions.txt next to the
+          pictures in wallpapers/ ("01-dusk.jpg<TAB>Dusk over the peaks", one per line). A picture without a line
+          shows no name. Can also be set with "wallpaper_captions": true in a theme's config.json. -->
+@@ -425,18 +424,18 @@
+ 
+     <!-- Tiles per row in the grid; the dock always has this many slots. Tiles are 180dp wide at 4 columns and
+          shrink to fit from 5 up (about 144dp at 5, 117dp at 6 on a 1080p TV). -->
+-    <integer name="columns">4</integer>
++    <integer name="columns">6</integer>
+ 
+-    <!-- Basic motion is on; advanced effects are opt-in in the launcher's own Settings screen. -->
++    <!-- Basic motion is on; advanced effects are enabled out of the box and toggleable in Launcher Settings. -->
+     <bool name="animations">true</bool>
+-    <bool name="advanced_effects">false</bool>
++    <bool name="advanced_effects">true</bool>
+ 
+     <!-- Optional Default-home tile; keep this key for existing themes and tile-ordering work.
+          Off by default because the chooser is also available from launcher settings. -->
+     <bool name="show_home_settings_shortcut">false</bool>
+ 
+     <!-- Installed launchable apps, including ordinary Android apps. Also settable in config.json. -->
+-    <bool name="app_library">false</bool>
++    <bool name="app_library">true</bool>
+     <!-- Every app tile is its icon on a card tinted from that icon, name only under the focused tile,
+          instead of each app's own banner. Off by default; a theme can set "uniform_tiles": true. -->
+     <bool name="uniform_tiles">false</bool>
+@@ -445,8 +444,8 @@
+     <bool name="app_library_selection">false</bool>
+     <!-- OK opens every app in the library, not only the apps on Home: for a library that holds the apps a theme
+          keeps off Home with hidden_apps. Hold OK still offers Add to Home. app_library_selection wins when both are
+-         on. Off by default; a theme can set "library_ok_opens": true (also needs app_library). -->
+-    <bool name="library_ok_opens">false</bool>
++         on. A theme can set "library_ok_opens" either way. -->
++    <bool name="library_ok_opens">true</bool>
+ 
+     <!-- Apps pre-seeded into the App library's "added" set at startup (config.xml library_apps, or a theme's
+          config.json). They show on Home as if the owner had added them in the App library UI, and stay
+@@ -500,14 +499,15 @@
      <!-- Where the TV is, in decimal degrees, so the sky's sunrise and sunset glows follow the real sun
           (computed on the TV, no network). Empty: a fixed temperate day, sunset glow around 19:00.
           Vilnius: 54.69 and 25.28. -->
@@ -27271,19 +27421,64 @@ index 6619937..26607bb 100644
  
      <!-- Cinematic top shelf: the focused dock app's artwork, softened, fills the top of the screen in its
           colour; the shelf gets a larger name, a "Last opened" line (from the apps Home opened) and dock position
-@@ -549,9 +550,9 @@
-     <bool name="back_opens_clock">false</bool>
+          dots, the focus glow takes the app's colour and the dock band turns translucent. false keeps the plain
+          shelf. Can also be set with "cinematic_home": true in a theme's config.json. -->
+-    <bool name="cinematic_home">false</bool>
++    <bool name="cinematic_home">true</bool>
+     <!-- With cinematic_home, false leaves out the dock position dots under the app's name, for a quieter shelf. Can
+          also be set with "cinematic_dots": false in a theme's config.json. -->
+     <bool name="cinematic_dots">true</bool>
+@@ -516,11 +516,11 @@
+          "cinematic_white_focus": true in a theme's config.json. -->
+     <bool name="cinematic_white_focus">false</bool>
+     <!-- With cinematic_home, how much of a wallpaper the shelf covers: cinematic_scrim is the strength of the dark
+-         scrim that keeps the name readable (0 to 100 percent, 100 as before) and cinematic_art the opacity of the
+-         app's softened artwork (0 to 100, 50 as before; 0 leaves the wallpaper uncovered). Lower values let a
++         scrim that keeps the name readable (0 to 100 percent) and cinematic_art the opacity of the
++         app's softened artwork (0 to 100; 0 leaves the wallpaper uncovered). Lower values let a
+          theme's wallpaper show through. A theme can set "cinematic_scrim" and "cinematic_art". -->
+-    <integer name="cinematic_scrim">100</integer>
+-    <integer name="cinematic_art">50</integer>
++    <integer name="cinematic_scrim">22</integer>
++    <integer name="cinematic_art">16</integer>
+ 
+     <!-- The glow behind the dock in the focused app's colour (red for YouTube, blue for Prime Video). false keeps
+          only background_color or the wallpaper behind everything. Can also be set with "ambient_glow": false in a
+@@ -533,11 +533,11 @@
+     <bool name="glow_snap">false</bool>
+     <!-- The focus highlight glows in the focused app's colour on every tile, as the cinematic shelf does for the
+          dock, without cinematic_home. Can also be set with "app_glow": true in a theme's config.json. -->
+-    <bool name="app_glow">false</bool>
++    <bool name="app_glow">true</bool>
+     <!-- The rows fade out as they scroll up under the clock, instead of being cut off at a hard line (TopFade).
+-         The grid then draws into a hardware layer, about 6 MB of graphics memory at 1080p, so it is off by default.
+-         Can also be set with "fade_rows": true in a theme's config.json. -->
+-    <bool name="fade_rows">false</bool>
++         The grid then draws into a hardware layer, about 6 MB of graphics memory at 1080p.
++         Can also be set with "fade_rows" in a theme's config.json. -->
++    <bool name="fade_rows">true</bool>
+     <!-- Minutes Home may sit untouched before it shows the clock screensaver (ClockActivity); 0 turns it off.
+          Unlike the system screensaver this never starts over live TV or an app, which matters on TVs whose
+          Live TV window does not keep the screen on (CVTE): there the system screensaver would start in the
+@@ -545,13 +545,13 @@
+     <integer name="home_idle_clock_minutes">0</integer>
+     <!-- Back on the Home screen opens the clock screensaver (ClockActivity, the same screen as
+          home_idle_clock_minutes). Back keeps working as usual inside apps and Settings; only Home's own Back
+-         press changes. Off by default (Back does nothing on Home); a theme can set "back_opens_clock": true. -->
+-    <bool name="back_opens_clock">false</bool>
++         press changes. A theme can set "back_opens_clock" either way. -->
++    <bool name="back_opens_clock">true</bool>
      <!-- The clock screensaver (Home idle clock and the system screensaver) over Home's wallpaper instead of black with
           a coloured glow. The clock still moves every minute. Can also be set with "clock_wallpaper" in a theme. -->
 -    <bool name="clock_wallpaper">false</bool>
 +    <bool name="clock_wallpaper">true</bool>
      <!-- How dark that wallpaper is behind the clock, 0 to 90 %. Can also be set with "clock_wallpaper_dim". -->
 -    <integer name="clock_wallpaper_dim">50</integer>
-+    <integer name="clock_wallpaper_dim">58</integer>
++    <integer name="clock_wallpaper_dim">38</integer>
      <!-- The clock screensaver's slow coloured glow behind the clock. false leaves the clock and date alone on plain black
           (OLED panels); they still move every minute. Ignored while clock_wallpaper shows a picture. Can also be set
           with "clock_glow" in a theme. -->
-@@ -564,6 +565,11 @@
+@@ -564,6 +564,11 @@
           faint outer glow), rim (the crisp rim alone, no sheen, fill or glow, for a quiet focus over a wallpaper) or
           halo (the rim with a lighter outer glow). Can also be set with "glass_style": "rim" in a theme's config.json. -->
      <string name="glass_style" translatable="false">glass</string>

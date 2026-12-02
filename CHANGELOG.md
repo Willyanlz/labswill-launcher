@@ -4,9 +4,13 @@ All notable Matcher releases, with an explicit **Feature → Files Map** so user
 
 ---
 
-## Unreleased (`main`) — Cross-Platform Python 3 Scripts, Upstream CleanYourTV Sync (`b3ba652`) & 32nd Locale (Hungarian)
+## Unreleased (`main`) — Out-of-the-Box Standalone Liquid Glass Defaults, On-TV Default Home Setup, Python 3 Scripts, Upstream Sync (`b3ba652`) & 32nd Locale (Hungarian)
 
 ### Highlights
+- **Out-of-the-Box Standalone APK Visual Defaults (`launcher-config.xml`, `Config.java`, `FeaturePrefs.java`):** Sideloading the standalone launcher APK without pushing `my-theme/config.json` now immediately delivers the showcase Liquid Glass look — round icon-only top buttons (`icon_only_buttons`), status-colored Wi-Fi icon (`wifi_status_color`/`wifi_status_warnings`), 6-column translucent `dock_glass` (`30%` opacity, `dock_even_padding`), `cinematic_home` (`scrim=22`, `art=16`), `app_library` + top-bar Library button, `header_white`, `advanced_effects`, `fade_rows`, `wallpaper_true_color`, deep `#0A0814` cinema background, and *Liquid Clear* glass default. *(Explicit `config.json` overrides and non-glass upstream themes still preserve their own defaults.)*
+- **On-TV Default Launcher Setup (Local ADB) & Home Button Redirect (Accessibility) (`LocalAdbClient`, `FeaturePrefs`, `Config`, `HomeKeyService`, `LauncherFeatureSettings`):**
+  - **Set as default launcher (ADB):** One-click option in *Launcher Settings → Safety & Recovery* that verifies the Android 14 `setupwraith` Wi-Fi ownership guard first, disables `setupwraith` → stock launcher in safe order (with automatic rollback if firmware blocks it), sets Matcher as Home, grants core permissions (`WRITE_SECURE_SETTINGS`, `ACCESS_FINE_LOCATION`, `GET_USAGE_STATS`, `READ_TV_LISTINGS`), binds `HomeKeyService`, and runs `sync`. Also remembers the exact stock launcher package so *Restore stock launcher* works across all Android TV / Google TV brands.
+  - **Home button redirect (Accessibility):** One-click toggle for locked TV boxes that refuse changing the default launcher — auto-detects the device's stock launcher package via `PackageManager` (zero ADB needed), routes `stock_home_redirect` live to `HomeKeyService.reloadConfig()`, and offers a 1-click jump to TV Accessibility settings if `HomeKeyService` isn't enabled yet.
 - **Cross-Platform Pure Python 3 Scripts (`apply-setup.py`, `update.py`, `switch-theme.py`, `restore-all.py`):** Full Linux / macOS / Windows parity using pure Python 3 stdlib (zero third-party deps), auto-detecting/downloading OS-appropriate Google Platform-Tools + OpenJDK 17 (`jlink`), plus `--install-addons` in `update.py` for no-SDK signed installs.
 - **Launcher Upstream Bugfixes (`Gathin23/cleanyourtv` → `b3ba652f`):**
   - **Low-RAM Tile Release on `onStop()` (PR #4532):** Queries `ActivityManager.getMyMemoryState()` when Home leaves foreground so tile bitmaps are freed under memory pressure even while `HomeKeyService` keeps the process in foreground.
@@ -23,6 +27,8 @@ All notable Matcher releases, with an explicit **Feature → Files Map** so user
 ### Feature → Files Map (`Unreleased`)
 | Feature (for Path D cherry-picking) | Files in `patches/` | Add-ons affected? |
 |---|---|---|
+| **Standalone APK Out-of-the-Box Visual Defaults** | `launcher-config.xml`, `Config.java`, `FeaturePrefs.java` | No |
+| **On-TV Default Launcher (ADB) & Accessibility Home Redirect** | `LocalAdbClient.java`, `FeaturePrefs.java`, `Config.java`, `HomeKeyService.java`, `LauncherFeatureSettings.java`, `LauncherSettingsActivity.java`, `NewFeaturesTest.java`, `patches/locales/values*/strings_matcher.xml` | No |
 | **Low-RAM Tile Release (`onStop`) + Idle CPU Stat Fix** | `MainActivity.java` (+ upstream `CpuStatTest.java`) | No |
 | **Coocaa OS `stock_home_redirect`** | `HomeKeyService.java` (+ upstream `HomeKeyServiceTest.java`) | No |
 | **Sleep Timer Reboot Restore & Warning Dismiss** | — | Yes (`sleep-timer`: `WarningActivity.java` + upstream `Timer.java`, `ScheduleBootReceiver.java`) |

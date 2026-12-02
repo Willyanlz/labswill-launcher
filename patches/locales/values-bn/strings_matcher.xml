@@ -256,4 +256,18 @@
     <string name="wallpaper_picsum_failed">ওয়েব ফটো লোড করা যায়নি</string>
     <string name="settings_reload_launcher">লঞ্চার পুনরায় লোড করুন</string>
     <string name="launcher_updated_toast">Matcher v%1$s-এ আপডেট হয়েছে</string>
+    <string name="fs_set_default_home">ডিফল্ট লঞ্চার হিসেবে সেট করুন (ADB)</string>
+    <string name="fs_default_home_active">ডিফল্ট ✓</string>
+    <string name="fs_set_default_confirm_title">Matcher-কে ডিফল্ট হোম হিসেবে সেট করবেন?</string>
+    <string name="fs_set_default_confirm_msg">প্রথমে Android 14 Wi-Fi নিরাপত্তা যাচাই করে, নিরাপদে স্টক লঞ্চার বন্ধ করে, Matcher-কে হোম সেট করে, হোম বোতামের অ্যাক্সেসিবিলিটি চালু করে এবং ডিস্ক সিঙ্ক করে। স্থানীয় ADB (পোর্ট 5555) প্রয়োজন।</string>
+    <string name="fs_set_default_ok">ডিফল্ট সেট করুন</string>
+    <string name="fs_set_default_done">Matcher এখন ডিফল্ট লঞ্চার ✓</string>
+    <string name="fs_set_default_already">Matcher ইতিমধ্যেই ডিফল্ট লঞ্চার ✓</string>
+    <string name="fs_set_default_wifi_trap">থামুন: প্রথমে টিভি সেটিংসে আপনার Wi-Fi ভুলে গিয়ে পুনরায় সংযোগ করুন (Android 14-এ SetupWraith Wi-Fi প্রোফাইলের মালিক)।</string>
+    <string name="fs_set_default_blocked">এই টিভির ফার্মওয়্যার স্টক লঞ্চার বন্ধ করতে দেয়নি। পরিবর্তে “হোম বোতাম রিডাইরেক্ট (অ্যাক্সেসিবিলিটি)” চালু করুন।</string>
+    <string name="fs_home_redirect_a11y">হোম বোতাম রিডাইরেক্ট (অ্যাক্সেসিবিলিটি)</string>
+    <string name="fs_home_redirect_enable">চালু করুন</string>
+    <string name="fs_home_redirect_dialog_title">হোম বোতাম অ্যাক্সেসিবিলিটি চালু করুন</string>
+    <string name="fs_home_redirect_dialog_msg">যে টিভি বক্সগুলো ডিফল্ট লঞ্চার বদলাতে দেয় না: টিভি সেটিংসে অ্যাক্সেসিবিলিটি → হোম বোতাম চালু করুন, যাতে হোম চাপলে স্বয়ংক্রিয়ভাবে Matcher খোলে।</string>
+    <string name="fs_restore_done">স্টক লঞ্চার পুনরুদ্ধার হয়েছে ✓</string>
 </resources>

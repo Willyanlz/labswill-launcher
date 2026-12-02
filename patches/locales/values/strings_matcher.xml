@@ -261,4 +261,18 @@
     <string name="wallpaper_picsum_failed">Could not load web photo</string>
     <string name="settings_reload_launcher">Reload launcher</string>
     <string name="launcher_updated_toast">Matcher updated to v%1$s</string>
+    <string name="fs_set_default_home">Set as default launcher (ADB)</string>
+    <string name="fs_default_home_active">Default ✓</string>
+    <string name="fs_set_default_confirm_title">Set Matcher as Default Home?</string>
+    <string name="fs_set_default_confirm_msg">Checks Android 14 Wi-Fi safety first, disables the stock launcher safely, sets Matcher as Home, enables Home button Accessibility, and syncs disk. Requires local ADB (port 5555).</string>
+    <string name="fs_set_default_ok">Set as default</string>
+    <string name="fs_set_default_done">Matcher is now the default launcher ✓</string>
+    <string name="fs_set_default_already">Matcher is already the default launcher ✓</string>
+    <string name="fs_set_default_wifi_trap">STOP: Forget &amp; reconnect your Wi-Fi in TV Settings first (SetupWraith owns your Wi-Fi profile on Android 14).</string>
+    <string name="fs_set_default_blocked">This TV firmware blocked disabling the stock launcher. Turn on “Home button redirect (Accessibility)” instead.</string>
+    <string name="fs_home_redirect_a11y">Home button redirect (Accessibility)</string>
+    <string name="fs_home_redirect_enable">Enable</string>
+    <string name="fs_home_redirect_dialog_title">Enable Home Button Accessibility</string>
+    <string name="fs_home_redirect_dialog_msg">For TV boxes that block changing the default launcher: enable Accessibility → Home button in TV Settings so pressing Home opens Matcher automatically.</string>
+    <string name="fs_restore_done">Stock launcher restored ✓</string>
 </resources>

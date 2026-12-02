@@ -70,7 +70,7 @@ Designed to run smoothly even on 2 GB RAM streaming boxes (reference device: **X
 ### 4. Ergonomics, Safety & Recovery
 - **Three-Level Remote Remapping (`HomeKeyService` / `InputKeyService`):** Separate Tap, Double-Tap (`double:`), and Long-Press (`hold:`, ~0.5 s) actions for every shortcut button (zero added tap delay on keys without `double:`), support for `action:<intent>` vendor shortcuts (e.g. `action:android.settings.DISPLAY_SETTINGS` for TCL picture settings), automatic **Gamepad Passthrough** for Moonlight / game streaming, and `stock_home_redirect` recheck for TVs where stock Google TV launcher cannot be disabled.
 - **Soft UI Click Sounds, Auto-Fading Captions & Air-Mouse / Pointer Support** across every screen, popup, and dialog (plus sRGB wallpaper decoding for zero per-frame GPU color conversion on Mali/Android TV).
-- **Crash-Loop Recovery Watchdog** (`CrashWatchdog`) & **1-Click Stock Launcher Restore** via loopback ADB (`LocalAdbClient`) respecting Android 14 safe restore ordering.
+- **Crash-Loop Recovery Watchdog** (`CrashWatchdog`), **1-Click Default Home Setup & Restore** via loopback ADB (`LocalAdbClient`, with Android 14 `setupwraith` Wi-Fi safety guard & automatic rollback), and **On-TV Accessibility Home Redirect** for locked TV boxes that block disabling the stock launcher.
 
 ### 5. Modular Glass Add-ons (8 Included by Default, 40+ Available Upstream)
 All 8 default add-ons ship with **all 31 locales** (matching the launcher) and share [`GlassKit.java`](patches/addons/brightness/app/src/main/java/io/github/maxhayim/brightness/GlassKit.java) (`Theme.GlassOverlay` + Liquid Glass 2.0 AGSL + 7 Glass Styles incl. *Liquid Clear* + 2-`RenderNode` Material 3 Expressive nested blur + living Fresnel focus ring):
@@ -253,7 +253,7 @@ matcher/
 │   └── README-cs.md                           # Czech user & remote-control manual
 └── patches/                                   # All launcher & add-on source/resource overrides
     ├── *.java / *.xml                         # Launcher Java classes, layouts, drawables & 32-locale overlays
-    ├── *Test.java                             # 399 JVM unit tests (incl. 32-locale integrity & CPU stat tests)
+    ├── *Test.java                             # 400 JVM unit tests (incl. 32-locale integrity, ADB safety & CPU stat tests)
     ├── appletv-frosted-glass.patch            # Unified git diff against upstream cleanyourtv
     └── addons/                                # GlassKit, manifests, styles & all 32 locales for 8 add-ons
 ```

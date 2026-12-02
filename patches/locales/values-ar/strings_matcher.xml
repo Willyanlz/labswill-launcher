@@ -260,4 +260,18 @@
     <string name="wallpaper_picsum_failed">تعذر تحميل صورة الويب</string>
     <string name="settings_reload_launcher">إعادة تحميل المشغّل</string>
     <string name="launcher_updated_toast">تم تحديث Matcher إلى v%1$s</string>
+    <string name="fs_set_default_home">تعيين كمشغّل افتراضي (ADB)</string>
+    <string name="fs_default_home_active">افتراضي ✓</string>
+    <string name="fs_set_default_confirm_title">تعيين Matcher كشاشة رئيسية افتراضية؟</string>
+    <string name="fs_set_default_confirm_msg">يتحقق أولاً من أمان Wi-Fi في Android 14، ثم يعطّل المشغّل الأصلي بأمان ويعيّن Matcher كشاشة رئيسية ويفعّل إمكانية الوصول لزر الرئيسية ويحفظ الحالة. يتطلب ADB محلي (المنفذ 5555).</string>
+    <string name="fs_set_default_ok">تعيين كافتراضي</string>
+    <string name="fs_set_default_done">أصبح Matcher المشغّل الافتراضي ✓</string>
+    <string name="fs_set_default_already">Matcher هو بالفعل المشغّل الافتراضي ✓</string>
+    <string name="fs_set_default_wifi_trap">توقف: انسَ شبكة Wi-Fi وأعد الاتصال بها في إعدادات التلفاز أولاً (SetupWraith يملك ملف Wi-Fi في Android 14).</string>
+    <string name="fs_set_default_blocked">منع نظام التلفاز تعطيل المشغّل الأصلي. فعّل «إعادة توجيه زر الرئيسية (إمكانية الوصول)» بدلاً من ذلك.</string>
+    <string name="fs_home_redirect_a11y">إعادة توجيه زر الرئيسية (إمكانية الوصول)</string>
+    <string name="fs_home_redirect_enable">تفعيل</string>
+    <string name="fs_home_redirect_dialog_title">تفعيل إمكانية الوصول لزر الرئيسية</string>
+    <string name="fs_home_redirect_dialog_msg">لأجهزة التلفاز التي تمنع تغيير المشغّل الافتراضي: فعّل إمكانية الوصول ← زر الرئيسية في إعدادات التلفاز ليفتح زر الرئيسية Matcher تلقائياً.</string>
+    <string name="fs_restore_done">تمت استعادة المشغّل الأصلي ✓</string>
 </resources>

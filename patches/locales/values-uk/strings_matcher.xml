@@ -258,4 +258,18 @@
     <string name="wallpaper_picsum_failed">Не вдалося завантажити фото</string>
     <string name="settings_reload_launcher">Перезавантажити лаунчер</string>
     <string name="launcher_updated_toast">Matcher оновлено до v%1$s</string>
+    <string name="fs_set_default_home">Зробити лаунчером за замовчуванням (ADB)</string>
+    <string name="fs_default_home_active">За замовчуванням ✓</string>
+    <string name="fs_set_default_confirm_title">Зробити Matcher головним екраном за замовчуванням?</string>
+    <string name="fs_set_default_confirm_msg">Спершу перевіряє безпеку Wi-Fi в Android 14, безпечно вимикає стандартний лаунчер, призначає Matcher головним екраном, вмикає Спеціальні можливості кнопки Home та синхронізує диск. Потрібен локальний ADB (порт 5555).</string>
+    <string name="fs_set_default_ok">Призначити</string>
+    <string name="fs_set_default_done">Matcher тепер лаунчер за замовчуванням ✓</string>
+    <string name="fs_set_default_already">Matcher уже є лаунчером за замовчуванням ✓</string>
+    <string name="fs_set_default_wifi_trap">СТОП: Спершу забудьте та знову підключіть Wi-Fi у налаштуваннях ТБ (SetupWraith володіє профілем Wi-Fi в Android 14).</string>
+    <string name="fs_set_default_blocked">Прошивка ТБ заблокувала вимкнення стандартного лаунчера. Натомість увімкніть «Перенаправлення кнопки Home (Спец. можливості)».</string>
+    <string name="fs_home_redirect_a11y">Перенаправлення кнопки Home (Спец. можливості)</string>
+    <string name="fs_home_redirect_enable">Увімкнути</string>
+    <string name="fs_home_redirect_dialog_title">Увімкніть Спец. можливості для кнопки Home</string>
+    <string name="fs_home_redirect_dialog_msg">Для ТВ-приставок, які блокують зміну лаунчера за замовчуванням: увімкніть Спеціальні можливості → Кнопка Home у налаштуваннях ТБ, щоб натискання Home автоматично відкривало Matcher.</string>
+    <string name="fs_restore_done">Стандартний лаунчер відновлено ✓</string>
 </resources>

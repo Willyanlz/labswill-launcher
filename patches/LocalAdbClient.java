@@ -68,6 +68,23 @@ final class LocalAdbClient implements Closeable {
     private static final String STOCK_LAUNCHER_PKG = "com.google.android.apps.tv.launcherx";
     private static final String STOCK_LAUNCHER_ACT = "com.google.android.apps.tv.launcherx/.MainActivity";
     private static final String SETUPWRAITH_PKG = "com.google.android.tungsten.setupwraith";
+    private static final String HOME_QUERY =
+            "cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME";
+
+    static final String[] KNOWN_STOCK_LAUNCHERS = {
+            "com.google.android.apps.tv.launcherx",
+            "com.google.android.tvlauncher",
+            "com.google.android.leanbacklauncher",
+            "com.mitv.tvhome",
+            "com.droidlogic.mboxlauncher",
+    };
+
+    enum DefaultHomeResult {
+        SUCCESS,
+        ALREADY_DEFAULT,
+        WIFI_OWNED_BY_SETUPWRAITH,
+        BLOCKED_USE_ACCESSIBILITY
+    }
 
     interface ApprovalListener {
         void onWaitingForApproval();
@@ -123,12 +140,103 @@ final class LocalAdbClient implements Closeable {
     }
 
     /**
-     * Restores the stock Google TV launcher safely, strictly obeying the MiTV Box S 3rd Gen
-     * re-enable order: {@code launcherx} FIRST, set HOME, THEN {@code setupwraith}, then {@code sync}.
+     * Safely sets Matcher as the TV's default Home launcher via loopback ADB:
+     * enforces the Android 14 SetupWraith Wi-Fi ownership guard, disables SetupWraith BEFORE
+     * the stock launcher, verifies the handover (rolling back automatically if blocked by firmware),
+     * grants key runtime permissions, binds {@link HomeKeyService}, and syncs disk.
+     */
+    static DefaultHomeResult setAsDefaultLauncher(Context ctx, @Nullable ApprovalListener approval) throws IOException {
+        String myPkg = ctx.getPackageName();
+        String myHome = myPkg + "/.MainActivity";
+        String myService = myPkg + "/.HomeKeyService";
+        try (LocalAdbClient adb = connect(ctx, 45_000, approval)) {
+            String currentHome = parseResolvedHomePackage(adb.shell(HOME_QUERY));
+            if (myPkg.equals(currentHome)) {
+                grantMatcherCorePermissionsAndService(adb, myPkg, myService);
+                return DefaultHomeResult.ALREADY_DEFAULT;
+            }
+
+            String stockPkg = "";
+            if (isKnownStockLauncher(currentHome)) {
+                stockPkg = currentHome;
+            } else if ("android".equals(currentHome)) {
+                String claimants = adb.shell(
+                        "cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.HOME");
+                for (String known : KNOWN_STOCK_LAUNCHERS) {
+                    if (claimants.contains(known + "/")) {
+                        stockPkg = known;
+                        break;
+                    }
+                }
+            }
+
+            boolean disabledSetupWraith = false;
+            String swEnabled = adb.shell("pm list packages -e " + SETUPWRAITH_PKG);
+            boolean setupWraithActive = swEnabled.contains("package:" + SETUPWRAITH_PKG);
+            if (setupWraithActive && (STOCK_LAUNCHER_PKG.equals(stockPkg) || stockPkg.isEmpty())) {
+                String wifiOut = adb.shell("dumpsys wifi | grep -E 'cname=|creatorName' 2>/dev/null");
+                if (wifiOwnedBySetupWraith(wifiOut)) {
+                    return DefaultHomeResult.WIFI_OWNED_BY_SETUPWRAITH;
+                }
+                adb.shell("pm disable-user --user 0 " + SETUPWRAITH_PKG);
+                disabledSetupWraith = true;
+            }
+
+            if (!stockPkg.isEmpty()) {
+                FeaturePrefs.setLastStockLauncher(ctx, stockPkg);
+                adb.shell("pm disable-user --user 0 " + stockPkg);
+            }
+
+            String setHomeOut = adb.shell("cmd package set-home-activity --user 0 " + myHome);
+            String nowHome = parseResolvedHomePackage(adb.shell(HOME_QUERY));
+            boolean handedOver = myPkg.equals(nowHome)
+                    || ("android".equals(nowHome) && setHomeOut.contains("Success"));
+
+            if (!handedOver) {
+                // Safe rollback in exact reverse order: stock launcher FIRST, SetupWraith SECOND.
+                if (!stockPkg.isEmpty()) {
+                    adb.shell("pm enable --user 0 " + stockPkg);
+                    adb.shell("cmd package set-home-activity --user 0 $(cmd package resolve-activity --brief "
+                            + "-a android.intent.action.MAIN -c android.intent.category.HOME " + stockPkg
+                            + " | tail -n 1)");
+                }
+                if (disabledSetupWraith) {
+                    adb.shell("pm enable --user 0 " + SETUPWRAITH_PKG);
+                }
+                adb.shell("sync");
+                return DefaultHomeResult.BLOCKED_USE_ACCESSIBILITY;
+            }
+
+            grantMatcherCorePermissionsAndService(adb, myPkg, myService);
+            return DefaultHomeResult.SUCCESS;
+        }
+    }
+
+    private static void grantMatcherCorePermissionsAndService(LocalAdbClient adb, String myPkg, String myService)
+            throws IOException {
+        adb.shell("pm grant " + myPkg + " android.permission.WRITE_SECURE_SETTINGS 2>/dev/null; "
+                + "pm grant " + myPkg + " android.permission.ACCESS_FINE_LOCATION 2>/dev/null; "
+                + "pm grant " + myPkg + " android.permission.READ_TV_LISTINGS 2>/dev/null; "
+                + "cmd appops set " + myPkg + " GET_USAGE_STATS allow 2>/dev/null; "
+                + "cmd appops set " + myPkg + " AUTO_START allow 2>/dev/null; "
+                + "cmd appops set " + myPkg + " APP_AUTO_START allow 2>/dev/null; "
+                + "appops write-settings 2>/dev/null; "
+                + "cmd notification allow_listener " + myPkg + "/.GuardRevival 2>/dev/null; true");
+        String prev = adb.shell("settings get secure enabled_accessibility_services").trim();
+        String merged = mergeAccessibilityService(prev, myService);
+        adb.shell("settings put secure enabled_accessibility_services ''");
+        SystemClock.sleep(800);
+        adb.shell("settings put secure enabled_accessibility_services '" + merged
+                + "'; settings put secure accessibility_enabled 1; sync");
+    }
+
+    /**
+     * Restores the stock TV launcher safely, strictly obeying the Android 14 re-enable order:
+     * stock launcher FIRST, set HOME, THEN {@code setupwraith}, then {@code sync}.
      */
     static void restoreStockLauncher(Context ctx, @Nullable ApprovalListener approval) throws IOException {
         try (LocalAdbClient adb = connect(ctx, 45_000, approval)) {
-            runStockRestoreCommands(adb);
+            runStockRestoreCommands(ctx, adb);
         }
     }
 
@@ -137,7 +245,7 @@ final class LocalAdbClient implements Closeable {
         LocalAdbClient adb = connectSilent(ctx);
         if (adb == null) return false;
         try (LocalAdbClient c = adb) {
-            runStockRestoreCommands(c);
+            runStockRestoreCommands(ctx, c);
             return true;
         } catch (IOException e) {
             Log.e(TAG, "Watchdog silent restore failed", e);
@@ -145,12 +253,77 @@ final class LocalAdbClient implements Closeable {
         }
     }
 
-    private static void runStockRestoreCommands(LocalAdbClient adb) throws IOException {
-        // Order matters on MiTV Box S 3rd Gen (Android 14): enable launcherx BEFORE setupwraith!
-        adb.shell("pm enable " + STOCK_LAUNCHER_PKG);
-        adb.shell("cmd package set-home-activity " + STOCK_LAUNCHER_ACT);
-        adb.shell("pm enable " + SETUPWRAITH_PKG);
+    private static void runStockRestoreCommands(Context ctx, LocalAdbClient adb) throws IOException {
+        // Order matters on Android 14 Google TV: enable stock launcher BEFORE setupwraith!
+        String saved = FeaturePrefs.lastStockLauncher(ctx);
+        String stockPkg = (!saved.isEmpty() && SAFE_PACKAGE.matcher(saved).matches()) ? saved : STOCK_LAUNCHER_PKG;
+        adb.shell("pm enable --user 0 " + stockPkg);
+        String resolved = adb.shell(
+                "cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME "
+                        + stockPkg).trim();
+        String component = parseResolvedComponent(resolved);
+        if (component.isEmpty() && STOCK_LAUNCHER_PKG.equals(stockPkg)) {
+            component = STOCK_LAUNCHER_ACT;
+        }
+        if (!component.isEmpty()) {
+            adb.shell("cmd package set-home-activity --user 0 " + component);
+        }
+        adb.shell("pm enable --user 0 " + SETUPWRAITH_PKG);
         adb.shell("sync");
+    }
+
+    static boolean isKnownStockLauncher(@Nullable String pkg) {
+        if (pkg == null || pkg.isEmpty()) return false;
+        for (String known : KNOWN_STOCK_LAUNCHERS) {
+            if (known.equals(pkg)) return true;
+        }
+        return false;
+    }
+
+    static boolean wifiOwnedBySetupWraith(@Nullable String dumpsysWifi) {
+        if (dumpsysWifi == null || dumpsysWifi.isEmpty()) return false;
+        for (String line : dumpsysWifi.split("\n")) {
+            if ((line.contains("cname=") || line.contains("creatorName"))
+                    && line.toLowerCase(java.util.Locale.ROOT).contains("setupwraith")) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    static String parseResolvedComponent(@Nullable String resolveOutput) {
+        if (resolveOutput == null) return "";
+        String last = "";
+        for (String raw : resolveOutput.split("\n")) {
+            String line = raw.trim();
+            if (!line.isEmpty()) last = line;
+        }
+        return last.contains("/") ? last : "";
+    }
+
+    static String parseResolvedHomePackage(@Nullable String resolveOutput) {
+        if (resolveOutput == null) return "";
+        String last = "";
+        for (String raw : resolveOutput.split("\n")) {
+            String line = raw.trim();
+            if (!line.isEmpty()) last = line;
+        }
+        if (last.isEmpty()) return "";
+        int slash = last.indexOf('/');
+        return slash > 0 ? last.substring(0, slash) : last;
+    }
+
+    static String mergeAccessibilityService(@Nullable String existing, String component) {
+        String raw = existing == null ? "" : existing.trim();
+        if (raw.isEmpty() || "null".equals(raw)) return component;
+        String simpleClass = component.contains(".") ? component.substring(component.lastIndexOf('.') + 1) : component;
+        for (String entry : raw.split(":")) {
+            String e = entry.trim();
+            if (e.equals(component) || (!simpleClass.isEmpty() && e.endsWith("." + simpleClass))) {
+                return raw;
+            }
+        }
+        return raw + ":" + component;
     }
 
     static boolean isSafeForceStopPackage(Context ctx, @Nullable String pkg) {

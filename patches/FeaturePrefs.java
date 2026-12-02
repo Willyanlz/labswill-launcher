@@ -1,7 +1,10 @@
 package com.gathin.tvhome;
 
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
 
 import androidx.annotation.Nullable;
 
@@ -88,6 +91,8 @@ final class FeaturePrefs {
     static final String KEY_WEATHER_LAT = "weather_lat_override";
     static final String KEY_WEATHER_LON = "weather_lon_override";
     static final String KEY_JUST_UPDATED_VER = "just_updated_version";
+    static final String KEY_HOME_REDIRECT_A11Y = "home_redirect_a11y";
+    static final String KEY_LAST_STOCK_LAUNCHER = "last_stock_launcher";
     static final String KEY_REVISION = "feature_prefs_rev";
 
     static final String DEFAULT_UPDATER_REPO = "ryslavy/matcher";
@@ -218,12 +223,12 @@ final class FeaturePrefs {
     }
 
     static String glassMaterial(Context ctx) {
-        String raw = prefs(ctx).getString(KEY_GLASS_MATERIAL, GLASS_TONAL);
-        return raw == null || raw.isEmpty() ? GLASS_TONAL : raw.toLowerCase(Locale.US);
+        String raw = prefs(ctx).getString(KEY_GLASS_MATERIAL, GLASS_LIQUID);
+        return raw == null || raw.isEmpty() ? GLASS_LIQUID : raw.toLowerCase(Locale.US);
     }
 
     static void setGlassMaterial(Context ctx, String material) {
-        String clean = (material == null || material.isEmpty()) ? GLASS_TONAL : material.toLowerCase(Locale.US);
+        String clean = (material == null || material.isEmpty()) ? GLASS_LIQUID : material.toLowerCase(Locale.US);
         prefs(ctx).edit().putString(KEY_GLASS_MATERIAL, clean).apply();
         bumpRevision(ctx);
     }
@@ -938,6 +943,98 @@ final class FeaturePrefs {
             }
         }
         return out.toString();
+    }
+
+    // ---- Default Home & Accessibility Redirect -------------------------------------------------
+
+    private static final String[] PREFERRED_STOCK_LAUNCHERS = {
+            "com.google.android.apps.tv.launcherx",
+            "com.google.android.tvlauncher",
+            "com.google.android.leanbacklauncher",
+            "com.mitv.tvhome",
+            "com.droidlogic.mboxlauncher",
+            "com.tianci.movieplatform",
+            "com.heytap.tv.launcher",
+            "com.amazon.tv.launcher",
+    };
+
+    static boolean isHomeRedirectEnabled(Context ctx) {
+        return prefs(ctx).getBoolean(KEY_HOME_REDIRECT_A11Y, false);
+    }
+
+    static void setHomeRedirectEnabled(Context ctx, boolean on) {
+        prefs(ctx).edit().putBoolean(KEY_HOME_REDIRECT_A11Y, on).apply();
+        bumpRevision(ctx);
+    }
+
+    static String lastStockLauncher(Context ctx) {
+        String v = prefs(ctx).getString(KEY_LAST_STOCK_LAUNCHER, "");
+        return v == null ? "" : v.trim();
+    }
+
+    static void setLastStockLauncher(Context ctx, @Nullable String pkg) {
+        String clean = pkg == null ? "" : pkg.trim();
+        prefs(ctx).edit().putString(KEY_LAST_STOCK_LAUNCHER, clean).apply();
+    }
+
+    /** True when Android's default HOME activity currently resolves to Matcher. */
+    static boolean isMatcherDefaultHome(Context ctx) {
+        try {
+            ResolveInfo ri = ctx.getPackageManager().resolveActivity(
+                    new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME),
+                    PackageManager.MATCH_DEFAULT_ONLY);
+            return ri != null && ri.activityInfo != null
+                    && ctx.getPackageName().equals(ri.activityInfo.packageName);
+        } catch (RuntimeException ignored) {
+            return false;
+        }
+    }
+
+    /**
+     * Auto-detects the device's stock TV launcher package using PackageManager (zero ADB needed),
+     * covering standard CATEGORY_HOME and Coocaa vendor home categories.
+     */
+    static String detectStockLauncherPackage(Context ctx) {
+        String saved = lastStockLauncher(ctx);
+        if (!saved.isEmpty() && !saved.equals(ctx.getPackageName())) return saved;
+        List<String> found = new ArrayList<>();
+        PackageManager pm = ctx.getPackageManager();
+        for (String cat : HomeKeyService.STOCK_HOME_CATEGORIES) {
+            try {
+                Intent home = new Intent(Intent.ACTION_MAIN).addCategory(cat);
+                List<ResolveInfo> list = pm.queryIntentActivities(home, PackageManager.MATCH_DISABLED_COMPONENTS);
+                if (list != null) {
+                    for (ResolveInfo ri : list) {
+                        if (ri != null && ri.activityInfo != null && ri.activityInfo.packageName != null) {
+                            found.add(ri.activityInfo.packageName);
+                        }
+                    }
+                }
+            } catch (RuntimeException ignored) {
+            }
+        }
+        return pickStockLauncherCandidate(found, ctx.getPackageName());
+    }
+
+    /** Pure JVM helper: selects the best stock launcher candidate from queried HOME packages. */
+    static String pickStockLauncherCandidate(@Nullable List<String> candidates, @Nullable String ownPackage) {
+        if (candidates == null || candidates.isEmpty()) return "";
+        String own = ownPackage == null ? "" : ownPackage;
+        Set<String> cleaned = new HashSet<>();
+        List<String> ordered = new ArrayList<>();
+        for (String raw : candidates) {
+            if (raw == null) continue;
+            String pkg = raw.trim();
+            if (pkg.isEmpty() || pkg.equals(own) || pkg.equals("android")
+                    || pkg.equals("com.google.android.tungsten.setupwraith")) {
+                continue;
+            }
+            if (cleaned.add(pkg)) ordered.add(pkg);
+        }
+        for (String preferred : PREFERRED_STOCK_LAUNCHERS) {
+            if (cleaned.contains(preferred)) return preferred;
+        }
+        return ordered.isEmpty() ? "" : ordered.get(0);
     }
 
     /** Pure JVM URL validator: allows plain http:// ONLY on private LAN hosts; public hosts require https://. */

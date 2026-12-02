@@ -256,4 +256,18 @@
     <string name="wallpaper_picsum_failed">無法載入網路桌布</string>
     <string name="settings_reload_launcher">重新載入啟動器</string>
     <string name="launcher_updated_toast">Matcher 已更新至 v%1$s</string>
+    <string name="fs_set_default_home">設為預設啟動器 (ADB)</string>
+    <string name="fs_default_home_active">預設 ✓</string>
+    <string name="fs_set_default_confirm_title">將 Matcher 設為預設主畫面？</string>
+    <string name="fs_set_default_confirm_msg">會先檢查 Android 14 Wi-Fi 安全，安全停用原廠桌面，將 Matcher 設為主畫面，啟用主頁鍵無障礙服務並同步磁碟。需要本機 ADB（5555 連接埠）。</string>
+    <string name="fs_set_default_ok">設為預設</string>
+    <string name="fs_set_default_done">Matcher 已設為預設啟動器 ✓</string>
+    <string name="fs_set_default_already">Matcher 已經是預設啟動器 ✓</string>
+    <string name="fs_set_default_wifi_trap">停止：請先在電視設定中忘記並重新連線 Wi-Fi（Android 14 上 Wi-Fi 設定歸 SetupWraith 所有）。</string>
+    <string name="fs_set_default_blocked">電視韌體阻止停用原廠桌面。請改用「主頁鍵重新導向（無障礙）」。</string>
+    <string name="fs_home_redirect_a11y">主頁鍵重新導向（無障礙）</string>
+    <string name="fs_home_redirect_enable">啟用</string>
+    <string name="fs_home_redirect_dialog_title">啟用主頁鍵無障礙服務</string>
+    <string name="fs_home_redirect_dialog_msg">適用於禁止更換預設桌面的電視盒：在電視設定中開啟 無障礙 → 主頁鍵，按主頁鍵即可自動開啟 Matcher。</string>
+    <string name="fs_restore_done">已還原原廠啟動器 ✓</string>
 </resources>

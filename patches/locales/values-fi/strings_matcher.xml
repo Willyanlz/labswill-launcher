@@ -256,4 +256,18 @@
     <string name="wallpaper_picsum_failed">Verkkokuvan lataaminen epäonnistui</string>
     <string name="settings_reload_launcher">Lataa käynnistin uudelleen</string>
     <string name="launcher_updated_toast">Matcher päivitetty versioon v%1$s</string>
+    <string name="fs_set_default_home">Aseta oletuskäynnistimeksi (ADB)</string>
+    <string name="fs_default_home_active">Oletus ✓</string>
+    <string name="fs_set_default_confirm_title">Asetetaanko Matcher oletusaloitusnäytöksi?</string>
+    <string name="fs_set_default_confirm_msg">Tarkistaa ensin Android 14 Wi-Fi-suojauksen, poistaa vakiokäynnistimen turvallisesti käytöstä, asettaa Matcherin kotinäytöksi, ottaa Koti-painikkeen esteettömyyden käyttöön ja synkronoi levyn. Vaatii paikallisen ADB:n (portti 5555).</string>
+    <string name="fs_set_default_ok">Aseta oletukseksi</string>
+    <string name="fs_set_default_done">Matcher on nyt oletuskäynnistin ✓</string>
+    <string name="fs_set_default_already">Matcher on jo oletuskäynnistin ✓</string>
+    <string name="fs_set_default_wifi_trap">SEIS: Unohda ja yhdistä Wi-Fi uudelleen TV:n asetuksissa ensin (SetupWraith omistaa Wi-Fi-profiilin Android 14:ssä).</string>
+    <string name="fs_set_default_blocked">TV:n laiteohjelmisto esti vakiokäynnistimen poistamisen käytöstä. Ota sen sijaan käyttöön ”Koti-painikkeen ohjaus (Esteettömyys)”.</string>
+    <string name="fs_home_redirect_a11y">Koti-painikkeen ohjaus (Esteettömyys)</string>
+    <string name="fs_home_redirect_enable">Ota käyttöön</string>
+    <string name="fs_home_redirect_dialog_title">Ota Koti-painikkeen esteettömyys käyttöön</string>
+    <string name="fs_home_redirect_dialog_msg">TV-bokseille, jotka estävät oletuskäynnistimen vaihdon: ota käyttöön Esteettömyys → Koti-painike TV:n asetuksissa, jotta Koti avaa Matcherin automaattisesti.</string>
+    <string name="fs_restore_done">Vakiokäynnistin palautettu ✓</string>
 </resources>
