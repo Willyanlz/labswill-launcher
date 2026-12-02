@@ -4,7 +4,7 @@ All notable Matcher releases, with an explicit **Feature → Files Map** so user
 
 ---
 
-## Unreleased (`main`) — Out-of-the-Box Standalone Liquid Glass Defaults, On-TV Default Home Setup, Python 3 Scripts, Upstream Sync (`b3ba652`) & 32nd Locale (Hungarian)
+## `v1.2.3` — Out-of-the-Box Standalone Liquid Glass Defaults, On-TV Default Home Setup, Python 3 Scripts, Upstream Sync (`b3ba652`) & 32nd Locale (Hungarian)
 
 ### Highlights
 - **Out-of-the-Box Standalone APK Visual Defaults (`launcher-config.xml`, `Config.java`, `FeaturePrefs.java`):** Sideloading the standalone launcher APK without pushing `my-theme/config.json` now immediately delivers the showcase Liquid Glass look — round icon-only top buttons (`icon_only_buttons`), status-colored Wi-Fi icon (`wifi_status_color`/`wifi_status_warnings`), 6-column translucent `dock_glass` (`30%` opacity, `dock_even_padding`), `cinematic_home` (`scrim=22`, `art=16`), `app_library` + top-bar Library button, `header_white`, `advanced_effects`, `fade_rows`, `wallpaper_true_color`, deep `#0A0814` cinema background, and *Liquid Clear* glass default. *(Explicit `config.json` overrides and non-glass upstream themes still preserve their own defaults.)*
@@ -24,7 +24,7 @@ All notable Matcher releases, with an explicit **Feature → Files Map** so user
   - **Headphones (PR #4580):** Preserves manual mute (`isStreamMute`) so reconnecting headphones no longer unmutes a TV muted by the owner.
 - **32nd Locale — Hungarian (`values-hu`) Across Launcher & All 8 Add-ons:** Added complete Hungarian translations (`patches/locales/values-hu/strings_matcher.xml`, `locales_config.xml`, and `values-hu/*.xml` across all 8 add-ons — `399/399` JVM launcher tests + `256/256` add-on locale validations passing).
 
-### Feature → Files Map (`Unreleased`)
+### Feature → Files Map (`v1.2.3`)
 | Feature (for Path D cherry-picking) | Files in `patches/` | Add-ons affected? |
 |---|---|---|
 | **Standalone APK Out-of-the-Box Visual Defaults** | `launcher-config.xml`, `Config.java`, `FeaturePrefs.java` | No |
