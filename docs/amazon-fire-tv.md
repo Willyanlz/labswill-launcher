@@ -4,6 +4,12 @@ Matcher is designed for Android TV and Google TV. Fire OS is Android-based, but 
 
 This guide documents a reversible alternative: use the separate [Home on Fire](https://github.com/toolicious/home-on-fire) app to redirect the remote's Home button to Matcher and optionally launch Matcher after boot. Amazon's launcher remains installed, enabled, and the system HOME activity. Home on Fire is a third-party app, is not bundled with Matcher, and must be obtained from its [official releases](https://github.com/toolicious/home-on-fire/releases).
 
+## Official downloads
+
+- [Matcher source and releases](https://github.com/ryslavy/matcher/releases) — use the launcher-only updater below or install the signed APK from an official release.
+- [Home on Fire source](https://github.com/toolicious/home-on-fire) and [latest release](https://github.com/toolicious/home-on-fire/releases/latest) — download the APK only from this project.
+- [Google Android Platform-Tools](https://developer.android.com/tools/releases/platform-tools) — includes ADB for Windows, macOS, and Linux.
+
 ## Safety and scope
 
 - Do **not** run `apply-setup.py` / `apply-setup.ps1`, `my-debloat.txt`, or another device's debloat list on Fire TV.
@@ -70,6 +76,26 @@ On Windows, `py -3 update.py <FIRE_TV_IP> --launcher-only` can be used if `pytho
    ```
 
    Then return to Home on Fire and enable its Accessibility service in the app. Do not copy or replace the full list of enabled Accessibility services.
+
+## Prompt for an AI assistant
+
+Copy this prompt into an AI assistant that can inspect your computer and run commands. Review its proposed actions, especially permission grants, before allowing changes:
+
+```text
+Help me set up Matcher on my Amazon Fire TV using the documented Home on Fire redirect.
+
+Safety requirements:
+- Do not uninstall, disable, clear data for, or replace any existing app. In particular, keep com.amazon.tv.launcher installed and enabled.
+- Do not run apply-setup.py, apply-setup.ps1, any debloat list, pm set-home-activity, root tools, or system-user workarounds.
+- First inspect the connected device with ADB (manufacturer, model, device, Fire OS build, Android release and SDK). Explain what you found and stop if the device is Vega OS or the proposed steps are not compatible.
+- Install/update Matcher only with update.py <TV_IP> --launcher-only, or use the signed APK from https://github.com/ryslavy/matcher/releases. Do not install add-ons as part of this setup.
+- Download Home on Fire only from https://github.com/toolicious/home-on-fire/releases/latest. Follow its official instructions; request my confirmation before granting WRITE_SECURE_SETTINGS or changing Accessibility settings.
+- Preserve every unrelated Accessibility service. Never overwrite the entire enabled_accessibility_services setting. If Matcher's own Home redirect is active, explain the conflict and ask before changing it.
+- Configure Matcher as the Home on Fire target, then enable its Home-button redirect and launch-on-boot options only after I approve.
+- Test the physical Home button and recovery to Amazon Home. If I approve a reboot test, wait for Fire OS to finish starting and report whether Matcher appears.
+- Clearly state that this redirects Home; it does not make Matcher the system HOME activity, and Fire OS may briefly show Amazon Home.
+- Give me the rollback steps. Do not publish my IP address, device identifiers, logs, tokens, or other private data.
+```
 
 ### 4. Verify behavior and understand the limitation
 
