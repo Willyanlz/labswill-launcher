@@ -1,0 +1,38 @@
+name: Validate LabsWill Launcher
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platforms;android-34 build-tools;34.0.0'
+      - name: Test release rules and prepare pinned source
+        run: |
+          python3 tools/test_release.py
+          python3 -m py_compile update.py tools/build_labswill.py tools/release_manifest.py
+          git clone https://github.com/Gathin23/cleanyourtv.git cleanyourtv
+          git -C cleanyourtv checkout "$(python3 -c 'import json;print(json.load(open("release-config.json"))["upstreamRef"])')"
+          python3 - <<'PY'
+          import importlib.util,os,pathlib
+          spec=importlib.util.spec_from_file_location('setup','apply-setup.py')
+          setup=importlib.util.module_from_spec(spec);spec.loader.exec_module(setup)
+          root=pathlib.Path.cwd()
+          setup.apply_launcher_patches(root,root/'cleanyourtv',pathlib.Path(os.environ['ANDROID_HOME']))
+          PY
+      - name: Test, lint and compile without release credentials
+        working-directory: cleanyourtv/launcher
+        run: |
+          chmod +x gradlew
+          ./gradlew testReleaseUnitTest lintRelease assembleDebug --max-workers=2 --no-daemon --console=plain
