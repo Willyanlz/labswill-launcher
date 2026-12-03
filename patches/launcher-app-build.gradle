@@ -4,6 +4,7 @@ plugins {
 
 def matcherVersion = providers.gradleProperty('matcherVersion').getOrElse('1.2.3')
 def matcherVersionCode = providers.gradleProperty('matcherVersionCode').map { it.toInteger() }.getOrElse(10203)
+def willflixPrivate = providers.gradleProperty('willflixPrivate').map { it.toBoolean() }.getOrElse(false)
 
 def releaseStorePath = System.getenv('RELEASE_KEYSTORE_PATH') ?: providers.gradleProperty('releaseKeystorePath').orNull
 def releaseStorePass = System.getenv('RELEASE_KEYSTORE_PASSWORD') ?: providers.gradleProperty('releaseKeystorePassword').orNull
@@ -23,12 +24,17 @@ android {
         // Opt-in identity for firmware with a package-name HOME allowlist.
         // Xiaomi: docs/devices/xiaomi-mitv-aetp0-dofus.md (com.ts.launcher).
         // ColorOS TV: docs/devices/oppo-k9-55-oppocnm632.md (com.oneplus.tv.launcher2).
-        applicationId providers.gradleProperty('launcherApplicationId').getOrElse('com.gathin.tvhome')
+        applicationId providers.gradleProperty('launcherApplicationId').getOrElse(willflixPrivate ? 'com.willyanlz.matcher' : 'com.gathin.tvhome')
         minSdk 26
         targetSdk 34
         versionCode matcherVersionCode
         versionName matcherVersion
-        manifestPlaceholders = [matcherLabel: providers.gradleProperty('launcherLabel').getOrElse('@string/matcher_app_name')]
+        manifestPlaceholders = [matcherLabel: providers.gradleProperty('launcherLabel').getOrElse(willflixPrivate ? 'Matcher Willflix' : '@string/matcher_app_name')]
+        buildConfigField 'boolean', 'WILLFLIX_PRIVATE', willflixPrivate.toString()
+        for (String name : ['latitude', 'longitude', 'weather_city']) {
+            def value = providers.gradleProperty('private_' + name).orNull
+            if (willflixPrivate && value) resValue 'string', name, value
+        }
         buildConfigField "String", "MATCHER_VERSION", "\"${matcherVersion}\""
     }
 

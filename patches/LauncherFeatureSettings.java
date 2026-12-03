@@ -170,6 +170,9 @@ final class LauncherFeatureSettings {
 
         // ---- Section 2: Content & Discovery ----
         addSectionHeader(R.string.fs_sec_content);
+        if(BuildConfig.WILLFLIX_PRIVATE)addActionRow(R.string.fs_willflix_highlights,
+                () -> activity.getString(FeaturePrefs.isWillflixHighlightsEnabled(activity) ? R.string.cc_on : R.string.cc_off),
+                () -> { FeaturePrefs.setWillflixHighlightsEnabled(activity, !FeaturePrefs.isWillflixHighlightsEnabled(activity)); refresh(); });
         addActionRow(R.string.fs_home_watch_next,
                 () -> activity.getString(FeaturePrefs.isHomeWatchNextEnabled(activity) ? R.string.cc_on : R.string.cc_off),
                 () -> { FeaturePrefs.setHomeWatchNextEnabled(activity, !FeaturePrefs.isHomeWatchNextEnabled(activity)); refresh(); });

@@ -273,3 +273,6 @@ matcher/
 Built on top of [`Gathin23/cleanyourtv`](https://github.com/Gathin23/cleanyourtv) and its modular add-on ecosystem, released under the **MIT License** ([`LICENSE`](LICENSE)).
 
 The optional **Manrope** UI font (`"font": "manrope"`) is © The Manrope Project Authors, licensed under the **SIL Open Font License 1.1** ([`patches/MANROPE-OFL.txt`](patches/MANROPE-OFL.txt)).
+
+
+Owner edition: [private Willflix highlights and local APK build](docs/willflix-private.md). The generic Continue Watching change remains independent.

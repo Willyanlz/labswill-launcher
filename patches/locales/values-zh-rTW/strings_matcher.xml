@@ -271,4 +271,6 @@
     <string name="fs_home_redirect_dialog_msg">適用於禁止更換預設桌面的電視盒：在電視設定中開啟 無障礙 → 主頁鍵，按主頁鍵即可自動開啟 Matcher。</string>
     <string name="fs_restore_done">已還原原廠啟動器 ✓</string>
     <string name="fs_home_watch_next">在主畫面繼續觀看</string>
+    <string name="fs_willflix_highlights">Willflix 精選</string>
+    <string name="fs_willflix_open">在 Willflix 上觀看</string>
 </resources>

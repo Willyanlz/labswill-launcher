@@ -271,4 +271,6 @@
     <string name="fs_home_redirect_dialog_msg">যে টিভি বক্সগুলো ডিফল্ট লঞ্চার বদলাতে দেয় না: টিভি সেটিংসে অ্যাক্সেসিবিলিটি → হোম বোতাম চালু করুন, যাতে হোম চাপলে স্বয়ংক্রিয়ভাবে Matcher খোলে।</string>
     <string name="fs_restore_done">স্টক লঞ্চার পুনরুদ্ধার হয়েছে ✓</string>
     <string name="fs_home_watch_next">হোম স্ক্রিনে দেখা চালিয়ে যান</string>
+    <string name="fs_willflix_highlights">Willflix-এর বিশেষ আকর্ষণ</string>
+    <string name="fs_willflix_open">Willflix-এ দেখুন</string>
 </resources>

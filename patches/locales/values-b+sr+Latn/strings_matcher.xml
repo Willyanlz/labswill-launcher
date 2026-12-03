@@ -272,4 +272,6 @@
     <string name="fs_home_redirect_dialog_msg">Za TV boksove koji blokiraju promenu podrazumevanog pokretača: uključite Pristupačnost → Dugme Home u podešavanjima TV-a kako bi pritiskanje Home automatski otvaralo Matcher.</string>
     <string name="fs_restore_done">Fabrički pokretač vraćen ✓</string>
     <string name="fs_home_watch_next">Nastavi gledanje na početnom ekranu</string>
+    <string name="fs_willflix_highlights">Willflix izdvajamo</string>
+    <string name="fs_willflix_open">Gledaj na Willflixu</string>
 </resources>

@@ -271,4 +271,6 @@
     <string name="fs_home_redirect_dialog_msg">Pour les box TV empêchant de changer de lanceur par défaut : activez Accessibilité → Bouton Accueil dans les paramètres TV pour qu\'un appui sur Accueil ouvre Matcher automatiquement.</string>
     <string name="fs_restore_done">Lanceur d\'origine restauré ✓</string>
     <string name="fs_home_watch_next">Continuer à regarder sur l’écran d’accueil</string>
+    <string name="fs_willflix_highlights">À la une sur Willflix</string>
+    <string name="fs_willflix_open">Regarder sur Willflix</string>
 </resources>

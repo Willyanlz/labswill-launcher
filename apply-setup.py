@@ -54,7 +54,7 @@ JAVA_FILES = [
     "PointerSupport.java", "LocalAdbClient.java", "CrashWatchdog.java",
     "TvHomeApp.java", "QrBitmap.java", "QrConfigServer.java", "QrSetupDialog.java",
     "HomeAssistantClient.java", "HaCameraOverlay.java", "ImmichSyncManager.java",
-    "WatchNextRepository.java", "HomeWatchNextRow.java", "TraktClient.java", "PlexClient.java",
+    "WatchNextRepository.java", "HomeWatchNextRow.java", "WillflixHighlights.java", "TraktClient.java", "PlexClient.java",
     "TrendingPicksRepository.java", "DiscoverDialog.java", "SelfUpdater.java",
     "LauncherFeatureSettings.java", "UiFont.java",
 ]

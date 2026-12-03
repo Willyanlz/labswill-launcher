@@ -2,4 +2,5 @@
 <resources>
     <item name="focus_ring_spec" type="id" />
     <item name="home_watch_next" type="id" />
+    <item name="willflix_highlights" type="id" />
 </resources>

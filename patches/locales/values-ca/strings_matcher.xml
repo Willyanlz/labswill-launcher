@@ -271,4 +271,6 @@
     <string name="fs_home_redirect_dialog_msg">Per a TV boxes que impedeixen canviar el llançador predeterminat: activa Accessibilitat → Botó Inici a Configuració del TV perquè prémer Inici obri Matcher automàticament.</string>
     <string name="fs_restore_done">Llançador de fàbrica restaurat ✓</string>
     <string name="fs_home_watch_next">Continua mirant a la pantalla inicial</string>
+    <string name="fs_willflix_highlights">Destacats de Willflix</string>
+    <string name="fs_willflix_open">Mira a Willflix</string>
 </resources>

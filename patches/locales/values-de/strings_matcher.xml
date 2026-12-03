@@ -271,4 +271,6 @@
     <string name="fs_home_redirect_dialog_msg">Für TV-Boxen, die keinen anderen Standard-Launcher zulassen: Aktiviere Bedienungshilfen → Home-Taste in den TV-Einstellungen, damit die Home-Taste automatisch Matcher öffnet.</string>
     <string name="fs_restore_done">Standard-Launcher wiederhergestellt ✓</string>
     <string name="fs_home_watch_next">Weiterschauen auf dem Startbildschirm</string>
+    <string name="fs_willflix_highlights">Willflix-Highlights</string>
+    <string name="fs_willflix_open">Auf Willflix ansehen</string>
 </resources>

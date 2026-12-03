@@ -271,4 +271,6 @@
     <string name="fs_home_redirect_dialog_msg">Varsayılan başlatıcı değişikliğine izin vermeyen TV kutuları için: TV Ayarlarından Erişilebilirlik → Ana Ekran tuşu hizmetini açın; Home tuşu otomatik olarak Matcher\'ı açacaktır.</string>
     <string name="fs_restore_done">Stok başlatıcı geri yüklendi ✓</string>
     <string name="fs_home_watch_next">Ana ekranda izlemeye devam et</string>
+    <string name="fs_willflix_highlights">Willflix öne çıkanlar</string>
+    <string name="fs_willflix_open">Willflix ile izle</string>
 </resources>

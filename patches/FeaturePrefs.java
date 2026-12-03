@@ -60,6 +60,7 @@ final class FeaturePrefs {
     static final String KEY_CRASH_WATCHDOG = "crash_watchdog_enabled";
     static final String KEY_WATCH_NEXT = "watch_next_enabled";
     static final String KEY_HOME_WATCH_NEXT = "home_watch_next";
+    static final String KEY_WILLFLIX_HIGHLIGHTS = "willflix_highlights";
     static final String KEY_WATCH_NEXT_OFF_PKGS = "watch_next_off_pkgs";
     static final String KEY_WATCH_NEXT_HIDDEN = "watch_next_hidden";
     static final String KEY_TMDB_KEY = "tmdb_api_key";
@@ -363,7 +364,13 @@ final class FeaturePrefs {
     }
 
     static boolean isHomeWatchNextEnabled(Context ctx) {
-        return prefs(ctx).getBoolean(KEY_HOME_WATCH_NEXT, false);
+        return prefs(ctx).getBoolean(KEY_HOME_WATCH_NEXT, BuildConfig.WILLFLIX_PRIVATE);
+    }
+    static boolean isWillflixHighlightsEnabled(Context ctx) {
+        return BuildConfig.WILLFLIX_PRIVATE && prefs(ctx).getBoolean(KEY_WILLFLIX_HIGHLIGHTS, true);
+    }
+    static void setWillflixHighlightsEnabled(Context ctx, boolean enabled) {
+        prefs(ctx).edit().putBoolean(KEY_WILLFLIX_HIGHLIGHTS, enabled).apply();bumpRevision(ctx);
     }
 
     static void setHomeWatchNextEnabled(Context ctx, boolean on) {

@@ -183,6 +183,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private AppAdapter adapter;
     private RecyclerView grid;
     private HomeWatchNextRow homeWatchNext;
+    private WillflixHighlights willflixHighlights;
     private FrameLayout root;
     private FrameLayout homeBackdropLayer;
     private WallpaperPlayer wallpaperPlayer;
@@ -731,6 +732,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         View gridWrapper=(View)grid.getParent();
         LinearLayout homeLayout=(LinearLayout)gridWrapper.getParent();
         homeLayout.addView(homeWatchNext,homeLayout.indexOfChild(gridWrapper),new LinearLayout.LayoutParams(-1,-2));
+        if(BuildConfig.WILLFLIX_PRIVATE){
+            willflixHighlights=new WillflixHighlights(this,grid,homeWatchNext,reducedMotion);
+            ((FrameLayout)gridWrapper).addView(willflixHighlights,new FrameLayout.LayoutParams(-1,0));
+        }
         rtlAppGrid = getResources().getBoolean(R.bool.rtl_app_grid);
         // Mirror only the app grid; the header and other locales keep their own layouts.
         // single_row: one span laid out sideways, so the same adapter, glass and dock band serve a scrolling row.
@@ -1420,6 +1425,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             return;
         }
         if (homeWatchNext != null) homeWatchNext.start();
+        if (willflixHighlights != null) willflixHighlights.start();
         String justUpdated = FeaturePrefs.consumeJustUpdatedVersion(this);
         if (justUpdated != null) {
             Toast.makeText(this, getString(R.string.launcher_updated_toast, justUpdated), Toast.LENGTH_LONG).show();
@@ -1820,6 +1826,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     protected void onPause() {
         super.onPause();
         if (homeWatchNext != null) homeWatchNext.stop();
+        if (willflixHighlights != null) willflixHighlights.stop();
         resumed = false;
         inFront = false;
         // No UP reaches a paused Home, so a vendor-key hold it saw go down would still open its app later.
@@ -1966,7 +1973,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
 
     /** Glides the shared living liquid-glass ring onto top-bar pills and footer controls when focus leaves tiles. */
     private final ViewTreeObserver.OnGlobalFocusChangeListener glassFocusListener = (oldF, newF) -> {
-        if(homeWatchNext!=null&&homeWatchNext.hasFocus()){hideGlass();return;}
+        if((homeWatchNext!=null&&homeWatchNext.hasFocus())||(willflixHighlights!=null&&willflixHighlights.hasFocus())){hideGlass();return;}
         if (newF != null && newF.getId() == R.id.card) return;
         if (newF == null || newF == glass || newF == root || newF == grid
                 || newF == homeBackdropLayer || newF instanceof RecyclerView) {
@@ -2059,7 +2066,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
 
     @Override
     protected void onDestroy() {
+        if (willflixHighlights != null) willflixHighlights.close();
         if (homeWatchNext != null) homeWatchNext.stop();
+        if (willflixHighlights != null) willflixHighlights.stop();
         if (currentInstance == this) currentInstance = null;
         cancelHeroDotAnimations(false);
         handler.removeCallbacksAndMessages(null);
@@ -2132,6 +2141,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
         UiClickSound.onKeyEvent(this, event);
+        if(!reordering&&openPopup==null&&openFolder==null&&willflixHighlights!=null&&willflixHighlights.navigate(event,findViewById(R.id.topButtons),COLUMNS))return true;
         if(!reordering&&openPopup==null&&openFolder==null&&homeWatchNext!=null&&homeWatchNext.navigate(event,grid,COLUMNS,findViewById(R.id.topButtons)))return true;
         // A real key, not onUserInteraction: that also runs when the firmware starts Live TV over Home at power-on.
         if (event.getAction() == KeyEvent.ACTION_DOWN) {

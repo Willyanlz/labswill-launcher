@@ -271,4 +271,6 @@
     <string name="fs_home_redirect_dialog_msg">TV-bokseille, jotka estävät oletuskäynnistimen vaihdon: ota käyttöön Esteettömyys → Koti-painike TV:n asetuksissa, jotta Koti avaa Matcherin automaattisesti.</string>
     <string name="fs_restore_done">Vakiokäynnistin palautettu ✓</string>
     <string name="fs_home_watch_next">Jatka katselua aloitusnäytöllä</string>
+    <string name="fs_willflix_highlights">Willflix-poiminnat</string>
+    <string name="fs_willflix_open">Katso Willflixissä</string>
 </resources>

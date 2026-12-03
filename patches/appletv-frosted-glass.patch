@@ -1,13 +1,14 @@
 diff --git a/launcher/app/build.gradle b/launcher/app/build.gradle
-index 87839e11..f3c64639 100644
+index 87839e11..b9bb699f 100644
 --- a/launcher/app/build.gradle
 +++ b/launcher/app/build.gradle
-@@ -2,10 +2,23 @@ plugins {
+@@ -2,19 +2,53 @@ plugins {
      id 'com.android.application'
  }
  
 +def matcherVersion = providers.gradleProperty('matcherVersion').getOrElse('1.2.3')
 +def matcherVersionCode = providers.gradleProperty('matcherVersionCode').map { it.toInteger() }.getOrElse(10203)
++def willflixPrivate = providers.gradleProperty('willflixPrivate').map { it.toBoolean() }.getOrElse(false)
 +
 +def releaseStorePath = System.getenv('RELEASE_KEYSTORE_PATH') ?: providers.gradleProperty('releaseKeystorePath').orNull
 +def releaseStorePass = System.getenv('RELEASE_KEYSTORE_PASSWORD') ?: providers.gradleProperty('releaseKeystorePassword').orNull
@@ -26,15 +27,21 @@ index 87839e11..f3c64639 100644
      defaultConfig {
          // Opt-in identity for firmware with a package-name HOME allowlist.
          // Xiaomi: docs/devices/xiaomi-mitv-aetp0-dofus.md (com.ts.launcher).
-@@ -13,8 +26,23 @@ android {
-         applicationId providers.gradleProperty('launcherApplicationId').getOrElse('com.gathin.tvhome')
+         // ColorOS TV: docs/devices/oppo-k9-55-oppocnm632.md (com.oneplus.tv.launcher2).
+-        applicationId providers.gradleProperty('launcherApplicationId').getOrElse('com.gathin.tvhome')
++        applicationId providers.gradleProperty('launcherApplicationId').getOrElse(willflixPrivate ? 'com.willyanlz.matcher' : 'com.gathin.tvhome')
          minSdk 26
          targetSdk 34
 -        versionCode 15
 -        versionName '3.6'
 +        versionCode matcherVersionCode
 +        versionName matcherVersion
-+        manifestPlaceholders = [matcherLabel: providers.gradleProperty('launcherLabel').getOrElse('@string/matcher_app_name')]
++        manifestPlaceholders = [matcherLabel: providers.gradleProperty('launcherLabel').getOrElse(willflixPrivate ? 'Matcher Willflix' : '@string/matcher_app_name')]
++        buildConfigField 'boolean', 'WILLFLIX_PRIVATE', willflixPrivate.toString()
++        for (String name : ['latitude', 'longitude', 'weather_city']) {
++            def value = providers.gradleProperty('private_' + name).orNull
++            if (willflixPrivate && value) resValue 'string', name, value
++        }
 +        buildConfigField "String", "MATCHER_VERSION", "\"${matcherVersion}\""
 +    }
 +
@@ -52,7 +59,7 @@ index 87839e11..f3c64639 100644
      }
  
      buildTypes {
-@@ -23,8 +51,8 @@ android {
+@@ -23,8 +57,8 @@ android {
              minifyEnabled true
              shrinkResources true
              proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
@@ -64,7 +71,7 @@ index 87839e11..f3c64639 100644
      }
  
 diff --git a/launcher/app/src/main/AndroidManifest.xml b/launcher/app/src/main/AndroidManifest.xml
-index ca18afa9..4306dc90 100644
+index ca18afa9..8d066ec1 100644
 --- a/launcher/app/src/main/AndroidManifest.xml
 +++ b/launcher/app/src/main/AndroidManifest.xml
 @@ -9,6 +9,10 @@
@@ -97,7 +104,16 @@ index ca18afa9..4306dc90 100644
      <!-- YaOS (Yandex TV OS): HDMI, AV and the tuner all play in com.yandex.tv.live, whose activities require
           this permission (protection level normal, so it is granted at install). Ignored on other TVs. -->
      <uses-permission android:name="yandex.tv.permission.ACCESS_TV_SOURCE" />
-@@ -68,14 +84,23 @@
+@@ -25,6 +41,8 @@
+     <!-- Android 11+ package visibility: lets the launcher list the TV apps it shows as tiles, and the
+          apps that declare a module card (docs/specs/card.md). -->
+     <queries>
++        <provider android:authorities="com.willyanlz.willflixtv.featured" />
++        <package android:name="com.willyanlz.willflixtv" />
+         <!-- The standard settings handlers, so package visibility doesn't hide them and send the pills to a vendor fallback by mistake. -->
+         <intent>
+             <action android:name="android.settings.SETTINGS" />
+@@ -68,14 +86,23 @@
          <!-- Coocaa OS sources for the Inputs menu (coocaa_sources); see CoocaaSources. -->
          <provider android:authorities="com.skyworth.tv.provider" />
          <provider android:authorities="com.skyworth.tv.sdk.provider" />
@@ -122,7 +138,7 @@ index ca18afa9..4306dc90 100644
          android:localeConfig="@xml/locales_config">
  
          <activity
-@@ -86,6 +111,7 @@
+@@ -86,6 +113,7 @@
              android:excludeFromRecents="true"
              android:clearTaskOnLaunch="true"
              android:configChanges="orientation|screenSize|keyboard|keyboardHidden|uiMode"
@@ -130,7 +146,7 @@ index ca18afa9..4306dc90 100644
              android:screenOrientation="landscape">
              <!-- CVTE firmware (ro.CVT_EN_COMMON_HOME_INTENT=1) sends the Home key and boot as MAIN + HOME +
                   COMMON_HOME, which only matches a filter that lists both (#1201). In this one filter, not a second
-@@ -109,8 +135,10 @@
+@@ -109,8 +137,10 @@
          <activity
              android:name=".LauncherSettingsActivity"
              android:exported="false"
@@ -142,7 +158,7 @@ index ca18afa9..4306dc90 100644
          <!-- The system input switcher (com.android.tv.action.VIEW_INPUTS), which is what the remote's Input
               button becomes through the TV's Live TV app or InputKeyService. Disabled here and switched on by
               MainActivity only while handle_view_inputs is true (config.xml or a theme), for sets whose stock
-@@ -138,7 +166,17 @@
+@@ -138,7 +168,17 @@
              android:launchMode="singleTop"
              android:excludeFromRecents="true"
              android:noHistory="true"
@@ -161,7 +177,7 @@ index ca18afa9..4306dc90 100644
          <activity
              android:name=".HomeSettingsActivity"
              android:exported="false"
-@@ -177,13 +215,16 @@
+@@ -177,13 +217,16 @@
              </intent-filter>
          </activity>
  
@@ -180,7 +196,7 @@ index ca18afa9..4306dc90 100644
  
          <!-- stock_home_redirect at boot: HomeKeyService opens this invisible activity once, so the screen behind
               it sends a window event when it closes (HomeKeyService.probeAtBoot). -->
-@@ -193,7 +234,7 @@
+@@ -193,7 +236,7 @@
              android:excludeFromRecents="true"
              android:noHistory="true"
              android:taskAffinity=""
@@ -189,7 +205,7 @@ index ca18afa9..4306dc90 100644
  
          <!-- Screensaver: pick it in Settings, or `settings put secure screensaver_components
               com.gathin.tvhome/.ClockDream` over adb. -->
-@@ -252,5 +293,33 @@
+@@ -252,5 +295,33 @@
                  android:name="android.accessibilityservice"
                  android:resource="@xml/input_key_service" />
          </service>
@@ -11817,10 +11833,10 @@ index 00000000..aa8c4597
 +}
 diff --git a/launcher/app/src/main/java/com/gathin/tvhome/FeaturePrefs.java b/launcher/app/src/main/java/com/gathin/tvhome/FeaturePrefs.java
 new file mode 100644
-index 00000000..57b93f2f
+index 00000000..485100e7
 --- /dev/null
 +++ b/launcher/app/src/main/java/com/gathin/tvhome/FeaturePrefs.java
-@@ -0,0 +1,1101 @@
+@@ -0,0 +1,1108 @@
 +package com.gathin.tvhome;
 +
 +import android.content.Context;
@@ -11883,6 +11899,7 @@ index 00000000..57b93f2f
 +    static final String KEY_CRASH_WATCHDOG = "crash_watchdog_enabled";
 +    static final String KEY_WATCH_NEXT = "watch_next_enabled";
 +    static final String KEY_HOME_WATCH_NEXT = "home_watch_next";
++    static final String KEY_WILLFLIX_HIGHLIGHTS = "willflix_highlights";
 +    static final String KEY_WATCH_NEXT_OFF_PKGS = "watch_next_off_pkgs";
 +    static final String KEY_WATCH_NEXT_HIDDEN = "watch_next_hidden";
 +    static final String KEY_TMDB_KEY = "tmdb_api_key";
@@ -12186,7 +12203,13 @@ index 00000000..57b93f2f
 +    }
 +
 +    static boolean isHomeWatchNextEnabled(Context ctx) {
-+        return prefs(ctx).getBoolean(KEY_HOME_WATCH_NEXT, false);
++        return prefs(ctx).getBoolean(KEY_HOME_WATCH_NEXT, BuildConfig.WILLFLIX_PRIVATE);
++    }
++    static boolean isWillflixHighlightsEnabled(Context ctx) {
++        return BuildConfig.WILLFLIX_PRIVATE && prefs(ctx).getBoolean(KEY_WILLFLIX_HIGHLIGHTS, true);
++    }
++    static void setWillflixHighlightsEnabled(Context ctx, boolean enabled) {
++        prefs(ctx).edit().putBoolean(KEY_WILLFLIX_HIGHLIGHTS, enabled).apply();bumpRevision(ctx);
 +    }
 +
 +    static void setHomeWatchNextEnabled(Context ctx, boolean on) {
@@ -18385,10 +18408,10 @@ index 4d0b9b5b..739efbb6 100644
          if (event.getAction() == KeyEvent.ACTION_UP && !event.isCanceled()) {
 diff --git a/launcher/app/src/main/java/com/gathin/tvhome/LauncherFeatureSettings.java b/launcher/app/src/main/java/com/gathin/tvhome/LauncherFeatureSettings.java
 new file mode 100644
-index 00000000..56f5ba24
+index 00000000..7b7b75fc
 --- /dev/null
 +++ b/launcher/app/src/main/java/com/gathin/tvhome/LauncherFeatureSettings.java
-@@ -0,0 +1,1230 @@
+@@ -0,0 +1,1233 @@
 +package com.gathin.tvhome;
 +
 +import android.app.Activity;
@@ -18561,6 +18584,9 @@ index 00000000..56f5ba24
 +
 +        // ---- Section 2: Content & Discovery ----
 +        addSectionHeader(R.string.fs_sec_content);
++        if(BuildConfig.WILLFLIX_PRIVATE)addActionRow(R.string.fs_willflix_highlights,
++                () -> activity.getString(FeaturePrefs.isWillflixHighlightsEnabled(activity) ? R.string.cc_on : R.string.cc_off),
++                () -> { FeaturePrefs.setWillflixHighlightsEnabled(activity, !FeaturePrefs.isWillflixHighlightsEnabled(activity)); refresh(); });
 +        addActionRow(R.string.fs_home_watch_next,
 +                () -> activity.getString(FeaturePrefs.isHomeWatchNextEnabled(activity) ? R.string.cc_on : R.string.cc_off),
 +                () -> { FeaturePrefs.setHomeWatchNextEnabled(activity, !FeaturePrefs.isHomeWatchNextEnabled(activity)); refresh(); });
@@ -21673,7 +21699,7 @@ index 00000000..54a55917
 +    }
 +}
 diff --git a/launcher/app/src/main/java/com/gathin/tvhome/MainActivity.java b/launcher/app/src/main/java/com/gathin/tvhome/MainActivity.java
-index 4ecee61b..21b25df2 100644
+index 4ecee61b..d7b3ddd2 100644
 --- a/launcher/app/src/main/java/com/gathin/tvhome/MainActivity.java
 +++ b/launcher/app/src/main/java/com/gathin/tvhome/MainActivity.java
 @@ -24,6 +24,8 @@ import android.graphics.LinearGradient;
@@ -21765,11 +21791,12 @@ index 4ecee61b..21b25df2 100644
      private String liveTvAction;
      private String liveTvInputId;
      /** The app library is on (config.xml, app_library): only then can the tile menu take an app off Home. */
-@@ -143,20 +182,27 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -143,20 +182,28 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
  
      private AppAdapter adapter;
      private RecyclerView grid;
 +    private HomeWatchNextRow homeWatchNext;
++    private WillflixHighlights willflixHighlights;
      private FrameLayout root;
 +    private FrameLayout homeBackdropLayer;
      private WallpaperPlayer wallpaperPlayer;
@@ -21794,7 +21821,7 @@ index 4ecee61b..21b25df2 100644
      /** config.xml app_glow: the highlight takes the focused app's colour on every tile. */
      private boolean appGlow;
      /** config.xml glow_style: the shape setAmbient paints the glow mask in. */
-@@ -168,14 +214,31 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -168,14 +215,31 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
      private boolean heroDotsShown = true;
      /** The artwork's opacity behind the cinematic shelf (config.xml cinematic_art); 0 leaves it out. */
      private float heroArtAlpha = 0.5f;
@@ -21827,7 +21854,7 @@ index 4ecee61b..21b25df2 100644
      /** config.xml glow_snap: the glow takes a new colour in one frame instead of the dip-and-fade. */
      private boolean glowSnap;
      private boolean heroShown;
-@@ -186,6 +249,12 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -186,6 +250,12 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
      private View btnInputs;
      /** config show_inputs_pill: false keeps the Inputs pill hidden even when the TV has inputs. */
      private boolean showInputsPill = true;
@@ -21840,7 +21867,7 @@ index 4ecee61b..21b25df2 100644
      private TextView btnWifi;
      /** The network pill's icon as last set, so a refresh that changes nothing does not lay the top bar out again. */
      private int wifiIcon;
-@@ -261,6 +330,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -261,6 +331,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
      private boolean reducedMotion;
      /** config.xml dock_row: the first row is a separate dock (band, parked low, top shelf) rather than plain grid. */
      private boolean dockRow;
@@ -21849,7 +21876,7 @@ index 4ecee61b..21b25df2 100644
      /** config single_row: every app in the dock's row, scrolling sideways, no grid below. */
      private boolean singleRow;
      /** The highlight springs past its target (config.xml, focus_overshoot); false goes straight there. */
-@@ -308,8 +379,6 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -308,8 +380,6 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
      };
      /** hidden_apps as the adapter sees them (config.xml or a theme's config.json): a hidden app gets no card either. */
      private Set<String> hiddenApps = Collections.emptySet();
@@ -21858,7 +21885,7 @@ index 4ecee61b..21b25df2 100644
      private List<Cards.Card> cards = Collections.emptyList();
      /** The grid has been laid out and focused since the last resume; the card prompt waits for this. */
      private boolean tilesReady;
-@@ -358,9 +427,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -358,9 +428,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
      private int dockEditSlot = -1;
      /** Tile menu's "Add to dock": the app waiting for a dock place in edit-dock mode, or null. */
      private String dockEditAppKey;
@@ -21870,7 +21897,7 @@ index 4ecee61b..21b25df2 100644
      private boolean libraryFocusPending;
      private RecyclerView.OnScrollListener pendingFocusScroll;
  
-@@ -414,6 +482,16 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -414,6 +483,16 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
              handler.post(MainActivity.this::updateWifiLabel);
          }
      };
@@ -21887,7 +21914,7 @@ index 4ecee61b..21b25df2 100644
      private final IntentFilter packageFilter = new IntentFilter();
      private final BroadcastReceiver packageReceiver = new BroadcastReceiver() {
          @Override
-@@ -424,7 +502,6 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -424,7 +503,6 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
              // In the background this only marks the tiles stale; onResume rebuilds them once.
              if (!tileRefresh.onPackagesChanged()) return;
              reloadApps(false);
@@ -21895,7 +21922,7 @@ index 4ecee61b..21b25df2 100644
          }
      };
      // Right after boot the clock is often wrong until network time arrives; don't wait a minute to catch up.
-@@ -446,6 +523,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -446,6 +524,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
              // The pill follows the network callbacks and each return to Home; only the festive light follows the
              // signal level, so only it needs this minute's binder calls (about 7 ms on the UI thread).
              if (festive) updateWifiLabel();
@@ -21903,7 +21930,7 @@ index 4ecee61b..21b25df2 100644
              sky.update();
              wallpaperPlayer.update();
              handler.postDelayed(this, MINUTE_MS);
-@@ -455,25 +533,38 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -455,25 +534,38 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
      private java.util.Map<Integer, String> homeAppKeys = java.util.Collections.emptyMap();
      /** clock_format, for the race panel's session times (the TextClocks take it in onCreate). */
      private String clockFormat = "system";
@@ -21944,7 +21971,7 @@ index 4ecee61b..21b25df2 100644
          applyViewInputsHandler(cfg.handleViewInputs);
          settingsKeycodes = cfg.settingsKeycodes;
          settingsKeyPanel = cfg.settingsKeyPanel;
-@@ -509,22 +600,37 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -509,22 +601,37 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
          coocaaSources = cfg.coocaaSources;
  
          root = findViewById(R.id.root);
@@ -21984,7 +22011,7 @@ index 4ecee61b..21b25df2 100644
          glowSnap = cfg.glowSnap;
          appGlow = cfg.appGlow;
          if (!ambientGlow) ambient.setVisibility(View.GONE);
-@@ -533,15 +639,19 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -533,15 +640,19 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
          // The hero is now a group (name, and the cinematic lines): without this every fade of the default
          // shelf would render it through an offscreen buffer first, as the glow above notes.
          hero.forceHasOverlappingRendering(false);
@@ -22004,7 +22031,7 @@ index 4ecee61b..21b25df2 100644
          // dock_title false: the name above the dock (and the cinematic lines under it) never shows; the glow
          // still follows the dock.
          if (!cfg.dockTitle) hero.setVisibility(View.GONE);
-@@ -615,9 +725,12 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -615,9 +726,16 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
          btnVpn = findViewById(R.id.btnVpn);
          moduleCards = cfg.moduleCards;
          hiddenApps = new HashSet<>(cfg.hiddenApps);
@@ -22015,10 +22042,14 @@ index 4ecee61b..21b25df2 100644
 +        View gridWrapper=(View)grid.getParent();
 +        LinearLayout homeLayout=(LinearLayout)gridWrapper.getParent();
 +        homeLayout.addView(homeWatchNext,homeLayout.indexOfChild(gridWrapper),new LinearLayout.LayoutParams(-1,-2));
++        if(BuildConfig.WILLFLIX_PRIVATE){
++            willflixHighlights=new WillflixHighlights(this,grid,homeWatchNext,reducedMotion);
++            ((FrameLayout)gridWrapper).addView(willflixHighlights,new FrameLayout.LayoutParams(-1,0));
++        }
          rtlAppGrid = getResources().getBoolean(R.bool.rtl_app_grid);
          // Mirror only the app grid; the header and other locales keep their own layouts.
          // single_row: one span laid out sideways, so the same adapter, glass and dock band serve a scrolling row.
-@@ -669,7 +782,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -669,7 +787,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                  else dy = Math.min(top, bottom - limitBottom);
                  if (dy == 0) return false;
                  if (immediate || reducedMotion || !animations) parent.scrollBy(0, dy);
@@ -22027,7 +22058,7 @@ index 4ecee61b..21b25df2 100644
                  return true;
              }
          });
-@@ -690,14 +803,61 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -690,14 +808,61 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
              public void onChildViewDetachedFromWindow(@NonNull View v) {
              }
          });
@@ -22093,7 +22124,7 @@ index 4ecee61b..21b25df2 100644
          adapter = new AppAdapter(this, this, COLUMNS, cfg);
          dockApps = cfg.dockApps;
          fillDockLeavesSlots = !cfg.fillDock;
-@@ -707,22 +867,33 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -707,22 +872,33 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
  
          // tvOS layout: push the dock row towards the bottom of the screen, leaving room for
          // rows_below_dock grid rows under it; the rest of the grid stays below until you press Down.
@@ -22140,7 +22171,7 @@ index 4ecee61b..21b25df2 100644
              // No dock to push down: the grid starts at the top, with room for the first row's zoom and glass.
              if (!MainActivity.this.dockRow) want = (int) (AppAdapter.TOP_ROOM_DP * density);
              // A single row never shows the names under its tiles (the title above the row names the app), so the
-@@ -730,19 +901,15 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -730,19 +906,15 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
              if (singleRow && !cfg.alwaysShowNames) want += (int) (29 * density);
              if (grid.getPaddingTop() != want) {
                  grid.setPadding(grid.getPaddingLeft(), want, grid.getPaddingRight(), grid.getPaddingBottom());
@@ -22165,7 +22196,7 @@ index 4ecee61b..21b25df2 100644
                          }
                      });
                      grid.requestLayout();
-@@ -751,7 +918,13 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -751,7 +923,13 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
              // Cold start or column count > 4: the first focus can run before the grid has its final width or
              // padding, leaving the glass at the XML design size until a key is pressed.
              grid.post(this::refitGlass);
@@ -22180,7 +22211,7 @@ index 4ecee61b..21b25df2 100644
  
          // The wallpaper caption sits on the screen, not in the grid: fade it while the grid is scrolled away from
          // the dock, so its text never lies over the tiles.
-@@ -765,11 +938,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -765,11 +943,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
              }
          });
  
@@ -22194,7 +22225,7 @@ index 4ecee61b..21b25df2 100644
                  glassTargetY -= dy;
                  glassScrollShift -= dy;
                  glass.setTranslationY(glass.getTranslationY() - dy);
-@@ -828,12 +1001,32 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -828,12 +1006,32 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                  // Critically damped: glides straight onto the tile without swinging past it.
                  s.setSpring(new SpringForce().setStiffness(advancedEffects ? 520f : 440f).setDampingRatio(1f));
              } else {
@@ -22229,7 +22260,7 @@ index 4ecee61b..21b25df2 100644
          View btnSettings = findViewById(R.id.btnSettings);
          btnInputs.setOnClickListener(v -> showInputs());
          btnWifi.setOnClickListener(v -> openNetworkPill());
-@@ -847,13 +1040,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -847,13 +1045,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
              ((TextView) btnSettings).setText(R.string.launcher_settings);
              ((TextView) btnSettings).setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_home_settings_pill, 0, 0, 0);
          }
@@ -22245,7 +22276,7 @@ index 4ecee61b..21b25df2 100644
          });
          btnReorder = findViewById(R.id.btnReorder);
          btnReorder.setOnClickListener(v -> toggleReorder());
-@@ -862,11 +1051,12 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -862,11 +1056,12 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
          showInputsPill = cfg.showInputsPill;
          showInputsMenuRow = cfg.showInputsPill;
          btnLibraryTop = findViewById(R.id.btnLibraryTop);
@@ -22262,7 +22293,7 @@ index 4ecee61b..21b25df2 100644
          addTopBarApps(cfg.topBarApps, cfg.launchActions);
          iconOnlyButtons = cfg.iconOnlyButtons;
          topMenu = cfg.topMenu;
-@@ -879,6 +1069,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -879,6 +1074,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                  wifiOfflineTint = getColorStateList(R.color.pill_icon_offline);
              }
          }
@@ -22270,7 +22301,7 @@ index 4ecee61b..21b25df2 100644
          if (cfg.topMenu) {
              // One gear: Inputs and Wi-Fi move into its dropdown. The Wi-Fi pill stays hidden but keeps its
              // label up to date, which the menu's Wi-Fi row shows.
-@@ -890,12 +1081,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -890,12 +1086,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
              if (!iconOnlyButtons) makeIconOnly((TextView) btnSettings);
              btnSettings.setOnClickListener(v -> showTopMenu());
              // The lone gear sits at the header's middle, not on its bottom line like the row of pills.
@@ -22286,7 +22317,7 @@ index 4ecee61b..21b25df2 100644
          }
          if (iconOnlyButtons) {
              if (cfg.wifiLabelWidth > 0) btnWifi.setMaxWidth(Math.round(cfg.wifiLabelWidth * density));
-@@ -903,12 +1093,31 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -903,12 +1098,31 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
              makeIconOnly((TextView) btnSettings);
          }
          if (cfg.iconOnlyInputs) makeIconOnly((TextView) btnInputs);
@@ -22319,7 +22350,7 @@ index 4ecee61b..21b25df2 100644
          btnSettings.setOnLongClickListener(v -> {
              showSettingsMenu();
              return true;
-@@ -932,22 +1141,38 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -932,22 +1146,38 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
              return keyCode == KeyEvent.KEYCODE_DPAD_RIGHT && v.getId() == rightButton;
          };
          btnInputs.setOnKeyListener(pillKeys);
@@ -22361,7 +22392,7 @@ index 4ecee61b..21b25df2 100644
  
          // Hide the glass when focus leaves the tiles.
          // Taken off in onDestroy: recreate() keeps the window, and a listener left on it held every earlier Home.
-@@ -962,9 +1187,14 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -962,9 +1192,14 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
          // another app is in front must still mark the tiles stale, or Home would have to rebuild on every return.
          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
              registerReceiver(packageReceiver, packageFilter, Context.RECEIVER_NOT_EXPORTED);
@@ -22376,7 +22407,7 @@ index 4ecee61b..21b25df2 100644
          if (openOnStartOnWake) {
              if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                  registerReceiver(wakeReceiver, new IntentFilter(Intent.ACTION_SCREEN_ON), Context.RECEIVER_NOT_EXPORTED);
-@@ -987,7 +1217,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -987,7 +1222,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                      .build(), vpnCallback);
          }
          // Not after recreate(): the launch intent survives it and would open the settings again.
@@ -22387,7 +22418,7 @@ index 4ecee61b..21b25df2 100644
              openInputsIfAsked(getIntent());
          }
      }
-@@ -1057,13 +1289,65 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -1057,13 +1294,65 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
          return true;
      }
  
@@ -22454,7 +22485,7 @@ index 4ecee61b..21b25df2 100644
      /**
       * Home pressed while Home is already in front: singleTask delivers it here, then onResume runs.
       * Back to the top with the first dock tile focused, like the stock launcher. Back from an app
-@@ -1072,10 +1356,26 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -1072,10 +1361,26 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
      @Override
      protected void onNewIntent(Intent intent) {
          super.onNewIntent(intent);
@@ -22481,7 +22512,7 @@ index 4ecee61b..21b25df2 100644
          if (gameDay != null && !stopped) gameDay.read();
          grid.scrollToPosition(0);
          lastFocused = 0;
-@@ -1109,18 +1409,21 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -1109,18 +1414,22 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
          super.onResume();
          resumed = true;
          inFront = true;
@@ -22503,6 +22534,7 @@ index 4ecee61b..21b25df2 100644
              return;
          }
 +        if (homeWatchNext != null) homeWatchNext.start();
++        if (willflixHighlights != null) willflixHighlights.start();
 +        String justUpdated = FeaturePrefs.consumeJustUpdatedVersion(this);
 +        if (justUpdated != null) {
 +            Toast.makeText(this, getString(R.string.launcher_updated_toast, justUpdated), Toast.LENGTH_LONG).show();
@@ -22510,7 +22542,7 @@ index 4ecee61b..21b25df2 100644
          restartIdleClock();
          promptsPaused = false;
          if (grid.getAdapter() == null) grid.setAdapter(adapter);   // dropped by onTrimMemory
-@@ -1140,9 +1443,12 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -1140,9 +1449,12 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
          if (openLiveTvAfterBoot()) return;
          updateGreeting();
          updatePanel();
@@ -22526,7 +22558,7 @@ index 4ecee61b..21b25df2 100644
          // The network and Inputs pills keep their state while Home is in the background, and callbacks update them
          // when the network or the inputs change, so this refresh only catches anything missed. Its binder calls
          // (about 7 ms on a TCL C755, most of it WifiManager.getConnectionInfo) would hold up the first frame back
-@@ -1158,13 +1464,44 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -1158,13 +1470,44 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
          if (gameDay != null) gameDay.start();
          sky.update();
          wallpaperPlayer.start();
@@ -22572,7 +22604,7 @@ index 4ecee61b..21b25df2 100644
              }
          }
      }
-@@ -1181,13 +1518,163 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -1181,13 +1524,163 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
      @Override
      protected void onActivityResult(int requestCode, int resultCode, Intent data) {
          super.onActivityResult(requestCode, resultCode, data);
@@ -22737,7 +22769,7 @@ index 4ecee61b..21b25df2 100644
          }
      }
  
-@@ -1221,7 +1708,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -1221,7 +1714,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
          // Capture the app before rebinding can move focus and overwrite its key.
          final String returnKey = lastFocusedKey;
          final int returnSlot = lastFocused;
@@ -22748,7 +22780,7 @@ index 4ecee61b..21b25df2 100644
          if (restoreFocus) {
              glassShown = false;
              glass.setAlpha(0f);
-@@ -1278,14 +1767,20 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -1278,14 +1773,20 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
          final int returnSlot = lastFocused;
          final List<Cards.Card> none = Collections.emptyList();
          // An updated app may bring new artwork; the backdrop is cheap to make again.
@@ -22770,15 +22802,16 @@ index 4ecee61b..21b25df2 100644
          lastFocusedKey = returnKey;
          lastFocused = returnSlot;
          packageSequence = currentPackageSequence(packageSequence);
-@@ -1324,6 +1819,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -1324,6 +1825,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
      @Override
      protected void onPause() {
          super.onPause();
 +        if (homeWatchNext != null) homeWatchNext.stop();
++        if (willflixHighlights != null) willflixHighlights.stop();
          resumed = false;
          inFront = false;
          // No UP reaches a paused Home, so a vendor-key hold it saw go down would still open its app later.
-@@ -1333,22 +1829,63 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -1333,22 +1836,63 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
          root.removeCallbacks(showIdleClock);
          endReorder();   // Home or another app while reordering keeps the order so far
          wallpaperPlayer.stop();
@@ -22846,7 +22879,7 @@ index 4ecee61b..21b25df2 100644
      }
  
      @Override
-@@ -1358,6 +1895,21 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -1358,6 +1902,21 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
          unregisterReceiver(timeReceiver);
          clockRefresh.stop();
          handler.removeCallbacks(clockCheck);
@@ -22868,7 +22901,7 @@ index 4ecee61b..21b25df2 100644
          stopped = true;
          tileRefresh.onStop();
          // With a key helper on, the process stays in the foreground: Android sends RUNNING_LOW once, often while
-@@ -1384,8 +1936,18 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -1384,8 +1943,18 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
          // they hold) would stay attached until Home comes back. setAdapter(null) recycles them now.
          grid.setAdapter(null);
          grid.getRecycledViewPool().clear();
@@ -22887,7 +22920,7 @@ index 4ecee61b..21b25df2 100644
          wallpaperPlayer.releaseForMemoryPressure();
          tileRefresh.invalidate();
      }
-@@ -1395,28 +1957,131 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -1395,28 +1964,133 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
          super.onWindowFocusChanged(hasFocus);
          if (hasFocus) {
              startPendingSettingsReorder();
@@ -22904,7 +22937,7 @@ index 4ecee61b..21b25df2 100644
      private final ViewTreeObserver.OnGlobalFocusChangeListener glassFocusListener = (oldF, newF) -> {
 -        boolean onTile = newF != null && newF.getId() == R.id.card;
 -        if (!onTile) hideGlass();
-+        if(homeWatchNext!=null&&homeWatchNext.hasFocus()){hideGlass();return;}
++        if((homeWatchNext!=null&&homeWatchNext.hasFocus())||(willflixHighlights!=null&&willflixHighlights.hasFocus())){hideGlass();return;}
 +        if (newF != null && newF.getId() == R.id.card) return;
 +        if (newF == null || newF == glass || newF == root || newF == grid
 +                || newF == homeBackdropLayer || newF instanceof RecyclerView) {
@@ -22997,7 +23030,9 @@ index 4ecee61b..21b25df2 100644
 +
      @Override
      protected void onDestroy() {
++        if (willflixHighlights != null) willflixHighlights.close();
 +        if (homeWatchNext != null) homeWatchNext.stop();
++        if (willflixHighlights != null) willflixHighlights.stop();
 +        if (currentInstance == this) currentInstance = null;
 +        cancelHeroDotAnimations(false);
 +        handler.removeCallbacksAndMessages(null);
@@ -23023,7 +23058,7 @@ index 4ecee61b..21b25df2 100644
          if (openOnStartOnWake) unregisterReceiver(wakeReceiver);
          wallpaperPlayer.close();
          ConnectivityManager cm = getApplicationContext().getSystemService(ConnectivityManager.class);   // as registered
-@@ -1438,11 +2103,14 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -1438,11 +2112,14 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
          for (int code : settingsKeycodes) {
              if (event.getKeyCode() != code) continue;
              if (event.getAction() == KeyEvent.ACTION_UP && !event.isCanceled()) {
@@ -23043,11 +23078,12 @@ index 4ecee61b..21b25df2 100644
              }
              return true;
          }
-@@ -1463,21 +2131,28 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -1463,21 +2140,29 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
       */
      @Override
      public boolean dispatchKeyEvent(KeyEvent event) {
 +        UiClickSound.onKeyEvent(this, event);
++        if(!reordering&&openPopup==null&&openFolder==null&&willflixHighlights!=null&&willflixHighlights.navigate(event,findViewById(R.id.topButtons),COLUMNS))return true;
 +        if(!reordering&&openPopup==null&&openFolder==null&&homeWatchNext!=null&&homeWatchNext.navigate(event,grid,COLUMNS,findViewById(R.id.topButtons)))return true;
          // A real key, not onUserInteraction: that also runs when the firmware starts Live TV over Home at power-on.
 -        if (event.getAction() == KeyEvent.ACTION_DOWN) HomeKeyService.keyOnHome();
@@ -23075,7 +23111,7 @@ index 4ecee61b..21b25df2 100644
                  if (RemoteKeys.menuReleased(event.getAction(), event.getFlags())) {
                      onTileLongPress(position, getCurrentFocus());
                  }
-@@ -1559,6 +2234,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -1559,6 +2244,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
          if (adapter.hasEmptySlots()) reloadTiles();   // every position must hold a tile that can move
          reordering = true;
          orderAtStart = adapter.movableKeys();
@@ -23084,7 +23120,7 @@ index 4ecee61b..21b25df2 100644
          glass.setAccent(REORDER_ACCENT);
          btnReorder.setActivated(true);
          return true;
-@@ -1705,7 +2382,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -1705,7 +2392,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
          reordering = false;
          dimOthers();   // drop() ran while reordering was still on; restore full brightness now the mode is off
          adapter.setReordering(false);
@@ -23095,7 +23131,7 @@ index 4ecee61b..21b25df2 100644
          btnReorder.setActivated(false);
          List<String> keys = adapter.movableKeys();
          List<String> before = orderAtStart;
-@@ -1803,46 +2482,979 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -1803,101 +2492,1039 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
      @SuppressWarnings("deprecation")
      public void onBackPressed() {
          // Home screen: Back goes nowhere, unless back_opens_clock is on.
@@ -23118,6 +23154,18 @@ index 4ecee61b..21b25df2 100644
 -            if (libraryFromTopBar) {
 -                libraryFromTopBar = false;
 -                btnLibraryTop.requestFocus();
+-                return;
+-            }
+-            boolean fromVpnPill = libraryFromVpnPill;
+-            libraryFromVpnPill = false;
+-            // The VPN pill can hide while the library is open (its VPN dropped): then focus goes as from the grid.
+-            if (fromVpnPill && btnVpn.getVisibility() == View.VISIBLE) {
+-                btnVpn.requestFocus();
+-                return;
+-            }
+-            libraryFocusPending = true;
+-            grid.post(() -> {
+-                if (libraryFocusPending && appLibrary == null && hasWindowFocus() && !isFinishing()) focusLibrary();
 +    private static volatile MainActivity currentInstance;
 +    private static volatile boolean controlCenterOpen;
 +    private static volatile boolean overlayOpen;
@@ -23169,10 +23217,22 @@ index 4ecee61b..21b25df2 100644
 +        if (inst != null && !inst.isDestroyed()) {
 +            inst.runOnUiThread(() -> {
 +                if (!inst.hasBackdropModal()) inst.setBackdropBlur(false);
-+            });
+             });
+-        }, libraryExcludedApps);
+-        openPopup = appLibrary.popup;
+-        appLibrary.show();
 +        }
-+    }
-+
+     }
+ 
+-    @Override
+-    public void onTileFocused(int position, View card) {
+-        lastFocused = position;
+-        lastFocusedKey = adapter.keyAt(position);
+-        // Focus restored before the first layout (cold start): the tile has no size yet, and the glass
+-        // would be sized to 2*pad. Run again once the tile is laid out.
+-        if (card.getWidth() == 0) {
+-            card.post(() -> {
+-                if (card.isFocused() && card.getWidth() > 0) onTileFocused(position, card);
 +    /** Modular CleanYourTV add-on packages styled as translucent frosted-glass modals over live blurred Home. */
 +    static boolean isGlassAddon(String pkg) {
 +        if (pkg == null) return false;
@@ -23207,7 +23267,7 @@ index 4ecee61b..21b25df2 100644
 +        if (inst != null && !inst.isDestroyed()) {
 +            inst.runOnUiThread(() -> {
 +                if (!inst.hasBackdropModal()) inst.setBackdropBlur(false);
-+            });
+             });
 +        }
 +    }
 +
@@ -23218,8 +23278,20 @@ index 4ecee61b..21b25df2 100644
 +                || (inst.backdropBlurVeilHost != null && inst.backdropBlurVeilHost.getVisibility() == View.VISIBLE
 +                && ExpressiveGlass.hasFreshHomeLiveBackdrop())) {
 +            onReady.run();
-+            return;
-+        }
+             return;
+         }
+-        // Tile rect in root coordinates, using layout positions (ignores the scale animation).
+-        Rect r = tileRect;
+-        r.set(0, 0, card.getWidth(), card.getHeight());
+-        root.offsetDescendantRectToMyCoords(card, r);
+-        float pad = 6f * density;        // matches GlassView's glow inset
+-        float scale = adapter.focusScale();
+-        float w = card.getWidth() * scale + 2 * pad;
+-        float h = card.getHeight() * scale + 2 * pad;
+-        float x = r.exactCenterX() - w / 2f;
+-        // advanced_effects lifts a focused grid tile by 4dp and the glass follows it; dock tiles stay put (#2135).
+-        boolean lifted = advancedEffects && !DockSlots.inDockRow(dockRow, singleRow, position, COLUMNS);
+-        float y = r.exactCenterY() - h / 2f - (lifted ? 4f * density : 0f);
 +        final java.util.concurrent.atomic.AtomicBoolean done = new java.util.concurrent.atomic.AtomicBoolean(false);
 +        Runnable finish = () -> {
 +            if (done.compareAndSet(false, true)) onReady.run();
@@ -23230,7 +23302,14 @@ index 4ecee61b..21b25df2 100644
 +            finish.run();
 +        });
 +    }
-+
+ 
+-        ViewGroup.LayoutParams lp = glass.getLayoutParams();
+-        if (lp.width != (int) w || lp.height != (int) h || card.getWidth() != glassCardW) {
+-            lp.width = (int) w;
+-            lp.height = (int) h;
+-            glass.setLayoutParams(lp);
+-            // GlassView draws its slab inset by pad, i.e. exactly over the zoomed tile: same corners as the tile.
+-            glass.setRadius(AppAdapter.cornerRadius(card.getWidth(), density) * scale);
 +    /** Attaches the matching JPEG backdrop, glass material style, seed & over-home flag to glass add-on launch Intents. */
 +    static void attachAddonBackdropExtras(Intent intent, boolean overHome) {
 +        if (intent == null) return;
@@ -23245,13 +23324,35 @@ index 4ecee61b..21b25df2 100644
 +            if (loc != null && !loc.trim().isEmpty()) {
 +                intent.putExtra(ExpressiveGlass.EXTRA_LOCALE, loc.trim());
 +            }
-+        }
+         }
+-        glassCardW = card.getWidth();
+-        glassCardRect.set(r);
+-        glassTargetX = x;
+-        glassTargetY = y;
+-        // Cinematic shelf: the highlight glows in the dock app's colour, plain white in the grid (and on the dock with
+-        // cinematic_white_focus). app_glow: every tile. In a single row every tile is the dock's kind.
+-        boolean coloured = (appGlow || cinematic && !cinematicWhiteFocus && (singleRow || position < COLUMNS)) && !festive;
+-        int accent = coloured ? adapter.ambientColorAt(position) : 0;
+-        if ((cinematic || appGlow) && !festive && accent != glassAccent) {
+-            glassAccent = accent;
+-            glass.setAccent(accent);
 +        intent.putExtra(ExpressiveGlass.EXTRA_GLASS_STYLE, ExpressiveGlass.glassStyle());
 +        intent.putExtra(ExpressiveGlass.EXTRA_WALLPAPER_SEED, ExpressiveGlass.dynamicSeedRgb());
 +        byte[] jpeg = ExpressiveGlass.encodeActiveBackdropJpeg(overHome);
 +        if (jpeg != null && jpeg.length > 0) {
 +            intent.putExtra(ExpressiveGlass.EXTRA_BACKDROP_JPEG, jpeg);
-+        }
+         }
+-        if (!glassShown) {
+-            springX.cancel();
+-            springY.cancel();
+-            glass.setTranslationX(x);
+-            glass.setTranslationY(y);
+-            if (animations && !reducedMotion) glass.animate().alpha(1f).setDuration(180).start();
+-            else glass.setAlpha(1f);
+-            glassShown = true;
+-        } else if (!animations) {
+-            springX.cancel();
+-            springY.cancel();
 +    }
 +
 +    /** Live Glass Material style switch from LauncherSettingsActivity: re-themes Home, Dock, pills & open Settings immediately. */
@@ -23380,13 +23481,8 @@ index 4ecee61b..21b25df2 100644
 +        inst.runOnUiThread(() -> {
 +            if (inst.isDestroyed()) {
 +                ExpressiveGlass.setHomeBackdropBlurEnabled(enabled);
-                 return;
-             }
--            boolean fromVpnPill = libraryFromVpnPill;
--            libraryFromVpnPill = false;
--            // The VPN pill can hide while the library is open (its VPN dropped): then focus goes as from the grid.
--            if (fromVpnPill && btnVpn.getVisibility() == View.VISIBLE) {
--                btnVpn.requestFocus();
++                return;
++            }
 +            inst.homeBackdropBlurEnabled = enabled;
 +            if (inst.wallpaperPlayer != null) {
 +                inst.wallpaperPlayer.refreshSharpnessIfNeeded(!enabled || ExpressiveGlass.isLiquidClear());
@@ -23394,11 +23490,8 @@ index 4ecee61b..21b25df2 100644
 +            if (!inst.backdropBlurred) {
 +                ExpressiveGlass.setHomeBackdropBlurEnabled(enabled);
 +                refreshLiveLiquidPanels();
-                 return;
-             }
--            libraryFocusPending = true;
--            grid.post(() -> {
--                if (libraryFocusPending && appLibrary == null && hasWindowFocus() && !isFinishing()) focusLibrary();
++                return;
++            }
 +            if (enabled) {
 +                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && inst.root != null) {
 +                    if (inst.cachedBackdropBlur == null) {
@@ -24070,10 +24163,7 @@ index 4ecee61b..21b25df2 100644
 +                updateBackdropBlur();
 +                if (btnMedia != null && btnMedia.getVisibility() == View.VISIBLE) btnMedia.requestFocus();
 +                else restoreFocus();
-             });
--        }, libraryExcludedApps);
--        openPopup = appLibrary.popup;
--        appLibrary.show();
++            });
 +            mediaMiniPlayer = ref[0];
 +            openPopup = ref[0].popup;
 +            ref[0].show(liveControllers);
@@ -24088,69 +24178,70 @@ index 4ecee61b..21b25df2 100644
 +        if (openPopup != null) openPopup.dismiss();
 +        libraryFocusPending = false;
 +        OverlayActivity.launch(this, OverlayActivity.MODE_LIBRARY);
-     }
- 
-     @Override
-     public void onTileFocused(int position, View card) {
++    }
++
++    @Override
++    public void onTileFocused(int position, View card) {
 +        glassOnTopBar = false;
-         lastFocused = position;
-         lastFocusedKey = adapter.keyAt(position);
++        lastFocused = position;
++        lastFocusedKey = adapter.keyAt(position);
 +        glass.setLightSurface(ExpressiveGlass.isLightGlass()
 +                && ((dockRow && (singleRow || position < COLUMNS)) || adapter.isFolderAt(position)));
-         // Focus restored before the first layout (cold start): the tile has no size yet, and the glass
-         // would be sized to 2*pad. Run again once the tile is laid out.
-         if (card.getWidth() == 0) {
-@@ -1855,19 +3467,19 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
-         Rect r = tileRect;
-         r.set(0, 0, card.getWidth(), card.getHeight());
-         root.offsetDescendantRectToMyCoords(card, r);
--        float pad = 6f * density;        // matches GlassView's glow inset
++        // Focus restored before the first layout (cold start): the tile has no size yet, and the glass
++        // would be sized to 2*pad. Run again once the tile is laid out.
++        if (card.getWidth() == 0) {
++            card.post(() -> {
++                if (card.isFocused() && card.getWidth() > 0) onTileFocused(position, card);
++            });
++            return;
++        }
++        // Tile rect in root coordinates, using layout positions (ignores the scale animation).
++        Rect r = tileRect;
++        r.set(0, 0, card.getWidth(), card.getHeight());
++        root.offsetDescendantRectToMyCoords(card, r);
 +        float pad = GlassView.insetPx(density);        // matches GlassView's glow + liquid wobble inset
-         float scale = adapter.focusScale();
--        float w = card.getWidth() * scale + 2 * pad;
--        float h = card.getHeight() * scale + 2 * pad;
--        float x = r.exactCenterX() - w / 2f;
++        float scale = adapter.focusScale();
 +        int glassW = Math.round(card.getWidth() * scale + 2 * pad);
 +        int glassH = Math.round(card.getHeight() * scale + 2 * pad);
 +        float x = r.exactCenterX() - glassW / 2f;
-         // advanced_effects lifts a focused grid tile by 4dp and the glass follows it; dock tiles stay put (#2135).
-         boolean lifted = advancedEffects && !DockSlots.inDockRow(dockRow, singleRow, position, COLUMNS);
--        float y = r.exactCenterY() - h / 2f - (lifted ? 4f * density : 0f);
++        // advanced_effects lifts a focused grid tile by 4dp and the glass follows it; dock tiles stay put (#2135).
++        boolean lifted = advancedEffects && !DockSlots.inDockRow(dockRow, singleRow, position, COLUMNS);
 +        float y = r.exactCenterY() - glassH / 2f - (lifted ? 4f * density : 0f);
- 
-         ViewGroup.LayoutParams lp = glass.getLayoutParams();
--        if (lp.width != (int) w || lp.height != (int) h || card.getWidth() != glassCardW) {
--            lp.width = (int) w;
--            lp.height = (int) h;
++
++        ViewGroup.LayoutParams lp = glass.getLayoutParams();
 +        if (lp.width != glassW || lp.height != glassH || card.getWidth() != glassCardW) {
 +            lp.width = glassW;
 +            lp.height = glassH;
-             glass.setLayoutParams(lp);
-             // GlassView draws its slab inset by pad, i.e. exactly over the zoomed tile: same corners as the tile.
-             glass.setRadius(AppAdapter.cornerRadius(card.getWidth(), density) * scale);
-@@ -1880,13 +3492,16 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
-         // cinematic_white_focus). app_glow: every tile. In a single row every tile is the dock's kind.
-         boolean coloured = (appGlow || cinematic && !cinematicWhiteFocus && (singleRow || position < COLUMNS)) && !festive;
-         int accent = coloured ? adapter.ambientColorAt(position) : 0;
--        if ((cinematic || appGlow) && !festive && accent != glassAccent) {
++            glass.setLayoutParams(lp);
++            // GlassView draws its slab inset by pad, i.e. exactly over the zoomed tile: same corners as the tile.
++            glass.setRadius(AppAdapter.cornerRadius(card.getWidth(), density) * scale);
++        }
++        glassCardW = card.getWidth();
++        glassCardRect.set(r);
++        glassTargetX = x;
++        glassTargetY = y;
++        // Cinematic shelf: the highlight glows in the dock app's colour, plain white in the grid (and on the dock with
++        // cinematic_white_focus). app_glow: every tile. In a single row every tile is the dock's kind.
++        boolean coloured = (appGlow || cinematic && !cinematicWhiteFocus && (singleRow || position < COLUMNS)) && !festive;
++        int accent = coloured ? adapter.ambientColorAt(position) : 0;
 +        int secondaryAccent = coloured ? adapter.secondaryAccentAt(position) : 0;
 +        if (!reordering && !festive && (accent != glassAccent || secondaryAccent != glassSecondaryAccent)) {
-             glassAccent = accent;
--            glass.setAccent(accent);
++            glassAccent = accent;
 +            glassSecondaryAccent = secondaryAccent;
 +            glass.setDualAccent(accent, secondaryAccent);
-         }
-         if (!glassShown) {
-             springX.cancel();
-             springY.cancel();
++        }
++        if (!glassShown) {
++            springX.cancel();
++            springY.cancel();
 +            glass.resetMotion();
-             glass.setTranslationX(x);
-             glass.setTranslationY(y);
-             if (animations && !reducedMotion) glass.animate().alpha(1f).setDuration(180).start();
-@@ -1895,9 +3510,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
-         } else if (!animations) {
-             springX.cancel();
-             springY.cancel();
++            glass.setTranslationX(x);
++            glass.setTranslationY(y);
++            if (animations && !reducedMotion) glass.animate().alpha(1f).setDuration(180).start();
++            else glass.setAlpha(1f);
++            glassShown = true;
++        } else if (!animations) {
++            springX.cancel();
++            springY.cancel();
 +            glass.resetMotion();
              glass.setTranslationX(x);
              glass.setTranslationY(y);
@@ -24159,7 +24250,7 @@ index 4ecee61b..21b25df2 100644
              springX.animateToFinalPosition(x - glassScrollShiftX);
              springY.animateToFinalPosition(y - glassScrollShift);
          }
-@@ -1912,7 +3529,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -1912,7 +3539,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
              boolean scroll = !singleRow && Math.abs(dy) > (int) (8 * density);
              if (scroll) {
                  if (!animations || reducedMotion) grid.scrollBy(0, dy);
@@ -24168,7 +24259,7 @@ index 4ecee61b..21b25df2 100644
              }
              showHero(position, scroll ? r.top - dy : r.top);
          } else {
-@@ -1920,7 +3537,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -1920,7 +3547,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
              // fade out left the grid on plain black.
              showGlowOnly(position);
              // Scroll just enough so the whole glass (not only the tile) is visible.
@@ -24178,7 +24269,7 @@ index 4ecee61b..21b25df2 100644
              grid.requestChildRectangleOnScreen(item, revealRect, reducedMotion);
          }
      }
-@@ -1932,10 +3550,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -1932,10 +3560,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
          RecyclerView.ViewHolder vh = grid.findViewHolderForAdapterPosition(pos);
          View card = vh == null ? null : vh.itemView.findViewById(R.id.card);
          if (card == null || card.getWidth() <= 0 || !card.isFocused()) return;
@@ -24192,7 +24283,7 @@ index 4ecee61b..21b25df2 100644
          // The tile's rect, not only its width: the grid's top padding lands after the tile has its width, so a
          // cold start can leave the glass at the right size and the wrong place. Comparing the rect catches that.
          Rect r = tileRect;
-@@ -1949,17 +3567,67 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -1949,17 +3577,67 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
  
      // ---- top shelf -------------------------------------------------------------------------------
  
@@ -24263,7 +24354,7 @@ index 4ecee61b..21b25df2 100644
              ambient.animate().cancel();
              fillHero(position, label);
              hero.setY(y);
-@@ -1976,24 +3644,40 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -1976,24 +3654,40 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
          if (!heroShown) {
              stopAmbientAnimation();
              hero.animate().cancel();
@@ -24314,7 +24405,7 @@ index 4ecee61b..21b25df2 100644
              if (ambientGlow && advancedEffects) {
                  transitionAmbient(color);
              } else if (ambientGlow && color != ambientColor && glowSnap) {
-@@ -2007,17 +3691,23 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -2007,17 +3701,23 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                  }).start();
              }
          } else {
@@ -24341,7 +24432,7 @@ index 4ecee61b..21b25df2 100644
      private void fillHero(int position, String label) {
          heroName.setText(label);
          if (!cinematic) return;
-@@ -2028,18 +3718,22 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -2028,18 +3728,22 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
      // ---- cinematic shelf -------------------------------------------------------------------------
  
      /**
@@ -24367,7 +24458,7 @@ index 4ecee61b..21b25df2 100644
          View scrim = findViewById(R.id.heroScrim);
          Drawable shade = scrimDrawable();
          // On the bitmap's paint, not the view: a view's alpha would draw the full screen through an offscreen buffer.
-@@ -2048,6 +3742,26 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -2048,6 +3752,26 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
          scrim.setVisibility(View.VISIBLE);
      }
  
@@ -24394,7 +24485,7 @@ index 4ecee61b..21b25df2 100644
      /**
       * Darkens the side the shelf's text is on and the lower part of the screen, so the name, the dock and
       * the grid stay readable over the artwork. One small bitmap stretched over the screen, like the glow.
-@@ -2057,7 +3771,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -2057,7 +3781,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
          Bitmap bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
          Canvas canvas = new Canvas(bmp);
          boolean rtl = getResources().getBoolean(R.bool.rtl_menu_bar);
@@ -24403,7 +24494,7 @@ index 4ecee61b..21b25df2 100644
          paint.setShader(new LinearGradient(rtl ? w : 0, 0, rtl ? 0 : w, 0,
                  new int[]{0xD1060406, 0x59060406, 0x00060406}, new float[]{0f, 0.42f, 0.7f}, Shader.TileMode.CLAMP));
          canvas.drawRect(0, 0, w, h, paint);
-@@ -2065,48 +3779,149 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -2065,48 +3789,149 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                  new int[]{0x00060406, 0x00060406, 0xDB060406, 0xFF060406}, new float[]{0f, 0.28f, 0.58f, 0.76f},
                  Shader.TileMode.CLAMP));
          canvas.drawRect(0, 0, w, h, paint);
@@ -24520,8 +24611,9 @@ index 4ecee61b..21b25df2 100644
 +                    .setUpdateListener(va -> invalidateDockTintSmooth(false))
 +                    .withEndAction(() -> invalidateDockTintSmooth(true)).start();
 +        }
-+    }
-+
+     }
+ 
+-    /** "Last opened yesterday, 9:40 PM", the time in white; nothing (but the same height) when it was never seen. */
 +    /**
 +     * Ultra-cheap (~0.08 ms) frame-by-frame repaint of the Dock's ambient color & heroArt wash during
 +     * folder/app focus glides — never touches DockBackdropView's GPU-cached AGSL rim or RecyclerView!
@@ -24549,9 +24641,8 @@ index 4ecee61b..21b25df2 100644
 +                grid.invalidate();
 +            }
 +        }
-     }
- 
--    /** "Last opened yesterday, 9:40 PM", the time in white; nothing (but the same height) when it was never seen. */
++    }
++
 +    /** "Last opened yesterday, 9:40 PM", the time in white; for folders, the app count. */
      private void updateHeroMeta(int position) {
 +        AppAdapter.Entry folder = adapter.folderAt(position);
@@ -24568,7 +24659,7 @@ index 4ecee61b..21b25df2 100644
              return;
          }
          String rel = LastOpened.describe(this, when);
-@@ -2122,28 +3937,111 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -2122,28 +3947,111 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
      private void updateHeroDots(int position) {
          if (!heroDotsShown) return;
          int count = Math.min(adapter.dockFilled(), COLUMNS);
@@ -24698,7 +24789,7 @@ index 4ecee61b..21b25df2 100644
              }
          }
      }
-@@ -2156,6 +4054,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -2156,6 +4064,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
       * so changing apps neither repaints it on the CPU (about 11 ms) nor uploads it again.
       */
      private void setAmbient(int color) {
@@ -24709,7 +24800,7 @@ index 4ecee61b..21b25df2 100644
          if (color == ambientColor && ambient.getBackground() != null) return;
          ambientColor = color;
          BitmapDrawable glow = (BitmapDrawable) ambient.getBackground();
-@@ -2164,7 +4066,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -2164,7 +4076,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
              int h = 270;
              Bitmap bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
              Canvas canvas = new Canvas(bmp);
@@ -24718,7 +24809,7 @@ index 4ecee61b..21b25df2 100644
              if (cinematic) {
                  // Higher and stronger, from the corner away from the shelf's text: the app's colour floods
                  // the top of the screen over its artwork, and the scrim keeps the text side dark.
-@@ -2195,26 +4097,65 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -2195,26 +4107,65 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                          Shader.TileMode.CLAMP));
              }
              canvas.drawRect(0, 0, w, h, paint);
@@ -24790,7 +24881,7 @@ index 4ecee61b..21b25df2 100644
          ambientAnimator.start();
      }
  
-@@ -2225,6 +4166,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -2225,6 +4176,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
          }
      }
  
@@ -24801,7 +24892,7 @@ index 4ecee61b..21b25df2 100644
      /**
       * Grid tiles (every tile with dock_row false): the glow behind the grid takes the focused tile's colour; the big
       * name above the dock does not show (every grid tile has its name underneath).
-@@ -2233,17 +4178,38 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -2233,17 +4188,38 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
          int color = adapter.ambientColorAt(position);
          stopAmbientAnimation();
          hero.animate().cancel();
@@ -24842,7 +24933,7 @@ index 4ecee61b..21b25df2 100644
          if (color == ambientColor && ambient.getBackground() != null) {
              ambient.animate().alpha(1f).setDuration(300).start();
              return;
-@@ -2264,23 +4230,30 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -2264,23 +4240,30 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
          if (!heroShown) return;
          stopAmbientAnimation();
          hero.animate().cancel();
@@ -24874,7 +24965,7 @@ index 4ecee61b..21b25df2 100644
          glass.animate().cancel();
          if (animations && !reducedMotion) glass.animate().alpha(0f).setDuration(160).start();
          else glass.setAlpha(0f);
-@@ -2296,22 +4269,21 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -2296,22 +4279,21 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
      private void startStats() {
          if (statsThread != null) return;
          stats.setVisibility(View.VISIBLE);
@@ -24903,7 +24994,7 @@ index 4ecee61b..21b25df2 100644
                  });
                  if (statsBg == bg) bg.postDelayed(this, STATS_MS);
              }
-@@ -2335,8 +4307,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -2335,8 +4317,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
          line.append(part);
      }
  
@@ -24914,7 +25005,7 @@ index 4ecee61b..21b25df2 100644
          // cpu < 0 on the first call after a resume (needs two samples to compute a delta).
          // The 200 ms wait that used to force a second sample here landed in the system draw-burst,
          // producing a falsely high figure (77–99 %) on an idle device (#4545). The line already
-@@ -2354,37 +4326,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -2354,37 +4336,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
          return StatsText.forLocale(line.toString(), getResources().getConfiguration().getLocales().get(0));
      }
  
@@ -24955,7 +25046,7 @@ index 4ecee61b..21b25df2 100644
       */
      static long[] parseProcStatLine(String s, long totalPrev, long idlePrev) {
          String[] t = s.trim().split("\\s+");
-@@ -2407,40 +4352,69 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -2407,40 +4362,69 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
          }
      }
  
@@ -25054,7 +25145,7 @@ index 4ecee61b..21b25df2 100644
      }
  
      /** RAM usage as {used, total} in MB (MemInfo.usedOfTotalMb); null when /proc/meminfo cannot be read. */
-@@ -2521,7 +4495,6 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -2521,7 +4505,6 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
  
      @Override public void onLibraryFocused() {
          libraryFocusPending = false;
@@ -25062,7 +25153,7 @@ index 4ecee61b..21b25df2 100644
          hideHero();
      }
  
-@@ -2606,7 +4579,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -2606,7 +4589,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
          int n = bar.getChildCount();
          for (int k = 0; k < n; k++) {
              View button = bar.getChildAt(rtl ? n - 1 - k : k);
@@ -25071,7 +25162,7 @@ index 4ecee61b..21b25df2 100644
          }
          return findViewById(R.id.btnSettings);
      }
-@@ -2680,7 +4653,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -2680,7 +4663,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
          if (!animations) {
              grid.scrollToPosition(position);
              grid.post(() -> {
@@ -25080,7 +25171,7 @@ index 4ecee61b..21b25df2 100644
                  RecyclerView.ViewHolder footer = grid.findViewHolderForAdapterPosition(adapter.appCount());
                  if (footer != null && adapter.isLibraryAt(adapter.appCount())
                          && footer.itemView.findViewById(R.id.btnLibrary).requestFocus()) libraryFocusPending = false;
-@@ -2744,7 +4717,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -2744,7 +4727,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                  if (pendingFocusScroll != this) return;
                  pendingFocusScroll = null;
                  RecyclerView.ViewHolder h = rv.findViewHolderForAdapterPosition(pos);
@@ -25091,7 +25182,7 @@ index 4ecee61b..21b25df2 100644
                  if (target != null) target.requestFocus();
              }
          };
-@@ -3017,10 +4992,19 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -3017,10 +5002,19 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
              }
          } catch (Exception ignored) {
          }
@@ -25113,7 +25204,7 @@ index 4ecee61b..21b25df2 100644
              // Network name, then the green lock-and-VPN (or red "VPN off") capsule drawn in place of the word.
              String badge = getString(vpn ? R.string.vpn : R.string.vpn_off);
              VpnBadge span = new VpnBadge(vpn ? getDrawable(R.drawable.ic_lock) : null, density);
-@@ -3048,10 +5032,6 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -3048,10 +5042,6 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
          } else if (!TextUtils.equals(btnWifi.getText(), text)) {
              btnWifi.setText(text);
          }
@@ -25124,7 +25215,7 @@ index 4ecee61b..21b25df2 100644
          if (festive && lamp != null) {
              if (online && flame == 0) flame = 3;   // online some other way (cellular, USB tethering)
              lamp.setSteady(steady);
-@@ -3061,10 +5041,24 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -3061,10 +5051,24 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                  wifiIcon = icon;
                  btnWifi.setCompoundDrawablesRelativeWithIntrinsicBounds(icon, 0, 0, 0);
              }
@@ -25153,7 +25244,7 @@ index 4ecee61b..21b25df2 100644
                  btnWifi.setCompoundDrawableTintList(tint);
              }
          }
-@@ -3085,10 +5079,6 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -3085,10 +5089,6 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
      private ColorStateList wifiNoInternetTint, wifiOfflineTint;
      /** The app library button in the top bar (library_button). */
      private View btnLibraryTop;
@@ -25164,7 +25255,7 @@ index 4ecee61b..21b25df2 100644
  
      /** Turns a labelled top pill into the round TopButtonIcon shape: no text, the icon centred by even padding. */
      private void makeIconOnly(TextView pill) {
-@@ -3204,7 +5194,6 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -3204,7 +5204,6 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
              return;
          }
          onLibraryRequested();
@@ -25172,7 +25263,7 @@ index 4ecee61b..21b25df2 100644
      }
  
      /** vpn_pill: the pill outlined in green with a lock while a VPN is up, outlined in red "VPN off" while it is not;
-@@ -3221,23 +5210,27 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -3221,23 +5220,27 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
          if (state != vpnPillState) {
              vpnPillState = state;
              boolean up = state == VpnBadge.PILL_UP;
@@ -25207,7 +25298,7 @@ index 4ecee61b..21b25df2 100644
              btnVpn.setCompoundDrawablesRelativeWithIntrinsicBounds(up ? R.drawable.ic_lock : 0, 0, 0, 0);
              btnVpn.setCompoundDrawableTintList(ink);
          }
-@@ -3252,6 +5245,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -3252,6 +5255,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
  
      /** Hides the Inputs pill when it would have nothing to list: streaming boxes have no HDMI-in, AV or tuner. */
      private void updateInputsButton() {
@@ -25215,7 +25306,7 @@ index 4ecee61b..21b25df2 100644
          if (!showInputsPill) {
              btnInputs.setVisibility(View.GONE);
              return;
-@@ -3350,7 +5344,27 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -3350,7 +5354,27 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
          }
      }
  
@@ -25243,7 +25334,7 @@ index 4ecee61b..21b25df2 100644
          i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
          try {
              startActivity(i);
-@@ -3583,10 +5597,24 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -3583,10 +5607,24 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
              more.setOnClickListener(v -> {
                  for (View f : folded) f.setVisibility(View.VISIBLE);
                  rows.removeView(more);
@@ -25268,7 +25359,7 @@ index 4ecee61b..21b25df2 100644
              rows.addView(more);
          }
          // Coocaa OS registers nothing with TvInputManager; com.skyworth.tv lists its sources instead.
-@@ -3636,20 +5664,19 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -3636,20 +5674,19 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
              addInputRow(rows, popup, R.drawable.ic_livetv, getString(R.string.live_tv), -1, () -> open(liveTvIntent));
          }
          if (rows.getChildCount() == 0) {
@@ -25293,7 +25384,7 @@ index 4ecee61b..21b25df2 100644
      }
  
      private static void fold(View view, List<View> folded) {
-@@ -3657,33 +5684,106 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -3657,33 +5694,106 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
          folded.add(view);
      }
  
@@ -25411,7 +25502,7 @@ index 4ecee61b..21b25df2 100644
          LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (int) density);
          int m = (int) (6 * density), h = (int) (12 * density);
          lp.setMargins(h, m, h, m);
-@@ -3693,6 +5793,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -3693,6 +5803,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
  
      private View addInputRow(LinearLayout rows, PopupWindow popup, int iconRes, String title, int state, Runnable action) {
          View row = getLayoutInflater().inflate(R.layout.item_input, rows, false);
@@ -25419,7 +25510,7 @@ index 4ecee61b..21b25df2 100644
          ((ImageView) row.findViewById(R.id.icon)).setImageResource(iconRes);
          ((TextView) row.findViewById(R.id.title)).setText(title);
          TextView status = row.findViewById(R.id.status);
-@@ -3713,6 +5814,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -3713,6 +5824,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
              popup.dismiss();
              action.run();
          });
@@ -25428,7 +25519,7 @@ index 4ecee61b..21b25df2 100644
          rows.addView(row);
          return row;
      }
-@@ -3726,7 +5829,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -3726,7 +5839,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
          LinearLayout rows = panel.findViewById(R.id.rows);
          PopupWindow popup = glassPopup(panel, (int) (220 * density));
          // Inputs opens its own list once this one has closed.
@@ -25440,7 +25531,7 @@ index 4ecee61b..21b25df2 100644
          addInputRow(rows, popup, R.drawable.ic_wifi, getString(R.string.quick_network), -1, this::openNetworkPill);
          CharSequence network = wifiIconOnly ? btnWifi.getContentDescription() : btnWifi.getText();
          if (!TextUtils.isEmpty(network)) {
-@@ -3736,16 +5842,18 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -3736,16 +5852,18 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
          }
          addInputRow(rows, popup, R.drawable.ic_swap_vert, getString(R.string.reorder), -1, this::toggleReorder);
          if (launcherSettingsButton) {
@@ -25463,7 +25554,7 @@ index 4ecee61b..21b25df2 100644
      }
  
      /** The header opens launcher settings directly; hold OK keeps the extra home actions available. */
-@@ -3754,8 +5862,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -3754,8 +5872,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
          View panel = getLayoutInflater().inflate(R.layout.popup_inputs, root, false);
          LinearLayout rows = panel.findViewById(R.id.rows);
          PopupWindow popup = glassPopup(panel, (int) (200 * density));
@@ -25476,7 +25567,7 @@ index 4ecee61b..21b25df2 100644
          // Firmware that ships its own settings app next to the AOSP one (Xiaomi China is one): the
          // vendor app holds pages the AOSP settings has no row for, such as Account & Security with
          // the ADB switch. Offered here only while one of them is installed.
-@@ -3765,17 +5875,20 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -3765,17 +5885,20 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                  if (vendor != null) open(vendor);
              });
          }
@@ -25500,7 +25591,7 @@ index 4ecee61b..21b25df2 100644
      }
  
      /** A tile configured with launch_actions "input:<id>" (config.xml): switch to that TV input directly,
-@@ -3815,7 +5928,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -3815,7 +5938,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
              if (event.getRepeatCount() == 0) {
                  holdOkFired = false;
                  handler.removeCallbacks(holdOkTimer);
@@ -25510,7 +25601,7 @@ index 4ecee61b..21b25df2 100644
                  holdOkKey = holdOkPosition < 0 || holdOkPosition >= adapter.appCount() ? null : adapter.keyAt(holdOkPosition);
                  if (holdOkKey == null) {
                      holdOkDown = -1;
-@@ -3872,58 +5986,737 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -3872,58 +5996,737 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
          onTileLongPress(position, card);
      }
  
@@ -26284,7 +26375,7 @@ index 4ecee61b..21b25df2 100644
          row.findViewById(R.id.icon).setVisibility(View.GONE);
          row.findViewById(R.id.dot).setVisibility(View.GONE);
          row.findViewById(R.id.status).setVisibility(View.GONE);
-@@ -3932,6 +6725,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -3932,6 +6735,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
              popup.dismiss();
              action.run();
          });
@@ -26293,7 +26384,7 @@ index 4ecee61b..21b25df2 100644
          // The OK-up after opening the menu must not activate its first row.
          final boolean[] pressed = {false};
          row.setOnKeyListener((v, code, event) -> {
-@@ -3971,6 +6766,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -3971,6 +6776,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
          if (card == null) return;
  
          View panel = getLayoutInflater().inflate(R.layout.dialog_card_prompt, root, false);
@@ -26301,7 +26392,7 @@ index 4ecee61b..21b25df2 100644
          boolean rtl = getResources().getBoolean(R.bool.rtl_menu_bar);
          if (rtl) panel.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
          ((TextView) panel.findViewById(R.id.title)).setText(getString(R.string.card_prompt_title, card.appLabel));
-@@ -3986,6 +6782,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -3986,6 +6792,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                  getString(R.string.card_prompt_identity, card.pkg, Cards.shortDigest(card.digest)));
          TextView keep = panel.findViewById(R.id.btnKeep);
          TextView show = panel.findViewById(R.id.btnShow);
@@ -26311,7 +26402,7 @@ index 4ecee61b..21b25df2 100644
          if (rtl) {
              LinearLayout buttons = (LinearLayout) keep.getParent();
              buttons.removeAllViews();
-@@ -3999,29 +6798,68 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -3999,29 +6808,68 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
  
          final Dialog dialog = new Dialog(this);
          dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
@@ -26388,7 +26479,7 @@ index 4ecee61b..21b25df2 100644
          });
          // Left and Right move between the two buttons; Up and Down stay put; the ends don't wrap.
          View.OnKeyListener keys = (v, keyCode, event) -> {
-@@ -4035,8 +6873,25 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -4035,8 +6883,25 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
          keep.setOnKeyListener(keys);
          show.setOnKeyListener(keys);
          cardPrompt = dialog;
@@ -26416,7 +26507,7 @@ index 4ecee61b..21b25df2 100644
      }
  
      /** Writes the owner's decision and rebuilds the tiles; focus is left where it is. */
-@@ -4068,6 +6923,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -4068,6 +6933,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
              panel.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
          LinearLayout rows = panel.findViewById(R.id.rows);
          final PopupWindow popup = glassPopup(panel, (int) (400 * density));
@@ -26424,7 +26515,7 @@ index 4ecee61b..21b25df2 100644
          List<Cards.Card> listed = new ArrayList<>(cards);
          Collections.sort(listed, Cards::byLabel);
          for (Cards.Card card : listed) {
-@@ -4095,6 +6951,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -4095,6 +6961,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                  updateCardStates(rows);
                  return null;
              }, null));
@@ -26432,7 +26523,7 @@ index 4ecee61b..21b25df2 100644
              rows.addView(row);
          }
          updateCardStates(rows);
-@@ -4103,11 +6960,17 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+@@ -4103,11 +6970,17 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
          int[] at = new int[2];
          anchor.getLocationInWindow(at);
          int room = root.getHeight() - (at[1] + anchor.getHeight()) - (int) (34 * density);
@@ -39897,6 +39988,150 @@ index 00000000..ad9b8eba
 +        @Nullable String intentUri;
 +    }
 +}
+diff --git a/launcher/app/src/main/java/com/gathin/tvhome/WillflixHighlights.java b/launcher/app/src/main/java/com/gathin/tvhome/WillflixHighlights.java
+new file mode 100644
+index 00000000..02f6e0f3
+--- /dev/null
++++ b/launcher/app/src/main/java/com/gathin/tvhome/WillflixHighlights.java
+@@ -0,0 +1,138 @@
++package com.gathin.tvhome;
++
++import android.app.Activity;
++import android.content.Intent;
++import android.database.ContentObserver;
++import android.database.Cursor;
++import android.graphics.Bitmap;
++import android.graphics.Color;
++import android.graphics.drawable.GradientDrawable;
++import android.net.Uri;
++import android.os.Handler;
++import android.os.Looper;
++import android.text.TextUtils;
++import android.view.Gravity;
++import android.view.KeyEvent;
++import android.view.View;
++import android.view.ViewGroup;
++import android.widget.FrameLayout;
++import android.widget.ImageView;
++import android.widget.LinearLayout;
++import android.widget.TextView;
++import android.widget.Toast;
++import androidx.recyclerview.widget.RecyclerView;
++import java.util.ArrayList;
++import java.util.List;
++import java.util.concurrent.ExecutorService;
++import java.util.concurrent.Executors;
++
++/** Private-build integration. Reads signed, local IPC snapshots; no account credentials or API polling. */
++final class WillflixHighlights extends FrameLayout {
++    private static final Uri FEED=Uri.parse("content://com.willyanlz.willflixtv.featured/featured");
++    private static final String APP="com.willyanlz.willflixtv";
++    private final Activity activity;
++    private final RecyclerView grid;
++    private final View continueRow;
++    private final Handler main=new Handler(Looper.getMainLooper());
++    private final ExecutorService io=Executors.newSingleThreadExecutor();
++    private final java.util.concurrent.ThreadPoolExecutor artIo=new java.util.concurrent.ThreadPoolExecutor(1,1,0,java.util.concurrent.TimeUnit.SECONDS,new java.util.concurrent.ArrayBlockingQueue<>(2),new java.util.concurrent.ThreadPoolExecutor.DiscardOldestPolicy());
++    private final ImageView image;
++    private final TextView title,description;
++    private final android.util.LruCache<String,Bitmap> artwork=new android.util.LruCache<String,Bitmap>(8*1024*1024){protected int sizeOf(String key,Bitmap bitmap){return bitmap.getByteCount();}};
++    private final List<Highlight> entries=new ArrayList<>();
++    private volatile boolean active;
++    private volatile int revision;
++    private volatile String wantedArtUrl;
++    private int index;
++    private boolean hiddenShelf;
++    private int previousShelfVisibility;
++    private final Runnable rotate=new Runnable(){public void run(){if(!active)return;if(!hasFocus()&&entries.size()>1){index=(index+1)%entries.size();bind();}main.postDelayed(this,12000);}};
++    private final Runnable refresh=this::load;
++    private final ContentObserver observer=new ContentObserver(main){public void onChange(boolean selfChange){if(active){main.removeCallbacks(refresh);main.postDelayed(refresh,300);}}};
++    private static final class Highlight {
++        String title,description,image,fallback,intent;
++    }
++    WillflixHighlights(Activity activity,RecyclerView grid,View continueRow,boolean reducedMotion){
++        super(activity);this.activity=activity;this.grid=grid;this.continueRow=continueRow;
++        setVisibility(GONE);setFocusable(true);setClickable(true);setId(R.id.willflix_highlights);setClipToOutline(true);
++        GradientDrawable background=new GradientDrawable();background.setColor(0xff171923);background.setCornerRadius(dp(14));setBackground(background);
++        image=new ImageView(activity);image.setScaleType(ImageView.ScaleType.CENTER_CROP);addView(image,new LayoutParams(-1,-1));
++        View scrim=new View(activity);scrim.setBackground(new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,new int[]{0xf0080b12,0xdd080b12,0x33080b12}));addView(scrim,new LayoutParams(-1,-1));
++        LinearLayout copy=new LinearLayout(activity);copy.setOrientation(LinearLayout.VERTICAL);copy.setGravity(Gravity.CENTER_VERTICAL);copy.setPadding(dp(18),dp(5),dp(18),dp(5));
++        title=label(22,Color.WHITE);title.setMaxLines(1);title.setEllipsize(TextUtils.TruncateAt.END);
++        description=label(12,0xffeeeeee);description.setMaxLines(2);description.setEllipsize(TextUtils.TruncateAt.END);
++        copy.addView(title);copy.addView(description);
++        LinearLayout action=new LinearLayout(activity);action.setGravity(Gravity.CENTER_VERTICAL);
++        ImageView play=new ImageView(activity);play.setImageResource(R.drawable.ic_media_play);action.addView(play,new LinearLayout.LayoutParams(dp(20),dp(20)));
++        TextView actionLabel=label(12,Color.WHITE);actionLabel.setText(R.string.fs_willflix_open);action.addView(actionLabel,new LinearLayout.LayoutParams(-2,-2));
++        copy.addView(action,new LinearLayout.LayoutParams(-1,dp(24)));addView(copy,new LayoutParams(-1,-1));
++        Motion.attachPillFocus(this,1.015f,1f,getResources().getDisplayMetrics().density,reducedMotion);FocusRingController.configure(this,1.015f,1f,14f,0);UiClickSound.attachFocusSound(this);
++        setOnClickListener(v->open());
++        grid.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob)->geometry());
++        grid.addOnScrollListener(new RecyclerView.OnScrollListener(){public void onScrolled(RecyclerView view,int x,int y){geometry();}});
++    }
++    private int dp(int value){return Math.round(value*getResources().getDisplayMetrics().density);}
++    private TextView label(int size,int color){TextView view=new TextView(activity);view.setTextSize(size);view.setTextColor(color);view.setTypeface(UiFont.family(activity,"sans-serif-medium",R.string.font_medium));return view;}
++    void start(){
++        stop();if(!FeaturePrefs.isWillflixHighlightsEnabled(activity)){entries.clear();geometry();return;}
++        active=true;
++        try{activity.getContentResolver().registerContentObserver(FEED,true,observer);}catch(SecurityException ignored){}
++        load();main.postDelayed(rotate,12000);
++    }
++    void stop(){active=false;revision++;main.removeCallbacksAndMessages(null);artIo.getQueue().clear();try{activity.getContentResolver().unregisterContentObserver(observer);}catch(RuntimeException ignored){}}
++    void close(){stop();io.shutdownNow();artIo.shutdownNow();artwork.evictAll();}
++    private void load(){
++        int request=++revision;
++        io.execute(()->{List<Highlight> result=new ArrayList<>();try(Cursor cursor=activity.getContentResolver().query(FEED,new String[]{"title","description","poster","backdrop","intent_uri"},null,null,null)){
++            if(cursor!=null)while(cursor.moveToNext()&&result.size()<10){Highlight item=new Highlight();item.title=cursor.getString(0);item.description=cursor.getString(1);item.fallback=cursor.getString(2);item.image=cursor.getString(3);item.intent=cursor.getString(4);result.add(item);}
++        }catch(RuntimeException ignored){}
++            main.post(()->{if(active&&request==revision){entries.clear();entries.addAll(result);index=0;bind();geometry();}});
++        });
++    }
++    private void bind(){
++        if(entries.isEmpty()){image.setImageDrawable(null);return;}
++        Highlight item=entries.get(index);title.setText(item.title);description.setText(item.description==null?"":item.description.replaceFirst("(?is)^.*?sinopse\\s*:\\s*", "").trim());setContentDescription(item.title+", "+activity.getString(R.string.fs_willflix_open));
++        String url=item.image==null||item.image.isEmpty()?item.fallback:item.image;
++        wantedArtUrl=url;image.setTag(url);Bitmap cached=url==null?null:artwork.get(url);image.setImageBitmap(cached);
++        int request=revision;
++        artIo.getQueue().clear();
++        if(cached==null)artIo.execute(()->{
++            if(!active||request!=revision||!java.util.Objects.equals(wantedArtUrl,url))return;
++            Bitmap bitmap=loadArt(url);
++            if(bitmap==null&&item.fallback!=null&&!item.fallback.equals(url))bitmap=loadArt(item.fallback);
++            if(bitmap!=null&&url!=null)artwork.put(url,bitmap);Bitmap ready=bitmap;
++            main.post(()->{if(active&&request==revision&&java.util.Objects.equals(image.getTag(),url))image.setImageBitmap(ready);});
++        });
++        Highlight next=entries.get((index+1)%entries.size());String nextUrl=next.image==null||next.image.isEmpty()?next.fallback:next.image;
++        if(nextUrl!=null&&artwork.get(nextUrl)==null)artIo.execute(()->{if(active&&request==revision){Bitmap bitmap=loadArt(nextUrl);if(bitmap!=null)artwork.put(nextUrl,bitmap);}});
++    }
++    private Bitmap loadArt(String url){if(url==null||!url.startsWith("https://"))return null;return TrendingPicksRepository.loadCachedBitmap(activity,url,Math.min(1280,getResources().getDisplayMetrics().widthPixels));}
++    private void geometry(){
++        int available=grid.getPaddingTop()-dp(12);
++        boolean show=active&&!entries.isEmpty()&&available>=dp(84)&&!grid.canScrollVertically(-1);
++        FrameLayout.LayoutParams params=(FrameLayout.LayoutParams)getLayoutParams();
++        if(params!=null){int height=Math.min(dp(140),available);if(params.height!=height||params.topMargin!=dp(5)){params.height=Math.max(0,height);params.setMargins(dp(8),dp(5),dp(8),0);setLayoutParams(params);}}
++        setVisibility(show?VISIBLE:GONE);
++        View shelf=activity.findViewById(R.id.hero);
++        if(shelf!=null){if(show){if(!hiddenShelf)previousShelfVisibility=shelf.getVisibility();shelf.setVisibility(INVISIBLE);hiddenShelf=true;}else if(hiddenShelf){shelf.setVisibility(previousShelfVisibility);hiddenShelf=false;}}
++    }
++    private void open(){
++        if(entries.isEmpty())return;
++        try{Intent intent=Intent.parseUri(entries.get(index).intent,Intent.URI_INTENT_SCHEME);if(intent.getComponent()==null||!APP.equals(intent.getComponent().getPackageName()))throw new SecurityException();intent.setPackage(APP);intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TOP|Intent.FLAG_ACTIVITY_SINGLE_TOP);activity.startActivity(intent);}
++        catch(Exception unavailable){Toast.makeText(activity,R.string.not_available,Toast.LENGTH_SHORT).show();}
++    }
++    boolean navigate(KeyEvent event,View topButtons,int columns){
++        if(!isShown()||event.getAction()!=KeyEvent.ACTION_DOWN)return false;
++        int key=event.getKeyCode();View focus=activity.getCurrentFocus();
++        if(hasFocus()){
++            if(key==KeyEvent.KEYCODE_DPAD_DOWN){grid.scrollToPosition(0);grid.post(()->{View first=grid.getLayoutManager().findViewByPosition(0);if(first!=null)first.requestFocus();});return true;}
++            if(key==KeyEvent.KEYCODE_DPAD_UP){if(continueRow!=null&&continueRow.isShown())return continueRow.requestFocus(View.FOCUS_UP);if(topButtons!=null)return topButtons.requestFocus(View.FOCUS_UP);return true;}
++            if(key==KeyEvent.KEYCODE_DPAD_LEFT||key==KeyEvent.KEYCODE_DPAD_RIGHT){index=(index+(key==KeyEvent.KEYCODE_DPAD_RIGHT?1:entries.size()-1))%entries.size();bind();return true;}
++        }
++        if(continueRow!=null&&continueRow.hasFocus()&&key==KeyEvent.KEYCODE_DPAD_DOWN)return requestFocus();
++        RecyclerView.ViewHolder holder=focus==null?null:grid.findContainingViewHolder(focus);
++        if(holder!=null&&holder.getBindingAdapterPosition()>=0&&holder.getBindingAdapterPosition()<columns&&key==KeyEvent.KEYCODE_DPAD_UP)return requestFocus();
++        if((continueRow==null||!continueRow.isShown())&&topButtons!=null&&focus!=null&&FocusRingController.isDescendantOf(focus,topButtons)&&key==KeyEvent.KEYCODE_DPAD_DOWN)return requestFocus();
++        return false;
++    }
++}
 diff --git a/launcher/app/src/main/res/anim/app_open_enter.xml b/launcher/app/src/main/res/anim/app_open_enter.xml
 index d8511838..031fcb9c 100644
 --- a/launcher/app/src/main/res/anim/app_open_enter.xml
@@ -46325,10 +46560,10 @@ xpft)E-Rf9bM4N*D{mD4Wbm?~uT)cG-q2}Ot&l|;;EZYpOh{0F&94Ou1{R;_b2R#4)
 
 diff --git a/launcher/app/src/main/res/values-ar/strings_matcher.xml b/launcher/app/src/main/res/values-ar/strings_matcher.xml
 new file mode 100644
-index 00000000..03a7a23e
+index 00000000..741cad35
 --- /dev/null
 +++ b/launcher/app/src/main/res/values-ar/strings_matcher.xml
-@@ -0,0 +1,278 @@
+@@ -0,0 +1,280 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <!-- مجلدات التطبيقات -->
@@ -46606,13 +46841,15 @@ index 00000000..03a7a23e
 +    <string name="fs_home_redirect_dialog_msg">لأجهزة التلفاز التي تمنع تغيير المشغّل الافتراضي: فعّل إمكانية الوصول ← زر الرئيسية في إعدادات التلفاز ليفتح زر الرئيسية Matcher تلقائياً.</string>
 +    <string name="fs_restore_done">تمت استعادة المشغّل الأصلي ✓</string>
 +    <string name="fs_home_watch_next">متابعة المشاهدة على الشاشة الرئيسية</string>
++    <string name="fs_willflix_highlights">مختارات Willflix</string>
++    <string name="fs_willflix_open">المشاهدة على Willflix</string>
 +</resources>
 diff --git a/launcher/app/src/main/res/values-ast/strings_matcher.xml b/launcher/app/src/main/res/values-ast/strings_matcher.xml
 new file mode 100644
-index 00000000..2e55e534
+index 00000000..c466ab9b
 --- /dev/null
 +++ b/launcher/app/src/main/res/values-ast/strings_matcher.xml
-@@ -0,0 +1,274 @@
+@@ -0,0 +1,276 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <!-- Carpetes d'aplicaciones -->
@@ -46886,13 +47123,15 @@ index 00000000..2e55e534
 +    <string name="fs_home_redirect_dialog_msg">Pa TV boxes que torguen camudar el llanzador predetermináu: activa Accesibilidá → Botón Aniciu nos Axustes de la TV pa que calcar Aniciu abra Matcher automáticamente.</string>
 +    <string name="fs_restore_done">Llanzador de fábrica restauráu ✓</string>
 +    <string name="fs_home_watch_next">Siguir viendo na pantalla principal</string>
++    <string name="fs_willflix_highlights">Destacaos de Willflix</string>
++    <string name="fs_willflix_open">Ver en Willflix</string>
 +</resources>
 diff --git a/launcher/app/src/main/res/values-b+es+419/strings_matcher.xml b/launcher/app/src/main/res/values-b+es+419/strings_matcher.xml
 new file mode 100644
-index 00000000..e9ab56a9
+index 00000000..bd7de138
 --- /dev/null
 +++ b/launcher/app/src/main/res/values-b+es+419/strings_matcher.xml
-@@ -0,0 +1,274 @@
+@@ -0,0 +1,276 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <!-- Carpetas de aplicaciones -->
@@ -47166,13 +47405,15 @@ index 00000000..e9ab56a9
 +    <string name="fs_home_redirect_dialog_msg">Para TV boxes que bloquean cambiar el launcher predeterminado: activa Accesibilidad → Botón Inicio en Configuración del TV para que al presionar Inicio se abra Matcher automáticamente.</string>
 +    <string name="fs_restore_done">Launcher de fábrica restaurado ✓</string>
 +    <string name="fs_home_watch_next">Seguir viendo en la pantalla de inicio</string>
++    <string name="fs_willflix_highlights">Destacados de Willflix</string>
++    <string name="fs_willflix_open">Ver en Willflix</string>
 +</resources>
 diff --git a/launcher/app/src/main/res/values-b+sr+Latn/strings_matcher.xml b/launcher/app/src/main/res/values-b+sr+Latn/strings_matcher.xml
 new file mode 100644
-index 00000000..159de917
+index 00000000..d5fb014d
 --- /dev/null
 +++ b/launcher/app/src/main/res/values-b+sr+Latn/strings_matcher.xml
-@@ -0,0 +1,275 @@
+@@ -0,0 +1,277 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <!-- Fascikle aplikacija -->
@@ -47447,13 +47688,15 @@ index 00000000..159de917
 +    <string name="fs_home_redirect_dialog_msg">Za TV boksove koji blokiraju promenu podrazumevanog pokretača: uključite Pristupačnost → Dugme Home u podešavanjima TV-a kako bi pritiskanje Home automatski otvaralo Matcher.</string>
 +    <string name="fs_restore_done">Fabrički pokretač vraćen ✓</string>
 +    <string name="fs_home_watch_next">Nastavi gledanje na početnom ekranu</string>
++    <string name="fs_willflix_highlights">Willflix izdvajamo</string>
++    <string name="fs_willflix_open">Gledaj na Willflixu</string>
 +</resources>
 diff --git a/launcher/app/src/main/res/values-bn/strings_matcher.xml b/launcher/app/src/main/res/values-bn/strings_matcher.xml
 new file mode 100644
-index 00000000..977755b9
+index 00000000..71dbaec2
 --- /dev/null
 +++ b/launcher/app/src/main/res/values-bn/strings_matcher.xml
-@@ -0,0 +1,274 @@
+@@ -0,0 +1,276 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <!-- অ্যাপ ফোল্ডার -->
@@ -47727,13 +47970,15 @@ index 00000000..977755b9
 +    <string name="fs_home_redirect_dialog_msg">যে টিভি বক্সগুলো ডিফল্ট লঞ্চার বদলাতে দেয় না: টিভি সেটিংসে অ্যাক্সেসিবিলিটি → হোম বোতাম চালু করুন, যাতে হোম চাপলে স্বয়ংক্রিয়ভাবে Matcher খোলে।</string>
 +    <string name="fs_restore_done">স্টক লঞ্চার পুনরুদ্ধার হয়েছে ✓</string>
 +    <string name="fs_home_watch_next">হোম স্ক্রিনে দেখা চালিয়ে যান</string>
++    <string name="fs_willflix_highlights">Willflix-এর বিশেষ আকর্ষণ</string>
++    <string name="fs_willflix_open">Willflix-এ দেখুন</string>
 +</resources>
 diff --git a/launcher/app/src/main/res/values-ca/strings_matcher.xml b/launcher/app/src/main/res/values-ca/strings_matcher.xml
 new file mode 100644
-index 00000000..1a674d9d
+index 00000000..d60364e8
 --- /dev/null
 +++ b/launcher/app/src/main/res/values-ca/strings_matcher.xml
-@@ -0,0 +1,274 @@
+@@ -0,0 +1,276 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <!-- Carpetes d'aplicacions -->
@@ -48007,13 +48252,15 @@ index 00000000..1a674d9d
 +    <string name="fs_home_redirect_dialog_msg">Per a TV boxes que impedeixen canviar el llançador predeterminat: activa Accessibilitat → Botó Inici a Configuració del TV perquè prémer Inici obri Matcher automàticament.</string>
 +    <string name="fs_restore_done">Llançador de fàbrica restaurat ✓</string>
 +    <string name="fs_home_watch_next">Continua mirant a la pantalla inicial</string>
++    <string name="fs_willflix_highlights">Destacats de Willflix</string>
++    <string name="fs_willflix_open">Mira a Willflix</string>
 +</resources>
 diff --git a/launcher/app/src/main/res/values-cs/strings_matcher.xml b/launcher/app/src/main/res/values-cs/strings_matcher.xml
 new file mode 100644
-index 00000000..2b7ca203
+index 00000000..c7d81843
 --- /dev/null
 +++ b/launcher/app/src/main/res/values-cs/strings_matcher.xml
-@@ -0,0 +1,276 @@
+@@ -0,0 +1,278 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <!-- Složky aplikací -->
@@ -48289,13 +48536,15 @@ index 00000000..2b7ca203
 +    <string name="fs_home_redirect_dialog_msg">Pro TV boxy, které blokují změnu výchozího launcheru: zapni v Nastavení TV Přístupnost → Tlačítko Domů a stisk Domů automaticky otevře Matcher.</string>
 +    <string name="fs_restore_done">Původní launcher obnoven ✓</string>
 +    <string name="fs_home_watch_next">Pokračovat ve sledování na hlavní obrazovce</string>
++    <string name="fs_willflix_highlights">Tipy Willflix</string>
++    <string name="fs_willflix_open">Sledovat ve Willflix</string>
 +</resources>
 diff --git a/launcher/app/src/main/res/values-da/strings_matcher.xml b/launcher/app/src/main/res/values-da/strings_matcher.xml
 new file mode 100644
-index 00000000..127a5e34
+index 00000000..55bf1d85
 --- /dev/null
 +++ b/launcher/app/src/main/res/values-da/strings_matcher.xml
-@@ -0,0 +1,274 @@
+@@ -0,0 +1,276 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <!-- App-mapper -->
@@ -48569,13 +48818,15 @@ index 00000000..127a5e34
 +    <string name="fs_home_redirect_dialog_msg">Til TV-bokse der blokerer skift af standardlauncher: aktivér Tilgængelighed → Home-knap i TV-indstillinger, så tryk på Home automatisk åbner Matcher.</string>
 +    <string name="fs_restore_done">Standardlauncher gendannet ✓</string>
 +    <string name="fs_home_watch_next">Se videre på startskærmen</string>
++    <string name="fs_willflix_highlights">Willflix-højdepunkter</string>
++    <string name="fs_willflix_open">Se på Willflix</string>
 +</resources>
 diff --git a/launcher/app/src/main/res/values-de/strings_matcher.xml b/launcher/app/src/main/res/values-de/strings_matcher.xml
 new file mode 100644
-index 00000000..6e302c4b
+index 00000000..c8bb4341
 --- /dev/null
 +++ b/launcher/app/src/main/res/values-de/strings_matcher.xml
-@@ -0,0 +1,274 @@
+@@ -0,0 +1,276 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <!-- App-Ordner -->
@@ -48849,13 +49100,15 @@ index 00000000..6e302c4b
 +    <string name="fs_home_redirect_dialog_msg">Für TV-Boxen, die keinen anderen Standard-Launcher zulassen: Aktiviere Bedienungshilfen → Home-Taste in den TV-Einstellungen, damit die Home-Taste automatisch Matcher öffnet.</string>
 +    <string name="fs_restore_done">Standard-Launcher wiederhergestellt ✓</string>
 +    <string name="fs_home_watch_next">Weiterschauen auf dem Startbildschirm</string>
++    <string name="fs_willflix_highlights">Willflix-Highlights</string>
++    <string name="fs_willflix_open">Auf Willflix ansehen</string>
 +</resources>
 diff --git a/launcher/app/src/main/res/values-es/strings_matcher.xml b/launcher/app/src/main/res/values-es/strings_matcher.xml
 new file mode 100644
-index 00000000..b1ed452a
+index 00000000..68934fc2
 --- /dev/null
 +++ b/launcher/app/src/main/res/values-es/strings_matcher.xml
-@@ -0,0 +1,274 @@
+@@ -0,0 +1,276 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <!-- Carpetas de aplicaciones -->
@@ -49129,13 +49382,15 @@ index 00000000..b1ed452a
 +    <string name="fs_home_redirect_dialog_msg">Para TV boxes que bloquean cambiar el lanzador predeterminado: activa Accesibilidad → Botón Inicio en Ajustes del TV para que pulsar Inicio abra Matcher automáticamente.</string>
 +    <string name="fs_restore_done">Lanzador de fábrica restaurado ✓</string>
 +    <string name="fs_home_watch_next">Seguir viendo en la pantalla de inicio</string>
++    <string name="fs_willflix_highlights">Destacados de Willflix</string>
++    <string name="fs_willflix_open">Ver en Willflix</string>
 +</resources>
 diff --git a/launcher/app/src/main/res/values-fi/strings_matcher.xml b/launcher/app/src/main/res/values-fi/strings_matcher.xml
 new file mode 100644
-index 00000000..90664350
+index 00000000..05724e54
 --- /dev/null
 +++ b/launcher/app/src/main/res/values-fi/strings_matcher.xml
-@@ -0,0 +1,274 @@
+@@ -0,0 +1,276 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <!-- Sovelluskansiot -->
@@ -49409,13 +49664,15 @@ index 00000000..90664350
 +    <string name="fs_home_redirect_dialog_msg">TV-bokseille, jotka estävät oletuskäynnistimen vaihdon: ota käyttöön Esteettömyys → Koti-painike TV:n asetuksissa, jotta Koti avaa Matcherin automaattisesti.</string>
 +    <string name="fs_restore_done">Vakiokäynnistin palautettu ✓</string>
 +    <string name="fs_home_watch_next">Jatka katselua aloitusnäytöllä</string>
++    <string name="fs_willflix_highlights">Willflix-poiminnat</string>
++    <string name="fs_willflix_open">Katso Willflixissä</string>
 +</resources>
 diff --git a/launcher/app/src/main/res/values-fr/strings_matcher.xml b/launcher/app/src/main/res/values-fr/strings_matcher.xml
 new file mode 100644
-index 00000000..9d13facd
+index 00000000..2263bbad
 --- /dev/null
 +++ b/launcher/app/src/main/res/values-fr/strings_matcher.xml
-@@ -0,0 +1,274 @@
+@@ -0,0 +1,276 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <!-- Dossiers d'applications -->
@@ -49689,13 +49946,15 @@ index 00000000..9d13facd
 +    <string name="fs_home_redirect_dialog_msg">Pour les box TV empêchant de changer de lanceur par défaut : activez Accessibilité → Bouton Accueil dans les paramètres TV pour qu\'un appui sur Accueil ouvre Matcher automatiquement.</string>
 +    <string name="fs_restore_done">Lanceur d\'origine restauré ✓</string>
 +    <string name="fs_home_watch_next">Continuer à regarder sur l’écran d’accueil</string>
++    <string name="fs_willflix_highlights">À la une sur Willflix</string>
++    <string name="fs_willflix_open">Regarder sur Willflix</string>
 +</resources>
 diff --git a/launcher/app/src/main/res/values-hu/strings_matcher.xml b/launcher/app/src/main/res/values-hu/strings_matcher.xml
 new file mode 100644
-index 00000000..7e3c2d14
+index 00000000..6faa3c02
 --- /dev/null
 +++ b/launcher/app/src/main/res/values-hu/strings_matcher.xml
-@@ -0,0 +1,274 @@
+@@ -0,0 +1,276 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <!-- App folders -->
@@ -49969,13 +50228,15 @@ index 00000000..7e3c2d14
 +    <string name="fs_home_redirect_dialog_msg">Olyan TV-boxokhoz, amelyek tiltják az alapértelmezett indító cseréjét: engedélyezd a TV beállításaiban a Kisegítő lehetőségek → Kezdőlap gomb funkciót, így a Kezdőlap gomb automatikusan a Matchert nyitja meg.</string>
 +    <string name="fs_restore_done">Gyári indító visszaállítva ✓</string>
 +    <string name="fs_home_watch_next">Nézés folytatása a kezdőképernyőn</string>
++    <string name="fs_willflix_highlights">Willflix-ajánló</string>
++    <string name="fs_willflix_open">Megtekintés a Willflixen</string>
 +</resources>
 diff --git a/launcher/app/src/main/res/values-in/strings_matcher.xml b/launcher/app/src/main/res/values-in/strings_matcher.xml
 new file mode 100644
-index 00000000..a7a071c9
+index 00000000..a39f73a4
 --- /dev/null
 +++ b/launcher/app/src/main/res/values-in/strings_matcher.xml
-@@ -0,0 +1,274 @@
+@@ -0,0 +1,276 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <!-- Folder aplikasi -->
@@ -50249,13 +50510,15 @@ index 00000000..a7a071c9
 +    <string name="fs_home_redirect_dialog_msg">Untuk TV box yang memblokir penggantian peluncur bawaan: aktifkan Aksesibilitas → Tombol Home di Setelan TV agar menekan Home otomatis membuka Matcher.</string>
 +    <string name="fs_restore_done">Peluncur bawaan dipulihkan ✓</string>
 +    <string name="fs_home_watch_next">Lanjutkan menonton di layar utama</string>
++    <string name="fs_willflix_highlights">Sorotan Willflix</string>
++    <string name="fs_willflix_open">Tonton di Willflix</string>
 +</resources>
 diff --git a/launcher/app/src/main/res/values-it/strings_matcher.xml b/launcher/app/src/main/res/values-it/strings_matcher.xml
 new file mode 100644
-index 00000000..e16c5519
+index 00000000..6a64e20d
 --- /dev/null
 +++ b/launcher/app/src/main/res/values-it/strings_matcher.xml
-@@ -0,0 +1,274 @@
+@@ -0,0 +1,276 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <!-- Cartelle delle app -->
@@ -50529,13 +50792,15 @@ index 00000000..e16c5519
 +    <string name="fs_home_redirect_dialog_msg">Per TV box che impediscono di cambiare launcher predefinito: attiva Accessibilità → Tasto Home nelle Impostazioni TV così premendo Home si aprirà Matcher automaticamente.</string>
 +    <string name="fs_restore_done">Launcher di sistema ripristinato ✓</string>
 +    <string name="fs_home_watch_next">Continua a guardare nella schermata Home</string>
++    <string name="fs_willflix_highlights">In evidenza su Willflix</string>
++    <string name="fs_willflix_open">Guarda su Willflix</string>
 +</resources>
 diff --git a/launcher/app/src/main/res/values-iw/strings_matcher.xml b/launcher/app/src/main/res/values-iw/strings_matcher.xml
 new file mode 100644
-index 00000000..2ed022b5
+index 00000000..b1c4be88
 --- /dev/null
 +++ b/launcher/app/src/main/res/values-iw/strings_matcher.xml
-@@ -0,0 +1,276 @@
+@@ -0,0 +1,278 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <!-- תיקיות אפליקציות -->
@@ -50811,13 +51076,15 @@ index 00000000..2ed022b5
 +    <string name="fs_home_redirect_dialog_msg">לסטרימרים שחוסמים שינוי משגר ברירת מחדל: הפעל נגישות ← כפתור הבית בהגדרות הטלוויזיה כדי שלחיצה על הבית תפתח את Matcher אוטומטית.</string>
 +    <string name="fs_restore_done">משגר המערכת שוחזר ✓</string>
 +    <string name="fs_home_watch_next">המשך צפייה במסך הבית</string>
++    <string name="fs_willflix_highlights">מומלצי Willflix</string>
++    <string name="fs_willflix_open">צפייה ב-Willflix</string>
 +</resources>
 diff --git a/launcher/app/src/main/res/values-ko/strings_matcher.xml b/launcher/app/src/main/res/values-ko/strings_matcher.xml
 new file mode 100644
-index 00000000..f89062be
+index 00000000..13266609
 --- /dev/null
 +++ b/launcher/app/src/main/res/values-ko/strings_matcher.xml
-@@ -0,0 +1,274 @@
+@@ -0,0 +1,276 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <!-- 앱 폴더 -->
@@ -51091,13 +51358,15 @@ index 00000000..f89062be
 +    <string name="fs_home_redirect_dialog_msg">기본 런처 변경을 막는 TV 박스용: TV 설정에서 접근성 → 홈 버튼을 켜면 홈 버튼을 누를 때 자동으로 Matcher가 열립니다.</string>
 +    <string name="fs_restore_done">기본 런처가 복원되었습니다 ✓</string>
 +    <string name="fs_home_watch_next">홈 화면에서 계속 시청</string>
++    <string name="fs_willflix_highlights">Willflix 추천</string>
++    <string name="fs_willflix_open">Willflix에서 보기</string>
 +</resources>
 diff --git a/launcher/app/src/main/res/values-nb/strings_matcher.xml b/launcher/app/src/main/res/values-nb/strings_matcher.xml
 new file mode 100644
-index 00000000..b2820af1
+index 00000000..ca4dd853
 --- /dev/null
 +++ b/launcher/app/src/main/res/values-nb/strings_matcher.xml
-@@ -0,0 +1,274 @@
+@@ -0,0 +1,276 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <!-- Appmapper -->
@@ -51371,13 +51640,15 @@ index 00000000..b2820af1
 +    <string name="fs_home_redirect_dialog_msg">For TV-bokser som blokkerer bytte av standardlauncher: aktiver Tilgjengelighet → Home-knapp i TV-innstillingene slik at Home automatisk åpner Matcher.</string>
 +    <string name="fs_restore_done">Standardlauncher gjenopprettet ✓</string>
 +    <string name="fs_home_watch_next">Fortsett å se på startskjermen</string>
++    <string name="fs_willflix_highlights">Willflix-høydepunkter</string>
++    <string name="fs_willflix_open">Se på Willflix</string>
 +</resources>
 diff --git a/launcher/app/src/main/res/values-nl/strings_matcher.xml b/launcher/app/src/main/res/values-nl/strings_matcher.xml
 new file mode 100644
-index 00000000..a89ca581
+index 00000000..5c612946
 --- /dev/null
 +++ b/launcher/app/src/main/res/values-nl/strings_matcher.xml
-@@ -0,0 +1,274 @@
+@@ -0,0 +1,276 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <!-- App-mappen -->
@@ -51651,13 +51922,15 @@ index 00000000..a89ca581
 +    <string name="fs_home_redirect_dialog_msg">Voor TV-boxen die geen andere standaard launcher toestaan: schakel Toegankelijkheid → Home-knop in bij TV-instellingen zodat Home automatisch Matcher opent.</string>
 +    <string name="fs_restore_done">Standaard launcher hersteld ✓</string>
 +    <string name="fs_home_watch_next">Verder kijken op het startscherm</string>
++    <string name="fs_willflix_highlights">Willflix-uitgelicht</string>
++    <string name="fs_willflix_open">Kijken op Willflix</string>
 +</resources>
 diff --git a/launcher/app/src/main/res/values-pl/strings_matcher.xml b/launcher/app/src/main/res/values-pl/strings_matcher.xml
 new file mode 100644
-index 00000000..f2d66ca2
+index 00000000..51b9d065
 --- /dev/null
 +++ b/launcher/app/src/main/res/values-pl/strings_matcher.xml
-@@ -0,0 +1,276 @@
+@@ -0,0 +1,278 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <!-- Foldery aplikacji -->
@@ -51933,13 +52206,15 @@ index 00000000..f2d66ca2
 +    <string name="fs_home_redirect_dialog_msg">Dla przystawek TV blokujących zmianę domyślnego launchera: włącz w Ustawieniach TV Ułatwienia dostępu → Przycisk Home, aby naciśnięcie Home automatycznie otwierało Matcher.</string>
 +    <string name="fs_restore_done">Przywrócono domyślny launcher ✓</string>
 +    <string name="fs_home_watch_next">Kontynuuj oglądanie na ekranie głównym</string>
++    <string name="fs_willflix_highlights">Polecane Willflix</string>
++    <string name="fs_willflix_open">Oglądaj w Willflix</string>
 +</resources>
 diff --git a/launcher/app/src/main/res/values-pt-rPT/strings_matcher.xml b/launcher/app/src/main/res/values-pt-rPT/strings_matcher.xml
 new file mode 100644
-index 00000000..fa204f43
+index 00000000..1f4c1ac2
 --- /dev/null
 +++ b/launcher/app/src/main/res/values-pt-rPT/strings_matcher.xml
-@@ -0,0 +1,274 @@
+@@ -0,0 +1,276 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <!-- Pastas de aplicações -->
@@ -52213,13 +52488,15 @@ index 00000000..fa204f43
 +    <string name="fs_home_redirect_dialog_msg">Para TV boxes que bloqueiam a mudança de iniciador predefinido: ative Acessibilidade → Botão Início nas Definições da TV para abrir o Matcher automaticamente.</string>
 +    <string name="fs_restore_done">Iniciador de origem restaurado ✓</string>
 +    <string name="fs_home_watch_next">Continuar a ver no ecrã inicial</string>
++    <string name="fs_willflix_highlights">Destaques do Willflix</string>
++    <string name="fs_willflix_open">Ver no Willflix</string>
 +</resources>
 diff --git a/launcher/app/src/main/res/values-pt/strings_matcher.xml b/launcher/app/src/main/res/values-pt/strings_matcher.xml
 new file mode 100644
-index 00000000..f7195d59
+index 00000000..53c6f765
 --- /dev/null
 +++ b/launcher/app/src/main/res/values-pt/strings_matcher.xml
-@@ -0,0 +1,274 @@
+@@ -0,0 +1,276 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <!-- Pastas de aplicativos -->
@@ -52493,13 +52770,15 @@ index 00000000..f7195d59
 +    <string name="fs_home_redirect_dialog_msg">Para TV boxes que bloqueiam a troca do launcher padrão: ative Acessibilidade → Botão Home nas Configurações da TV para que o botão Home abra o Matcher automaticamente.</string>
 +    <string name="fs_restore_done">Launcher padrão restaurado ✓</string>
 +    <string name="fs_home_watch_next">Continuar assistindo na tela inicial</string>
++    <string name="fs_willflix_highlights">Destaques do Willflix</string>
++    <string name="fs_willflix_open">Assistir no Willflix</string>
 +</resources>
 diff --git a/launcher/app/src/main/res/values-ru/strings_matcher.xml b/launcher/app/src/main/res/values-ru/strings_matcher.xml
 new file mode 100644
-index 00000000..dcf0b398
+index 00000000..f9acb0d5
 --- /dev/null
 +++ b/launcher/app/src/main/res/values-ru/strings_matcher.xml
-@@ -0,0 +1,276 @@
+@@ -0,0 +1,278 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <!-- Папки приложений -->
@@ -52775,6 +53054,8 @@ index 00000000..dcf0b398
 +    <string name="fs_home_redirect_dialog_msg">Для приставок, блокирующих смену лаунчера по умолчанию: включите Спец. возможности → Кнопка Home в настройках ТВ, чтобы кнопка Home автоматически открывала Matcher.</string>
 +    <string name="fs_restore_done">Штатный лаунчер восстановлен ✓</string>
 +    <string name="fs_home_watch_next">Продолжить просмотр на главном экране</string>
++    <string name="fs_willflix_highlights">Подборка Willflix</string>
++    <string name="fs_willflix_open">Смотреть в Willflix</string>
 +</resources>
 diff --git a/launcher/app/src/main/res/values-sk/strings.xml b/launcher/app/src/main/res/values-sk/strings.xml
 new file mode 100644
@@ -52899,10 +53180,10 @@ index 00000000..726e5e6d
 +</resources>
 diff --git a/launcher/app/src/main/res/values-sk/strings_matcher.xml b/launcher/app/src/main/res/values-sk/strings_matcher.xml
 new file mode 100644
-index 00000000..264dc37d
+index 00000000..aab0e9b6
 --- /dev/null
 +++ b/launcher/app/src/main/res/values-sk/strings_matcher.xml
-@@ -0,0 +1,276 @@
+@@ -0,0 +1,278 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <!-- Priečinky aplikácií -->
@@ -53178,13 +53459,15 @@ index 00000000..264dc37d
 +    <string name="fs_home_redirect_dialog_msg">Pre TV boxy, ktoré blokujú zmenu predvoleného launcheru: zapni v Nastaveniach TV Prístupnosť → Tlačidlo Domov a stlačenie Domov automaticky otvorí Matcher.</string>
 +    <string name="fs_restore_done">Pôvodný launcher obnovený ✓</string>
 +    <string name="fs_home_watch_next">Pokračovať v sledovaní na hlavnej obrazovke</string>
++    <string name="fs_willflix_highlights">Tipy Willflix</string>
++    <string name="fs_willflix_open">Sledovať vo Willflix</string>
 +</resources>
 diff --git a/launcher/app/src/main/res/values-sv/strings_matcher.xml b/launcher/app/src/main/res/values-sv/strings_matcher.xml
 new file mode 100644
-index 00000000..6cb6f754
+index 00000000..7b8e88f4
 --- /dev/null
 +++ b/launcher/app/src/main/res/values-sv/strings_matcher.xml
-@@ -0,0 +1,274 @@
+@@ -0,0 +1,276 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <!-- Appmappar -->
@@ -53458,13 +53741,15 @@ index 00000000..6cb6f754
 +    <string name="fs_home_redirect_dialog_msg">För TV-boxar som blockerar byte av standardlauncher: aktivera Tillgänglighet → Home-knapp i TV-inställningarna så öppnar Home automatiskt Matcher.</string>
 +    <string name="fs_restore_done">Standardlauncher återställd ✓</string>
 +    <string name="fs_home_watch_next">Fortsätt titta på startskärmen</string>
++    <string name="fs_willflix_highlights">Willflix-höjdpunkter</string>
++    <string name="fs_willflix_open">Titta på Willflix</string>
 +</resources>
 diff --git a/launcher/app/src/main/res/values-th/strings_matcher.xml b/launcher/app/src/main/res/values-th/strings_matcher.xml
 new file mode 100644
-index 00000000..55b13561
+index 00000000..8e0741c5
 --- /dev/null
 +++ b/launcher/app/src/main/res/values-th/strings_matcher.xml
-@@ -0,0 +1,274 @@
+@@ -0,0 +1,276 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <!-- โฟลเดอร์แอป -->
@@ -53738,13 +54023,15 @@ index 00000000..55b13561
 +    <string name="fs_home_redirect_dialog_msg">สำหรับกล่องทีวีที่ไม่อนุญาตให้เปลี่ยนหน้าจอหลักเริ่มต้น: เปิด การเข้าถึง → ปุ่มโฮม ในการตั้งค่าทีวี เพื่อให้กดปุ่มโฮมแล้วเปิด Matcher อัตโนมัติ</string>
 +    <string name="fs_restore_done">คืนค่าหน้าจอหลักเดิมแล้ว ✓</string>
 +    <string name="fs_home_watch_next">ดูต่อบนหน้าจอหลัก</string>
++    <string name="fs_willflix_highlights">ไฮไลต์ Willflix</string>
++    <string name="fs_willflix_open">รับชมบน Willflix</string>
 +</resources>
 diff --git a/launcher/app/src/main/res/values-tr/strings_matcher.xml b/launcher/app/src/main/res/values-tr/strings_matcher.xml
 new file mode 100644
-index 00000000..be7ee6e6
+index 00000000..3798d04a
 --- /dev/null
 +++ b/launcher/app/src/main/res/values-tr/strings_matcher.xml
-@@ -0,0 +1,274 @@
+@@ -0,0 +1,276 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <!-- Uygulama klasörleri -->
@@ -54018,13 +54305,15 @@ index 00000000..be7ee6e6
 +    <string name="fs_home_redirect_dialog_msg">Varsayılan başlatıcı değişikliğine izin vermeyen TV kutuları için: TV Ayarlarından Erişilebilirlik → Ana Ekran tuşu hizmetini açın; Home tuşu otomatik olarak Matcher\'ı açacaktır.</string>
 +    <string name="fs_restore_done">Stok başlatıcı geri yüklendi ✓</string>
 +    <string name="fs_home_watch_next">Ana ekranda izlemeye devam et</string>
++    <string name="fs_willflix_highlights">Willflix öne çıkanlar</string>
++    <string name="fs_willflix_open">Willflix ile izle</string>
 +</resources>
 diff --git a/launcher/app/src/main/res/values-uk/strings_matcher.xml b/launcher/app/src/main/res/values-uk/strings_matcher.xml
 new file mode 100644
-index 00000000..8e302e4c
+index 00000000..379713e6
 --- /dev/null
 +++ b/launcher/app/src/main/res/values-uk/strings_matcher.xml
-@@ -0,0 +1,276 @@
+@@ -0,0 +1,278 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <!-- Папки застосунків -->
@@ -54300,13 +54589,15 @@ index 00000000..8e302e4c
 +    <string name="fs_home_redirect_dialog_msg">Для ТВ-приставок, які блокують зміну лаунчера за замовчуванням: увімкніть Спеціальні можливості → Кнопка Home у налаштуваннях ТБ, щоб натискання Home автоматично відкривало Matcher.</string>
 +    <string name="fs_restore_done">Стандартний лаунчер відновлено ✓</string>
 +    <string name="fs_home_watch_next">Продовжити перегляд на головному екрані</string>
++    <string name="fs_willflix_highlights">Добірка Willflix</string>
++    <string name="fs_willflix_open">Дивитися у Willflix</string>
 +</resources>
 diff --git a/launcher/app/src/main/res/values-uz/strings_matcher.xml b/launcher/app/src/main/res/values-uz/strings_matcher.xml
 new file mode 100644
-index 00000000..378b45d0
+index 00000000..2881488f
 --- /dev/null
 +++ b/launcher/app/src/main/res/values-uz/strings_matcher.xml
-@@ -0,0 +1,274 @@
+@@ -0,0 +1,276 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <!-- Ilova jildlari -->
@@ -54580,13 +54871,15 @@ index 00000000..378b45d0
 +    <string name="fs_home_redirect_dialog_msg">Standart launcherni almashtirishni bloklaydigan TV-boxlar uchun: TV sozlamalarida Qulaylik → Home tugmasi xizmatini yoqing, shunda Home bosilganda Matcher avtomatik ochiladi.</string>
 +    <string name="fs_restore_done">Zavod launcheri tiklandi ✓</string>
 +    <string name="fs_home_watch_next">Bosh ekranda tomosha qilishni davom ettirish</string>
++    <string name="fs_willflix_highlights">Willflix tavsiyalari</string>
++    <string name="fs_willflix_open">Willflix orqali tomosha qilish</string>
 +</resources>
 diff --git a/launcher/app/src/main/res/values-vi/strings_matcher.xml b/launcher/app/src/main/res/values-vi/strings_matcher.xml
 new file mode 100644
-index 00000000..76e3ee19
+index 00000000..f8c4a98a
 --- /dev/null
 +++ b/launcher/app/src/main/res/values-vi/strings_matcher.xml
-@@ -0,0 +1,274 @@
+@@ -0,0 +1,276 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <!-- Thư mục ứng dụng -->
@@ -54860,13 +55153,15 @@ index 00000000..76e3ee19
 +    <string name="fs_home_redirect_dialog_msg">Dành cho TV box chặn đổi trình khởi chạy mặc định: bật Trợ năng → Nút Home trong Cài đặt TV để bấm Home tự động mở Matcher.</string>
 +    <string name="fs_restore_done">Đã khôi phục trình khởi chạy gốc ✓</string>
 +    <string name="fs_home_watch_next">Tiếp tục xem trên màn hình chính</string>
++    <string name="fs_willflix_highlights">Nổi bật trên Willflix</string>
++    <string name="fs_willflix_open">Xem trên Willflix</string>
 +</resources>
 diff --git a/launcher/app/src/main/res/values-zh-rCN/strings_matcher.xml b/launcher/app/src/main/res/values-zh-rCN/strings_matcher.xml
 new file mode 100644
-index 00000000..c9ccbcf9
+index 00000000..a55c7d40
 --- /dev/null
 +++ b/launcher/app/src/main/res/values-zh-rCN/strings_matcher.xml
-@@ -0,0 +1,274 @@
+@@ -0,0 +1,276 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <!-- 应用文件夹 -->
@@ -55140,13 +55435,15 @@ index 00000000..c9ccbcf9
 +    <string name="fs_home_redirect_dialog_msg">适用于禁止更换默认桌面的电视盒子：在电视设置中开启 无障碍 → 主页键，按主页键即可自动打开 Matcher。</string>
 +    <string name="fs_restore_done">已恢复原厂启动器 ✓</string>
 +    <string name="fs_home_watch_next">在主屏幕上继续观看</string>
++    <string name="fs_willflix_highlights">Willflix 精选</string>
++    <string name="fs_willflix_open">在 Willflix 上观看</string>
 +</resources>
 diff --git a/launcher/app/src/main/res/values-zh-rTW/strings_matcher.xml b/launcher/app/src/main/res/values-zh-rTW/strings_matcher.xml
 new file mode 100644
-index 00000000..bf92de60
+index 00000000..fb491fdf
 --- /dev/null
 +++ b/launcher/app/src/main/res/values-zh-rTW/strings_matcher.xml
-@@ -0,0 +1,274 @@
+@@ -0,0 +1,276 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <!-- 應用程式資料夾 -->
@@ -55420,6 +55717,8 @@ index 00000000..bf92de60
 +    <string name="fs_home_redirect_dialog_msg">適用於禁止更換預設桌面的電視盒：在電視設定中開啟 無障礙 → 主頁鍵，按主頁鍵即可自動開啟 Matcher。</string>
 +    <string name="fs_restore_done">已還原原廠啟動器 ✓</string>
 +    <string name="fs_home_watch_next">在主畫面繼續觀看</string>
++    <string name="fs_willflix_highlights">Willflix 精選</string>
++    <string name="fs_willflix_open">在 Willflix 上觀看</string>
 +</resources>
 diff --git a/launcher/app/src/main/res/values/config.xml b/launcher/app/src/main/res/values/config.xml
 index 6619937b..7ed05076 100644
@@ -55666,21 +55965,22 @@ index 6619937b..7ed05076 100644
      <string-array name="icon_tiles" translatable="false">
 diff --git a/launcher/app/src/main/res/values/ids.xml b/launcher/app/src/main/res/values/ids.xml
 new file mode 100644
-index 00000000..3841444d
+index 00000000..49e21721
 --- /dev/null
 +++ b/launcher/app/src/main/res/values/ids.xml
-@@ -0,0 +1,5 @@
+@@ -0,0 +1,6 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <item name="focus_ring_spec" type="id" />
 +    <item name="home_watch_next" type="id" />
++    <item name="willflix_highlights" type="id" />
 +</resources>
 diff --git a/launcher/app/src/main/res/values/strings_matcher.xml b/launcher/app/src/main/res/values/strings_matcher.xml
 new file mode 100644
-index 00000000..d27f495a
+index 00000000..9f3f7b0d
 --- /dev/null
 +++ b/launcher/app/src/main/res/values/strings_matcher.xml
-@@ -0,0 +1,279 @@
+@@ -0,0 +1,281 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <!-- Launcher brand name (shown in Android TV Apps, Default Home picker, and APK installer) -->
@@ -55959,6 +56259,8 @@ index 00000000..d27f495a
 +    <string name="fs_home_redirect_dialog_msg">For TV boxes that block changing the default launcher: enable Accessibility → Home button in TV Settings so pressing Home opens Matcher automatically.</string>
 +    <string name="fs_restore_done">Stock launcher restored ✓</string>
 +    <string name="fs_home_watch_next">Continue Watching on Home</string>
++    <string name="fs_willflix_highlights">Willflix highlights</string>
++    <string name="fs_willflix_open">Watch on Willflix</string>
 +</resources>
 diff --git a/launcher/app/src/main/res/values/styles.xml b/launcher/app/src/main/res/values/styles.xml
 index 25089128..296c9fb8 100644
