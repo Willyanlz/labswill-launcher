@@ -318,6 +318,7 @@ public final class LiquidClockView extends TextClock {
         canvas.restoreToCount(save);
     }
 
+    @android.annotation.SuppressLint("WrongCall") // Intentional text-only passes; draw() would recurse through this fallback.
     private void drawFallbackLuminous(Canvas canvas) {
         TextPaint tp = getPaint();
         Shader s = tp.getShader();

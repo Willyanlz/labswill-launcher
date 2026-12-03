@@ -59,6 +59,7 @@ final class FeaturePrefs {
     static final String KEY_AERIAL_FAVORITES_ONLY = "aerial_favorites_only";
     static final String KEY_CRASH_WATCHDOG = "crash_watchdog_enabled";
     static final String KEY_WATCH_NEXT = "watch_next_enabled";
+    static final String KEY_HOME_WATCH_NEXT = "home_watch_next";
     static final String KEY_WATCH_NEXT_OFF_PKGS = "watch_next_off_pkgs";
     static final String KEY_WATCH_NEXT_HIDDEN = "watch_next_hidden";
     static final String KEY_TMDB_KEY = "tmdb_api_key";
@@ -359,6 +360,15 @@ final class FeaturePrefs {
 
     static boolean isWatchNextEnabled(Context ctx) {
         return prefs(ctx).getBoolean(KEY_WATCH_NEXT, true);
+    }
+
+    static boolean isHomeWatchNextEnabled(Context ctx) {
+        return prefs(ctx).getBoolean(KEY_HOME_WATCH_NEXT, false);
+    }
+
+    static void setHomeWatchNextEnabled(Context ctx, boolean on) {
+        prefs(ctx).edit().putBoolean(KEY_HOME_WATCH_NEXT, on).apply();
+        bumpRevision(ctx);
     }
 
     static void setWatchNextEnabled(Context ctx, boolean on) {

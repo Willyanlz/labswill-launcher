@@ -3261,7 +3261,7 @@ final class ExpressiveGlass {
                     }
                 }
             }
-            if (useRestingCoords) {
+            if (useRestingCoords || Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
                 float rx = winOffX;
                 float ry = winOffY;
                 View cur = host;

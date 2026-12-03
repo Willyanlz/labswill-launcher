@@ -149,6 +149,7 @@ final class UiFont {
         }
     }
 
+    @androidx.annotation.RequiresApi(29) // install() only creates this factory on Android 10+.
     private static final class Factory implements LayoutInflater.Factory2 {
         /** The packages PhoneLayoutInflater tries for an unqualified tag. */
         private static final String[] PREFIXES = {"android.widget.", "android.view.", "android.webkit."};
@@ -177,6 +178,7 @@ final class UiFont {
         }
 
         /** The Outfit role behind the view's fontFamily; null when it has none or names anything else. */
+        @android.annotation.SuppressLint("ResourceType") // FONT_ATTR is an explicit platform attribute array.
         private static String roleOf(Context context, AttributeSet attrs) {
             TypedArray a = context.obtainStyledAttributes(attrs, FONT_ATTR);
             try {

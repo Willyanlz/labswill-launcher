@@ -19,6 +19,13 @@ import static org.junit.Assert.*;
  * CrashWatchdog 3-in-5-minute recovery threshold, and GitHub SelfUpdater verification.
  */
 public class NewFeaturesTest {
+    @Test public void watchNextAllowsTwentyFromOneAppAndDeduplicatesBeforeApplyingTotalLimit() {
+        List<String> input=new ArrayList<>();
+        for(int i=0;i<25;i++){input.add("same.app|"+i);input.add("same.app|"+i);}
+        List<String> selected=WatchNextRepository.limitDistinct(input,value->value);
+        assertEquals(20,selected.size());assertEquals("same.app|0",selected.get(0));assertEquals("same.app|19",selected.get(19));
+        assertTrue(WatchNextRepository.limitDistinct(Collections.<String>emptyList(),value->value).isEmpty());
+    }
 
     @Test
     public void liquidClockSlopeMapProducesValidPackedNormalsAndShadow() {

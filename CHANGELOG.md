@@ -4,6 +4,17 @@ All notable Matcher releases, with an explicit **Feature → Files Map** so user
 
 ---
 
+## Unreleased — Optional Continue Watching on Home
+
+- Continue Watching uses the 20 newest distinct entries across apps, with no per-app quota. Existing hidden items and disabled apps remain respected.
+- **Launcher Settings → Content & Discovery → Continue Watching on Home** enables an optional horizontal home rail. It defaults to off. The existing Discover section remains available.
+- The home rail observes provider changes only while Home is visible, preserves stable cards/focus, loads artwork for visible cards with two workers, and reuses the existing image cache. No polling service, new permission, or dependency is introduced.
+- D-pad links the header, home rail and app grid; OK opens the provider's playback link, and holding OK hides one entry. The provider app decides whether it needs login/profile selection.
+- Local preview builds can use `-PlauncherApplicationId=com.gathin.tvhome.preview -PlauncherLabel="Matcher Preview"` to coexist with the installed launcher. Home redirection and accessibility settings are preserved.
+- Files: `WatchNextRepository.java`, `HomeWatchNextRow.java`, `MainActivity.java`, `FeaturePrefs.java`, `LauncherFeatureSettings.java`, `ids.xml`, locale strings, overlay copy lists and build label placeholder. Compatibility checks also cover legacy rendering/font API guards.
+
+---
+
 ## `v1.2.3` — Out-of-the-Box Standalone Liquid Glass Defaults, On-TV Default Home Setup, Python 3 Scripts, Upstream Sync (`b3ba652`) & 32nd Locale (Hungarian)
 
 ### Highlights

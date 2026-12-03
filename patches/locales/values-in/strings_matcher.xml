@@ -270,4 +270,5 @@
     <string name="fs_home_redirect_dialog_title">Aktifkan Aksesibilitas Tombol Home</string>
     <string name="fs_home_redirect_dialog_msg">Untuk TV box yang memblokir penggantian peluncur bawaan: aktifkan Aksesibilitas → Tombol Home di Setelan TV agar menekan Home otomatis membuka Matcher.</string>
     <string name="fs_restore_done">Peluncur bawaan dipulihkan ✓</string>
+    <string name="fs_home_watch_next">Lanjutkan menonton di layar utama</string>
 </resources>

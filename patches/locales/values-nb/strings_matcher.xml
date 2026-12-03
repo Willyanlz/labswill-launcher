@@ -270,4 +270,5 @@
     <string name="fs_home_redirect_dialog_title">Aktiver Tilgjengelighet for Home-knapp</string>
     <string name="fs_home_redirect_dialog_msg">For TV-bokser som blokkerer bytte av standardlauncher: aktiver Tilgjengelighet → Home-knapp i TV-innstillingene slik at Home automatisk åpner Matcher.</string>
     <string name="fs_restore_done">Standardlauncher gjenopprettet ✓</string>
+    <string name="fs_home_watch_next">Fortsett å se på startskjermen</string>
 </resources>

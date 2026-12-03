@@ -182,6 +182,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
 
     private AppAdapter adapter;
     private RecyclerView grid;
+    private HomeWatchNextRow homeWatchNext;
     private FrameLayout root;
     private FrameLayout homeBackdropLayer;
     private WallpaperPlayer wallpaperPlayer;
@@ -726,6 +727,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         hiddenApps = new HashSet<>(cfg.hiddenApps);
 
         grid = findViewById(R.id.grid);
+        homeWatchNext = new HomeWatchNextRow(this, reducedMotion);
+        View gridWrapper=(View)grid.getParent();
+        LinearLayout homeLayout=(LinearLayout)gridWrapper.getParent();
+        homeLayout.addView(homeWatchNext,homeLayout.indexOfChild(gridWrapper),new LinearLayout.LayoutParams(-1,-2));
         rtlAppGrid = getResources().getBoolean(R.bool.rtl_app_grid);
         // Mirror only the app grid; the header and other locales keep their own layouts.
         // single_row: one span laid out sideways, so the same adapter, glass and dock band serve a scrolling row.
@@ -1186,6 +1191,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                     Context.RECEIVER_EXPORTED);
         } else {
             registerReceiver(packageReceiver, packageFilter);
+            //noinspection UnspecifiedRegisterReceiverFlag -- API 33+ uses the explicit flags above.
             registerReceiver(addonDismissReceiver, new IntentFilter(ExpressiveGlass.ACTION_ADDON_DISMISSING));
         }
         addonDismissReceiverRegistered = true;
@@ -1413,6 +1419,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         if (applyConfigChangesIfNeeded()) {
             return;
         }
+        if (homeWatchNext != null) homeWatchNext.start();
         String justUpdated = FeaturePrefs.consumeJustUpdatedVersion(this);
         if (justUpdated != null) {
             Toast.makeText(this, getString(R.string.launcher_updated_toast, justUpdated), Toast.LENGTH_LONG).show();
@@ -1812,6 +1819,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     @Override
     protected void onPause() {
         super.onPause();
+        if (homeWatchNext != null) homeWatchNext.stop();
         resumed = false;
         inFront = false;
         // No UP reaches a paused Home, so a vendor-key hold it saw go down would still open its app later.
@@ -1958,6 +1966,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
 
     /** Glides the shared living liquid-glass ring onto top-bar pills and footer controls when focus leaves tiles. */
     private final ViewTreeObserver.OnGlobalFocusChangeListener glassFocusListener = (oldF, newF) -> {
+        if(homeWatchNext!=null&&homeWatchNext.hasFocus()){hideGlass();return;}
         if (newF != null && newF.getId() == R.id.card) return;
         if (newF == null || newF == glass || newF == root || newF == grid
                 || newF == homeBackdropLayer || newF instanceof RecyclerView) {
@@ -2050,6 +2059,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
 
     @Override
     protected void onDestroy() {
+        if (homeWatchNext != null) homeWatchNext.stop();
         if (currentInstance == this) currentInstance = null;
         cancelHeroDotAnimations(false);
         handler.removeCallbacksAndMessages(null);
@@ -2122,6 +2132,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
         UiClickSound.onKeyEvent(this, event);
+        if(!reordering&&openPopup==null&&openFolder==null&&homeWatchNext!=null&&homeWatchNext.navigate(event,grid,COLUMNS,findViewById(R.id.topButtons)))return true;
         // A real key, not onUserInteraction: that also runs when the firmware starts Live TV over Home at power-on.
         if (event.getAction() == KeyEvent.ACTION_DOWN) {
             HomeKeyService.keyOnHome();
@@ -3261,7 +3272,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     }
 
     private void fadeOutBackdropBlurVeil(boolean clearLiveAndResumeVinyl, Runnable onHidden) {
-        if (root != null) root.setRenderEffect(null);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && root != null) root.setRenderEffect(null);
         if (backdropBlurVeilHost != null && backdropBlurVeilHost.getVisibility() == View.VISIBLE) {
             backdropBlurVeilHost.animate().cancel();
             Runnable finish = () -> {
@@ -3270,7 +3281,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                     backdropBlurVeilHost.setVisibility(View.GONE);
                     backdropBlurVeilHost.setLayerType(View.LAYER_TYPE_NONE, null);
                     if (backdropBlurVeil != null) {
-                        backdropBlurVeil.setRenderEffect(null);
+                        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)backdropBlurVeil.setRenderEffect(null);
                         backdropBlurVeil.setImageDrawable(null);
                     }
                 }

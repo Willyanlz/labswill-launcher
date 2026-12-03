@@ -28,6 +28,7 @@ android {
         targetSdk 34
         versionCode matcherVersionCode
         versionName matcherVersion
+        manifestPlaceholders = [matcherLabel: providers.gradleProperty('launcherLabel').getOrElse('@string/matcher_app_name')]
         buildConfigField "String", "MATCHER_VERSION", "\"${matcherVersion}\""
     }
 

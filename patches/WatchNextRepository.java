@@ -31,8 +31,7 @@ final class WatchNextRepository {
 
     private static final String TAG = "WatchNextRepository";
     static final String PERMISSION = "android.permission.READ_TV_LISTINGS";
-    static final int MAX_PER_APP = 2;
-    static final int MAX_ITEMS = 12;
+    static final int MAX_ITEMS = 20;
 
     private static final Set<String> CONTINUE_CHANNEL_NAMES = new HashSet<>(Arrays.asList(
             "continue watching",
@@ -129,14 +128,8 @@ final class WatchNextRepository {
         Collections.sort(raw, (a, b) -> Long.compare(b.engagedAtMs, a.engagedAtMs));
 
         List<Item> out = new ArrayList<>();
-        Map<String, Integer> perApp = new HashMap<>();
-        Set<String> dedup = new HashSet<>();
         PackageManager pm = ctx.getPackageManager();
-        for (RawRow r : raw) {
-            String dedupKey = r.pkg + "|" + (r.intentUri != null ? r.intentUri : r.title);
-            int count = perApp.containsKey(r.pkg) ? perApp.get(r.pkg) : 0;
-            if (count >= MAX_PER_APP || !dedup.add(dedupKey)) continue;
-            perApp.put(r.pkg, count + 1);
+        for (RawRow r : limitDistinct(raw, r -> r.pkg + "|" + (r.intentUri != null ? r.intentUri : r.title))) {
             out.add(new Item(
                     r.pkg,
                     r.title,
@@ -147,9 +140,20 @@ final class WatchNextRepository {
                     r.engagedAtMs,
                     r.intentUri,
                     parseSafeArtworkUri(r.thumbnail != null ? r.thumbnail : r.poster)));
-            if (out.size() >= MAX_ITEMS) break;
         }
         return out;
+    }
+
+    /** Input is already ordered by engagement. A single app may fill the whole rail. */
+    static <T> List<T> limitDistinct(List<T> rows, java.util.function.Function<T,String> identity) {
+        List<T> result = new ArrayList<>();
+        Set<String> seen = new HashSet<>();
+        for (T row : rows) {
+            if (!seen.add(identity.apply(row))) continue;
+            result.add(row);
+            if (result.size() == MAX_ITEMS) break;
+        }
+        return result;
     }
 
     @Nullable
