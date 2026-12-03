@@ -86,7 +86,6 @@ final class MediaMiniPlayerDialog {
     private final ImageView btnPlayPause;
     private final ImageView btnNext;
     private final ImageView btnOpen;
-    private final TextView multiHint;
 
     private final Map<String, Drawable> appIconCache = new HashMap<>();
     private final Map<String, String> appNameCache = new HashMap<>();
@@ -342,16 +341,6 @@ final class MediaMiniPlayerDialog {
         addControlWithGap(controls, btnNext, dp(46), dp(18));
         addControlWithGap(controls, btnOpen, dp(46), 0);
         panel.addView(controls, ctrlLp);
-
-        // 4. Footer hint shown when multiple apps are available to switch between.
-        multiHint = makeText(11.5f, 0x85FFFFFF);
-        multiHint.setText(R.string.media_switch_hint);
-        multiHint.setGravity(Gravity.CENTER);
-        multiHint.setSingleLine(true);
-        multiHint.setEllipsize(TextUtils.TruncateAt.END);
-        LinearLayout.LayoutParams hintLp = new LinearLayout.LayoutParams(-1, -2);
-        hintLp.topMargin = dp(12);
-        panel.addView(multiHint, hintLp);
 
         // Wire interactive seek bar scrubbing and D-pad navigation.
         progressBlock.setOnFocusChangeListener((v, focused) -> {
@@ -615,7 +604,6 @@ final class MediaMiniPlayerDialog {
         boolean multi = sessions.size() > 1;
         singleHeader.setVisibility(multi ? View.GONE : View.VISIBLE);
         sourcesScroll.setVisibility(multi ? View.VISIBLE : View.GONE);
-        multiHint.setVisibility(multi ? View.VISIBLE : View.GONE);
 
         if (!multi) {
             if (sourcesScroll.hasFocus()) btnPlayPause.requestFocus();
@@ -689,7 +677,7 @@ final class MediaMiniPlayerDialog {
 
             if (playing) {
                 View dot = new View(activity);
-                dot.setBackground(makeDot(0xFF34C759));
+                dot.setBackground(makeDot(ExpressiveGlass.isLightGlass() ? 0xFF15803D : 0xFF34C759));
                 LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(dp(6), dp(6));
                 dlp.leftMargin = dp(6);
                 chip.addView(dot, dlp);
@@ -797,7 +785,10 @@ final class MediaMiniPlayerDialog {
         if (singleHeader.getVisibility() == View.VISIBLE) {
             singleAppIcon.setImageDrawable(loadAppIcon(pkg));
             singleAppName.setText(appName);
-            singleStatusDot.setBackground(makeDot(playing ? 0xFF34C759 : 0x80FFFFFF));
+            boolean light = ExpressiveGlass.isLightGlass();
+            singleStatusDot.setBackground(makeDot(playing
+                    ? (light ? 0xFF15803D : 0xFF34C759)
+                    : (light ? 0x730F172A : 0x80FFFFFF)));
             singleStatusText.setText(playing ? R.string.media_playing : R.string.media_paused);
         }
 

@@ -8888,10 +8888,10 @@ index bbf8ab8..2125cb0 100644
      }
  }
 diff --git a/launcher/app/src/main/java/com/gathin/tvhome/ClockScene.java b/launcher/app/src/main/java/com/gathin/tvhome/ClockScene.java
-index 116d443..26f45c7 100644
+index 116d443..e0b1e6c 100644
 --- a/launcher/app/src/main/java/com/gathin/tvhome/ClockScene.java
 +++ b/launcher/app/src/main/java/com/gathin/tvhome/ClockScene.java
-@@ -1,156 +1,1336 @@
+@@ -1,156 +1,1368 @@
  package com.gathin.tvhome;
  
  import android.animation.ArgbEvaluator;
@@ -8899,6 +8899,7 @@ index 116d443..26f45c7 100644
  import android.content.Context;
 +import android.content.pm.ApplicationInfo;
 +import android.content.pm.PackageManager;
++import android.content.res.ColorStateList;
  import android.content.res.Resources;
  import android.graphics.Bitmap;
  import android.graphics.BitmapFactory;
@@ -9032,7 +9033,8 @@ index 116d443..26f45c7 100644
 +    private final TextView liveBadge;
 +    private final View controlsRow;
 +    private final ImageView controlsIcon;
-+    private final TextView controlsHint;
++    private boolean controlFeedbackActive;
++    private boolean lastMediaPlaying;
 +
 +    private Context appCtx;
 +    private boolean interactiveControls;
@@ -9203,8 +9205,7 @@ index 116d443..26f45c7 100644
 +    private final Runnable resetHintRunnable = new Runnable() {
 +        @Override
 +        public void run() {
-+            if (controlsIcon != null) controlsIcon.setVisibility(View.GONE);
-+            if (controlsRow != null) controlsRow.setVisibility(View.GONE);
++            applyIdleMediaStatus(lastMediaPlaying, true);
 +        }
 +    };
 +
@@ -9213,6 +9214,7 @@ index 116d443..26f45c7 100644
 +        this.rootView = root;
 +        this.appCtx = root.getContext().getApplicationContext();
 +        this.density = root.getResources().getDisplayMetrics().density;
++        ExpressiveGlass.setGlassStyle(FeaturePrefs.resolveGlassStyle(appCtx));
          content = root.findViewById(R.id.dreamContent);
 +        View rawClk = root.findViewById(R.id.dreamClock);
 +        liquidClockView = rawClk instanceof LiquidClockView ? (LiquidClockView) rawClk : null;
@@ -9265,7 +9267,6 @@ index 116d443..26f45c7 100644
 +        liveBadge = root.findViewById(R.id.dreamLiveBadge);
 +        controlsRow = root.findViewById(R.id.dreamControlsRow);
 +        controlsIcon = root.findViewById(R.id.dreamControlsIcon);
-+        controlsHint = root.findViewById(R.id.dreamControlsHint);
 +
 +        // Pre-baked 480x270 dithered white radial glow mask tinted via GPU setTint() — eliminates full-screen
 +        // 1920x1080 radial gradient evaluation on every Aerial video frame with zero 8-bit banding.
@@ -9315,9 +9316,10 @@ index 116d443..26f45c7 100644
 +        applyRoundedOutline(artFrame, dp(18));
 +        statusDotDrawable.setShape(GradientDrawable.OVAL);
 +        mediaStatusDot.setBackground(statusDotDrawable);
++        boolean lightGlass = ExpressiveGlass.isLightGlass();
 +        GradientDrawable rim = new GradientDrawable();
 +        rim.setCornerRadius(dp(18));
-+        rim.setStroke(Math.max(1, Math.round(1.1f * density)), 0x45FFFFFF);
++        rim.setStroke(Math.max(1, Math.round(1.1f * density)), lightGlass ? 0x260F172A : 0x45FFFFFF);
 +        artRim.setBackground(rim);
 +
 +        applyRoundedOutline(mediaAppIcon, dp(4));
@@ -9325,7 +9327,6 @@ index 116d443..26f45c7 100644
 +        ExpressiveGlass.markPreserveImage(artFallback);
 +        ExpressiveGlass.markPreserveImage(mediaAppIcon);
 +        applyRoundedOutline(progressTrack, dp(2));
-+        boolean lightGlass = ExpressiveGlass.isLightGlass();
 +        GradientDrawable trackBg = new GradientDrawable();
 +        trackBg.setColor(lightGlass ? 0x260F172A : 0x2EFFFFFF);
 +        trackBg.setCornerRadius(dp(2));
@@ -9496,11 +9497,8 @@ index 116d443..26f45c7 100644
 +    void useHomeWallpaper(Context ctx, boolean interactiveControls, @Nullable Config preloadedConfig) {
 +        this.appCtx = LauncherLocale.wrap(ctx.getApplicationContext());
 +        this.interactiveControls = interactiveControls;
-+        if (controlsRow != null) {
-+            controlsRow.setVisibility(View.GONE);
-+        } else if (controlsHint != null) {
-+            controlsHint.setVisibility(View.GONE);
-+        }
++        controlFeedbackActive = false;
++        if (controlsIcon != null) controlsIcon.setVisibility(View.GONE);
 +        latitude = FeaturePrefs.weatherLatitude(ctx);
 +        longitude = FeaturePrefs.weatherLongitude(ctx);
 +        weatherCity = FeaturePrefs.weatherCity(ctx);
@@ -9662,6 +9660,8 @@ index 116d443..26f45c7 100644
 +        artFrame.animate().cancel();
 +        mediaTitle.animate().cancel();
 +        mediaSubtitle.animate().cancel();
++        if (controlsRow != null) controlsRow.animate().cancel();
++        controlFeedbackActive = false;
 +        weatherGroup.animate().cancel();
 +        if (aerialLocationBox != null) aerialLocationBox.animate().cancel();
 +        if (videoView != null) videoView.animate().cancel();
@@ -10040,20 +10040,47 @@ index 116d443..26f45c7 100644
 +                            .start())
 +                    .start();
 +        }
-+        if (controlsHint != null && interactiveControls && !TextUtils.isEmpty(msg)) {
++        if (interactiveControls && !TextUtils.isEmpty(msg)) {
 +            handler.removeCallbacks(resetHintRunnable);
-+            if (controlsRow != null) controlsRow.setVisibility(View.VISIBLE);
++            controlFeedbackActive = true;
++            int primaryInk = ExpressiveGlass.adaptivePrimaryTextColor();
++            mediaStatusDot.setVisibility(View.GONE);
 +            if (controlsIcon != null) {
 +                if (iconRes != 0) {
 +                    controlsIcon.setImageResource(iconRes);
++                    controlsIcon.setImageTintList(ColorStateList.valueOf(primaryInk));
 +                    controlsIcon.setVisibility(View.VISIBLE);
 +                } else {
 +                    controlsIcon.setVisibility(View.GONE);
 +                }
 +            }
-+            controlsHint.setText(msg);
-+            controlsHint.setTextColor(Color.WHITE);
++            mediaStatusText.setText(msg);
++            mediaStatusText.setTextColor(primaryInk);
++            if (controlsRow != null) {
++                controlsRow.animate().cancel();
++                controlsRow.setAlpha(0.25f);
++                controlsRow.animate().alpha(1f).setDuration(160L)
++                        .setInterpolator(Motion.easeOutExpo()).start();
++            }
 +            handler.postDelayed(resetHintRunnable, 1500L);
++        }
++    }
++
++    private void applyIdleMediaStatus(boolean playing, boolean animate) {
++        controlFeedbackActive = false;
++        boolean lightGlass = ExpressiveGlass.isLightGlass();
++        statusDotDrawable.setColor(playing
++                ? (lightGlass ? 0xFF15803D : 0xFF34C759)
++                : (lightGlass ? 0x730F172A : 0x80FFFFFF));
++        mediaStatusDot.setVisibility(View.VISIBLE);
++        if (controlsIcon != null) controlsIcon.setVisibility(View.GONE);
++        mediaStatusText.setText(playing ? R.string.media_playing : R.string.media_paused);
++        mediaStatusText.setTextColor(ExpressiveGlass.adaptiveSecondaryTextColor());
++        if (animate && controlsRow != null) {
++            controlsRow.animate().cancel();
++            controlsRow.setAlpha(0.35f);
++            controlsRow.animate().alpha(1f).setDuration(200L)
++                    .setInterpolator(Motion.easeOutExpo()).start();
 +        }
 +    }
 +
@@ -10170,8 +10197,10 @@ index 116d443..26f45c7 100644
 +
 +        mediaAppIcon.setImageDrawable(loadAppIcon(pkg));
 +        mediaAppName.setText(appName);
-+        statusDotDrawable.setColor(playing ? 0xFF34C759 : 0x80FFFFFF);
-+        mediaStatusText.setText(playing ? R.string.media_playing : R.string.media_paused);
++        lastMediaPlaying = playing;
++        if (!controlFeedbackActive) {
++            applyIdleMediaStatus(playing, false);
++        }
 +
 +        String title = MediaSessionTracker.extractTitle(md);
 +        String subtitle = MediaSessionTracker.extractSubtitle(md);
@@ -10282,7 +10311,10 @@ index 116d443..26f45c7 100644
 +                liveBadge.setText(playing ? "\u25CF  " + appCtx.getString(R.string.media_live)
 +                        : appCtx.getString(R.string.media_paused));
 +            }
-+            liveBadge.setTextColor(playing ? 0xFF6BE88E : 0x99FFFFFF);
++            boolean lightGlass = ExpressiveGlass.isLightGlass();
++            liveBadge.setTextColor(playing
++                    ? (lightGlass ? 0xFF15803D : 0xFF6BE88E)
++                    : ExpressiveGlass.adaptiveSecondaryTextColor());
 +            liveBadge.setVisibility(View.VISIBLE);
 +        }
 +    }
@@ -10290,7 +10322,7 @@ index 116d443..26f45c7 100644
      private void loadWallpaper() {
          File file = wallpaperFile;
          int shade = wallpaperShade;
-@@ -161,22 +1341,76 @@ final class ClockScene {
+@@ -161,22 +1373,76 @@ final class ClockScene {
          new Thread(() -> {
              Bitmap bmp = decode(file, w, h);
              if (bmp == null) return;
@@ -10374,7 +10406,7 @@ index 116d443..26f45c7 100644
      private static Bitmap decode(File file, int screenW, int screenH) {
          try {
              BitmapFactory.Options options = new BitmapFactory.Options();
-@@ -203,22 +1437,18 @@ final class ClockScene {
+@@ -203,22 +1469,18 @@ final class ClockScene {
          }
      }
  
@@ -10398,7 +10430,7 @@ index 116d443..26f45c7 100644
      private List<File> playable() {
          if (moods.isEmpty()) return rotation;
          LocalDateTime now = LocalDateTime.now();
-@@ -227,43 +1457,251 @@ final class ClockScene {
+@@ -227,43 +1489,251 @@ final class ClockScene {
                  WallpaperMood.timeOfDay(now.getHour() * 60 + now.getMinute(), sun[0], sun[1]));
      }
  
@@ -24814,10 +24846,10 @@ index 299dedb..630253c 100644
                  android:layout_width="match_parent"
                  android:layout_height="match_parent"
 diff --git a/launcher/app/src/main/res/layout-iw/dream_clock.xml b/launcher/app/src/main/res/layout-iw/dream_clock.xml
-index fb4cd78..33c6da8 100644
+index fb4cd78..8125104 100644
 --- a/launcher/app/src/main/res/layout-iw/dream_clock.xml
 +++ b/launcher/app/src/main/res/layout-iw/dream_clock.xml
-@@ -1,72 +1,482 @@
+@@ -1,72 +1,476 @@
  <?xml version="1.0" encoding="utf-8"?>
 -<!-- Hebrew screensaver: right-aligned clock/date, RTL date text, LTR time numerals. -->
 +<!-- Ambient Screensaver (ClockActivity & ClockDream):
@@ -25101,6 +25133,8 @@ index fb4cd78..33c6da8 100644
 +        android:layout_height="wrap_content"
 +        android:background="@drawable/glass_panel"
 +        android:baselineAligned="false"
++        android:clipChildren="false"
++        android:clipToPadding="false"
 +        android:gravity="center_vertical"
 +        android:orientation="horizontal"
 +        android:padding="18dp"
@@ -25138,12 +25172,16 @@ index fb4cd78..33c6da8 100644
 +            android:layout_width="0dp"
 +            android:layout_height="wrap_content"
 +            android:layout_weight="1"
++            android:clipChildren="false"
++            android:clipToPadding="false"
 +            android:orientation="vertical">
 +
-+            <!-- Source app icon + name + live status dot -->
++            <!-- Source app icon + name + live status / inline control feedback -->
 +            <LinearLayout
 +                android:layout_width="match_parent"
 +                android:layout_height="wrap_content"
++                android:clipChildren="false"
++                android:clipToPadding="false"
 +                android:gravity="center_vertical"
 +                android:orientation="horizontal">
 +
@@ -25166,20 +25204,40 @@ index fb4cd78..33c6da8 100644
 +                    android:textSize="12.5sp"
 +                    android:fontFamily="@string/font_medium" />
 +
-+                <View
-+                    android:id="@+id/dreamMediaStatusDot"
-+                    android:layout_width="6dp"
-+                    android:layout_height="6dp"
-+                    android:layout_marginEnd="5dp" />
-+
-+                <TextView
-+                    android:id="@+id/dreamMediaStatusText"
++                <LinearLayout
++                    android:id="@+id/dreamControlsRow"
 +                    android:layout_width="wrap_content"
 +                    android:layout_height="wrap_content"
-+                    android:singleLine="true"
-+                    android:textColor="#B3FFFFFF"
-+                    android:textSize="11.5sp"
-+                    android:fontFamily="@string/font_medium" />
++                    android:layout_marginStart="8dp"
++                    android:clipChildren="false"
++                    android:clipToPadding="false"
++                    android:gravity="center_vertical"
++                    android:orientation="horizontal">
++
++                    <View
++                        android:id="@+id/dreamMediaStatusDot"
++                        android:layout_width="6dp"
++                        android:layout_height="6dp"
++                        android:layout_marginEnd="5dp" />
++
++                    <ImageView
++                        android:id="@+id/dreamControlsIcon"
++                        android:layout_width="12dp"
++                        android:layout_height="12dp"
++                        android:layout_marginEnd="5dp"
++                        android:scaleType="fitCenter"
++                        android:visibility="gone"
++                        android:importantForAccessibility="no" />
++
++                    <TextView
++                        android:id="@+id/dreamMediaStatusText"
++                        android:layout_width="wrap_content"
++                        android:layout_height="wrap_content"
++                        android:singleLine="true"
++                        android:textColor="#B3FFFFFF"
++                        android:textSize="11.5sp"
++                        android:fontFamily="@string/font_medium" />
++                </LinearLayout>
 +            </LinearLayout>
 +
 +            <TextView
@@ -25262,38 +25320,6 @@ index fb4cd78..33c6da8 100644
 +                android:textSize="12sp"
 +                android:fontFamily="@string/font_medium"
 +                android:visibility="gone" />
-+
-+            <!-- Whisper-subtle remote legend; flashes bright with a crisp vector icon on media key feedback -->
-+            <LinearLayout
-+                android:id="@+id/dreamControlsRow"
-+                android:layout_width="match_parent"
-+                android:layout_height="wrap_content"
-+                android:layout_marginTop="7dp"
-+                android:gravity="center_vertical"
-+                android:orientation="horizontal"
-+                android:visibility="gone">
-+
-+                <ImageView
-+                    android:id="@+id/dreamControlsIcon"
-+                    android:layout_width="13dp"
-+                    android:layout_height="13dp"
-+                    android:layout_marginEnd="6dp"
-+                    android:scaleType="fitCenter"
-+                    android:visibility="gone"
-+                    android:importantForAccessibility="no" />
-+
-+                <TextView
-+                    android:id="@+id/dreamControlsHint"
-+                    android:layout_width="0dp"
-+                    android:layout_height="wrap_content"
-+                    android:layout_weight="1"
-+                    android:ellipsize="end"
-+                    android:singleLine="true"
-+                    android:text="@string/ambient_controls_hint"
-+                    android:textColor="#78FFFFFF"
-+                    android:textSize="11sp"
-+                    android:fontFamily="@string/font_medium" />
-+            </LinearLayout>
 +        </LinearLayout>
 +    </LinearLayout>
 +
@@ -25985,7 +26011,7 @@ index bf4951d..f4a1d7d 100644
  
          <TextView
 diff --git a/launcher/app/src/main/res/layout/dream_clock.xml b/launcher/app/src/main/res/layout/dream_clock.xml
-index b059bfa..33c6da8 100644
+index b059bfa..8125104 100644
 --- a/launcher/app/src/main/res/layout/dream_clock.xml
 +++ b/launcher/app/src/main/res/layout/dream_clock.xml
 @@ -1,23 +1,61 @@
@@ -26007,11 +26033,11 @@ index b059bfa..33c6da8 100644
      <ImageView
 -        android:id="@+id/dreamAmbient"
 +        android:id="@+id/dreamWallpaper"
-         android:layout_width="match_parent"
-         android:layout_height="match_parent"
-         android:scaleType="centerCrop"
-         android:importantForAccessibility="no" />
- 
++        android:layout_width="match_parent"
++        android:layout_height="match_parent"
++        android:scaleType="centerCrop"
++        android:importantForAccessibility="no" />
++
 +    <!-- 1B. Optional Apple TV 1080p slow-motion Aerial video layer (fades in smoothly once first frame decodes). -->
 +    <TextureView
 +        android:id="@+id/dreamVideo"
@@ -26030,9 +26056,9 @@ index b059bfa..33c6da8 100644
 +    <!-- 2. Heavily blurred atmospheric wash of the active album cover when music is playing. -->
 +    <ImageView
 +        android:id="@+id/dreamArtWash"
-+        android:layout_width="match_parent"
-+        android:layout_height="match_parent"
-+        android:scaleType="centerCrop"
+         android:layout_width="match_parent"
+         android:layout_height="match_parent"
+         android:scaleType="centerCrop"
 +        android:alpha="0"
 +        android:importantForAccessibility="no" />
 +
@@ -26041,8 +26067,8 @@ index b059bfa..33c6da8 100644
 +        android:id="@+id/dreamAmbient"
 +        android:layout_width="match_parent"
 +        android:layout_height="match_parent"
-+        android:importantForAccessibility="no" />
-+
+         android:importantForAccessibility="no" />
+ 
 +    <!-- 4. Floating Clock + Date + Weather + Solar + Conditional Status Badges. -->
      <LinearLayout
          android:id="@+id/dreamContent"
@@ -26088,7 +26114,7 @@ index b059bfa..33c6da8 100644
                  android:textSize="22sp"
                  android:fontFamily="@string/font_medium"
                  android:letterSpacing="0.08"
-@@ -50,16 +93,390 @@
+@@ -50,16 +93,384 @@
          </LinearLayout>
  
          <TextClock
@@ -26256,6 +26282,8 @@ index b059bfa..33c6da8 100644
 +        android:layout_height="wrap_content"
 +        android:background="@drawable/glass_panel"
 +        android:baselineAligned="false"
++        android:clipChildren="false"
++        android:clipToPadding="false"
 +        android:gravity="center_vertical"
 +        android:orientation="horizontal"
 +        android:padding="18dp"
@@ -26293,12 +26321,16 @@ index b059bfa..33c6da8 100644
 +            android:layout_width="0dp"
 +            android:layout_height="wrap_content"
 +            android:layout_weight="1"
++            android:clipChildren="false"
++            android:clipToPadding="false"
 +            android:orientation="vertical">
 +
-+            <!-- Source app icon + name + live status dot -->
++            <!-- Source app icon + name + live status / inline control feedback -->
 +            <LinearLayout
 +                android:layout_width="match_parent"
 +                android:layout_height="wrap_content"
++                android:clipChildren="false"
++                android:clipToPadding="false"
 +                android:gravity="center_vertical"
 +                android:orientation="horizontal">
 +
@@ -26321,20 +26353,40 @@ index b059bfa..33c6da8 100644
 +                    android:textSize="12.5sp"
 +                    android:fontFamily="@string/font_medium" />
 +
-+                <View
-+                    android:id="@+id/dreamMediaStatusDot"
-+                    android:layout_width="6dp"
-+                    android:layout_height="6dp"
-+                    android:layout_marginEnd="5dp" />
-+
-+                <TextView
-+                    android:id="@+id/dreamMediaStatusText"
++                <LinearLayout
++                    android:id="@+id/dreamControlsRow"
 +                    android:layout_width="wrap_content"
 +                    android:layout_height="wrap_content"
-+                    android:singleLine="true"
-+                    android:textColor="#B3FFFFFF"
-+                    android:textSize="11.5sp"
-+                    android:fontFamily="@string/font_medium" />
++                    android:layout_marginStart="8dp"
++                    android:clipChildren="false"
++                    android:clipToPadding="false"
++                    android:gravity="center_vertical"
++                    android:orientation="horizontal">
++
++                    <View
++                        android:id="@+id/dreamMediaStatusDot"
++                        android:layout_width="6dp"
++                        android:layout_height="6dp"
++                        android:layout_marginEnd="5dp" />
++
++                    <ImageView
++                        android:id="@+id/dreamControlsIcon"
++                        android:layout_width="12dp"
++                        android:layout_height="12dp"
++                        android:layout_marginEnd="5dp"
++                        android:scaleType="fitCenter"
++                        android:visibility="gone"
++                        android:importantForAccessibility="no" />
++
++                    <TextView
++                        android:id="@+id/dreamMediaStatusText"
++                        android:layout_width="wrap_content"
++                        android:layout_height="wrap_content"
++                        android:singleLine="true"
++                        android:textColor="#B3FFFFFF"
++                        android:textSize="11.5sp"
++                        android:fontFamily="@string/font_medium" />
++                </LinearLayout>
 +            </LinearLayout>
 +
 +            <TextView
@@ -26417,38 +26469,6 @@ index b059bfa..33c6da8 100644
 +                android:textSize="12sp"
 +                android:fontFamily="@string/font_medium"
 +                android:visibility="gone" />
-+
-+            <!-- Whisper-subtle remote legend; flashes bright with a crisp vector icon on media key feedback -->
-+            <LinearLayout
-+                android:id="@+id/dreamControlsRow"
-+                android:layout_width="match_parent"
-+                android:layout_height="wrap_content"
-+                android:layout_marginTop="7dp"
-+                android:gravity="center_vertical"
-+                android:orientation="horizontal"
-+                android:visibility="gone">
-+
-+                <ImageView
-+                    android:id="@+id/dreamControlsIcon"
-+                    android:layout_width="13dp"
-+                    android:layout_height="13dp"
-+                    android:layout_marginEnd="6dp"
-+                    android:scaleType="fitCenter"
-+                    android:visibility="gone"
-+                    android:importantForAccessibility="no" />
-+
-+                <TextView
-+                    android:id="@+id/dreamControlsHint"
-+                    android:layout_width="0dp"
-+                    android:layout_height="wrap_content"
-+                    android:layout_weight="1"
-+                    android:ellipsize="end"
-+                    android:singleLine="true"
-+                    android:text="@string/ambient_controls_hint"
-+                    android:textColor="#78FFFFFF"
-+                    android:textSize="11sp"
-+                    android:fontFamily="@string/font_medium" />
-+            </LinearLayout>
 +        </LinearLayout>
 +    </LinearLayout>
 +

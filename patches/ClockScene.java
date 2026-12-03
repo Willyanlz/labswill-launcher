@@ -5,6 +5,7 @@ import android.animation.ValueAnimator;
 import android.content.Context;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
+import android.content.res.ColorStateList;
 import android.content.res.Resources;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
@@ -128,7 +129,8 @@ final class ClockScene {
     private final TextView liveBadge;
     private final View controlsRow;
     private final ImageView controlsIcon;
-    private final TextView controlsHint;
+    private boolean controlFeedbackActive;
+    private boolean lastMediaPlaying;
 
     private Context appCtx;
     private boolean interactiveControls;
@@ -290,8 +292,7 @@ final class ClockScene {
     private final Runnable resetHintRunnable = new Runnable() {
         @Override
         public void run() {
-            if (controlsIcon != null) controlsIcon.setVisibility(View.GONE);
-            if (controlsRow != null) controlsRow.setVisibility(View.GONE);
+            applyIdleMediaStatus(lastMediaPlaying, true);
         }
     };
 
@@ -300,6 +301,7 @@ final class ClockScene {
         this.rootView = root;
         this.appCtx = root.getContext().getApplicationContext();
         this.density = root.getResources().getDisplayMetrics().density;
+        ExpressiveGlass.setGlassStyle(FeaturePrefs.resolveGlassStyle(appCtx));
         content = root.findViewById(R.id.dreamContent);
         View rawClk = root.findViewById(R.id.dreamClock);
         liquidClockView = rawClk instanceof LiquidClockView ? (LiquidClockView) rawClk : null;
@@ -346,7 +348,6 @@ final class ClockScene {
         liveBadge = root.findViewById(R.id.dreamLiveBadge);
         controlsRow = root.findViewById(R.id.dreamControlsRow);
         controlsIcon = root.findViewById(R.id.dreamControlsIcon);
-        controlsHint = root.findViewById(R.id.dreamControlsHint);
 
         // Pre-baked 480x270 dithered white radial glow mask tinted via GPU setTint() — eliminates full-screen
         // 1920x1080 radial gradient evaluation on every Aerial video frame with zero 8-bit banding.
@@ -386,9 +387,10 @@ final class ClockScene {
         applyRoundedOutline(artFrame, dp(18));
         statusDotDrawable.setShape(GradientDrawable.OVAL);
         mediaStatusDot.setBackground(statusDotDrawable);
+        boolean lightGlass = ExpressiveGlass.isLightGlass();
         GradientDrawable rim = new GradientDrawable();
         rim.setCornerRadius(dp(18));
-        rim.setStroke(Math.max(1, Math.round(1.1f * density)), 0x45FFFFFF);
+        rim.setStroke(Math.max(1, Math.round(1.1f * density)), lightGlass ? 0x260F172A : 0x45FFFFFF);
         artRim.setBackground(rim);
 
         applyRoundedOutline(mediaAppIcon, dp(4));
@@ -396,7 +398,6 @@ final class ClockScene {
         ExpressiveGlass.markPreserveImage(artFallback);
         ExpressiveGlass.markPreserveImage(mediaAppIcon);
         applyRoundedOutline(progressTrack, dp(2));
-        boolean lightGlass = ExpressiveGlass.isLightGlass();
         GradientDrawable trackBg = new GradientDrawable();
         trackBg.setColor(lightGlass ? 0x260F172A : 0x2EFFFFFF);
         trackBg.setCornerRadius(dp(2));
@@ -550,11 +551,8 @@ final class ClockScene {
     void useHomeWallpaper(Context ctx, boolean interactiveControls, @Nullable Config preloadedConfig) {
         this.appCtx = LauncherLocale.wrap(ctx.getApplicationContext());
         this.interactiveControls = interactiveControls;
-        if (controlsRow != null) {
-            controlsRow.setVisibility(View.GONE);
-        } else if (controlsHint != null) {
-            controlsHint.setVisibility(View.GONE);
-        }
+        controlFeedbackActive = false;
+        if (controlsIcon != null) controlsIcon.setVisibility(View.GONE);
         latitude = FeaturePrefs.weatherLatitude(ctx);
         longitude = FeaturePrefs.weatherLongitude(ctx);
         weatherCity = FeaturePrefs.weatherCity(ctx);
@@ -706,6 +704,8 @@ final class ClockScene {
         artFrame.animate().cancel();
         mediaTitle.animate().cancel();
         mediaSubtitle.animate().cancel();
+        if (controlsRow != null) controlsRow.animate().cancel();
+        controlFeedbackActive = false;
         weatherGroup.animate().cancel();
         if (aerialLocationBox != null) aerialLocationBox.animate().cancel();
         if (videoView != null) videoView.animate().cancel();
@@ -1084,20 +1084,47 @@ final class ClockScene {
                             .start())
                     .start();
         }
-        if (controlsHint != null && interactiveControls && !TextUtils.isEmpty(msg)) {
+        if (interactiveControls && !TextUtils.isEmpty(msg)) {
             handler.removeCallbacks(resetHintRunnable);
-            if (controlsRow != null) controlsRow.setVisibility(View.VISIBLE);
+            controlFeedbackActive = true;
+            int primaryInk = ExpressiveGlass.adaptivePrimaryTextColor();
+            mediaStatusDot.setVisibility(View.GONE);
             if (controlsIcon != null) {
                 if (iconRes != 0) {
                     controlsIcon.setImageResource(iconRes);
+                    controlsIcon.setImageTintList(ColorStateList.valueOf(primaryInk));
                     controlsIcon.setVisibility(View.VISIBLE);
                 } else {
                     controlsIcon.setVisibility(View.GONE);
                 }
             }
-            controlsHint.setText(msg);
-            controlsHint.setTextColor(Color.WHITE);
+            mediaStatusText.setText(msg);
+            mediaStatusText.setTextColor(primaryInk);
+            if (controlsRow != null) {
+                controlsRow.animate().cancel();
+                controlsRow.setAlpha(0.25f);
+                controlsRow.animate().alpha(1f).setDuration(160L)
+                        .setInterpolator(Motion.easeOutExpo()).start();
+            }
             handler.postDelayed(resetHintRunnable, 1500L);
+        }
+    }
+
+    private void applyIdleMediaStatus(boolean playing, boolean animate) {
+        controlFeedbackActive = false;
+        boolean lightGlass = ExpressiveGlass.isLightGlass();
+        statusDotDrawable.setColor(playing
+                ? (lightGlass ? 0xFF15803D : 0xFF34C759)
+                : (lightGlass ? 0x730F172A : 0x80FFFFFF));
+        mediaStatusDot.setVisibility(View.VISIBLE);
+        if (controlsIcon != null) controlsIcon.setVisibility(View.GONE);
+        mediaStatusText.setText(playing ? R.string.media_playing : R.string.media_paused);
+        mediaStatusText.setTextColor(ExpressiveGlass.adaptiveSecondaryTextColor());
+        if (animate && controlsRow != null) {
+            controlsRow.animate().cancel();
+            controlsRow.setAlpha(0.35f);
+            controlsRow.animate().alpha(1f).setDuration(200L)
+                    .setInterpolator(Motion.easeOutExpo()).start();
         }
     }
 
@@ -1214,8 +1241,10 @@ final class ClockScene {
 
         mediaAppIcon.setImageDrawable(loadAppIcon(pkg));
         mediaAppName.setText(appName);
-        statusDotDrawable.setColor(playing ? 0xFF34C759 : 0x80FFFFFF);
-        mediaStatusText.setText(playing ? R.string.media_playing : R.string.media_paused);
+        lastMediaPlaying = playing;
+        if (!controlFeedbackActive) {
+            applyIdleMediaStatus(playing, false);
+        }
 
         String title = MediaSessionTracker.extractTitle(md);
         String subtitle = MediaSessionTracker.extractSubtitle(md);
@@ -1326,7 +1355,10 @@ final class ClockScene {
                 liveBadge.setText(playing ? "\u25CF  " + appCtx.getString(R.string.media_live)
                         : appCtx.getString(R.string.media_paused));
             }
-            liveBadge.setTextColor(playing ? 0xFF6BE88E : 0x99FFFFFF);
+            boolean lightGlass = ExpressiveGlass.isLightGlass();
+            liveBadge.setTextColor(playing
+                    ? (lightGlass ? 0xFF15803D : 0xFF6BE88E)
+                    : ExpressiveGlass.adaptiveSecondaryTextColor());
             liveBadge.setVisibility(View.VISIBLE);
         }
     }

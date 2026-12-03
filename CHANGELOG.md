@@ -4,6 +4,28 @@ All notable Matcher releases, with an explicit **Feature → Files Map** so user
 
 ---
 
+## `v1.2.4` — Liquid Clear GPU Drop Shadows, Screensaver Media Widget Polish & Mini-Player Cleanup
+
+### Highlights
+- **Liquid Clear Menu Title Shadow Fix (Launcher + All 8 GlassKit Add-ons):**
+  - Replaced Skia `setShadowLayer` on headings/titles (`>= 18sp` / luminous titles) on Android 12+ (API 31+) with a cached pure-black GPU `RenderEffect` drop shadow (`ColorMatrixColorFilter` → `createBlurEffect(..., DECAL)` → `createOffsetEffect` → `BlendMode.SRC_OVER`) applied after `TextView.onDraw()`. Eliminates both Skia's white-tinted shader shadow glow on launcher luminous titles and AOSP `TextView.onDraw()`'s hard four-edge clipping across launcher dialogs and all 8 GlassKit add-ons (with a crisp shader-cleared dark `setShadowLayer` fallback on Android 9–11).
+  - Added reversible 4-sided shadow-safe padding (`applyShadowSafePadding` / `restoreShadowSafePadding`) with symmetric `9dp` vertical / `8dp` horizontal padding and exact fixed-size (`lp.width`/`lp.height`) preservation so fixed-height titles (such as *App Library*) never clip or shift, and restoring original metrics verbatim when switching away from *Liquid Clear*.
+  - Added JVM unit test `liquidClearShadowSpecsAndSafeInsetsPreventEdgeClipping` in `ExpressiveGlassTest.java` (`401/401` passing).
+- **Screensaver Now Playing Card Polish (`ClockScene.java`, `dream_clock.xml`):**
+  - Merged playback control feedback (*Playing*, *Paused*, *Next track*, *Previous track* + action icon) smoothly inline into the existing top-right status slot with an alpha cross-fade, eliminating the jarring vertical card expansion/collapse snap on remote media key presses.
+  - Fixed *Frost White* (*Light Glass*) dark ink & icon contrast across all screensaver media status text, control feedback icons, status dots, live badge, and artwork rim, and ensured `ClockScene` syncs `FeaturePrefs.resolveGlassStyle()` on cold Daydream startup.
+- **Home Media Mini-Player Cleanup (`MediaMiniPlayerDialog.java`):**
+  - Removed the permanent multi-source helper footer hint when 2+ media apps are active (keeping the card compact and clean) and added *Frost White* contrast colors for playing/paused status dots.
+
+### Feature → Files Map (`v1.2.4`)
+| Feature (for Path D cherry-picking) | Files in `patches/` | Add-ons affected? |
+|---|---|---|
+| **Liquid Clear GPU `RenderEffect` Title Shadows + Fixed-Size Safe Padding** | `ExpressiveGlass.java`, `ExpressiveGlassTest.java` | Yes (all 8 `patches/addons/*/…/GlassKit.java`) |
+| **Screensaver Inline Control Feedback & Frost White Ink Contrast** | `ClockScene.java`, `dream_clock.xml` | No |
+| **Home Media Mini-Player Multi-Source Hint Removal & Frost Dots** | `MediaMiniPlayerDialog.java` | No |
+
+---
+
 ## `v1.2.3` — Out-of-the-Box Standalone Liquid Glass Defaults, On-TV Default Home Setup, Python 3 Scripts, Upstream Sync (`b3ba652`) & 32nd Locale (Hungarian)
 
 ### Highlights

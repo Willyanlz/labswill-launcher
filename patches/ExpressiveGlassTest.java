@@ -291,4 +291,41 @@ public class ExpressiveGlassTest {
         assertTrue(!FeaturePrefs.isAmbientGlowEnabled(FeaturePrefs.DOCK_GLOW_OFF));
         assertTrue(!FeaturePrefs.isHeroArtGlowEnabled(FeaturePrefs.DOCK_GLOW_OFF));
     }
+
+    @Test
+    public void liquidClearShadowSpecsAndSafeInsetsPreventEdgeClipping() {
+        float d = 2.0f;
+        float headingR = ExpressiveGlass.liquidClearShadowRadiusPx(d, true);
+        float headingDy = ExpressiveGlass.liquidClearShadowDyPx(d, true);
+        int headingColor = ExpressiveGlass.liquidClearShadowColor(true);
+        assertEquals("Heading shadow must be pure black RGB", 0, headingColor & 0x00FFFFFF);
+        assertTrue("Heading shadow alpha visible without muddiness", ((headingColor >>> 24) & 0xFF) >= 0x80);
+
+        float bodyR = ExpressiveGlass.liquidClearShadowRadiusPx(d, false);
+        float bodyDy = ExpressiveGlass.liquidClearShadowDyPx(d, false);
+        int bodyColor = ExpressiveGlass.liquidClearShadowColor(false);
+        assertEquals("Body shadow must be pure black RGB", 0, bodyColor & 0x00FFFFFF);
+        assertTrue("Heading shadow radius exceeds body radius", headingR > bodyR);
+
+        // Zero-padded modal title at 2x TV density gets >= 16px H and symmetric >= 18px top/bottom (> 3.5 * sigma)
+        int[] titleAdd = ExpressiveGlass.computeShadowSafeInsets(12, 0, 12, 0, d, headingR, headingDy, true);
+        float sigma = headingR * ExpressiveGlass.SKIA_SIGMA_FACTOR + 0.5f;
+        assertTrue("Left pad + added covers > 3.5*sigma", 12 + titleAdd[0] >= Math.ceil(3.5f * sigma));
+        assertTrue("Top pad + added covers >= 9dp", titleAdd[1] >= Math.round(9f * d));
+        assertTrue("Right pad + added covers > 3.5*sigma", 12 + titleAdd[2] >= Math.ceil(3.5f * sigma));
+        assertTrue("Bottom pad + added covers >= 9dp", titleAdd[3] >= Math.round(9f * d));
+        assertEquals("Top and bottom insets stay symmetric so centered fixed-height titles never shift", titleAdd[1], titleAdd[3]);
+
+        // Generously padded view needs zero extra padding
+        int[] noAdd = ExpressiveGlass.computeShadowSafeInsets(24, 24, 24, 24, d, headingR, headingDy, true);
+        assertEquals(0, noAdd[0]);
+        assertEquals(0, noAdd[1]);
+        assertEquals(0, noAdd[2]);
+        assertEquals(0, noAdd[3]);
+
+        // Body text safe insets are tighter than heading insets
+        int[] bodyAdd = ExpressiveGlass.computeShadowSafeInsets(0, 0, 0, 0, d, bodyR, bodyDy, false);
+        assertTrue("Body safe insets positive for zero-padded TextView", bodyAdd[0] > 0 && bodyAdd[1] > 0 && bodyAdd[3] > 0);
+        assertTrue("Body horizontal inset stays compact", bodyAdd[0] < (12 + titleAdd[0]));
+    }
 }

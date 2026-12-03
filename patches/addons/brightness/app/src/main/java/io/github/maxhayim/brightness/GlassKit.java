@@ -11,10 +11,12 @@ import android.content.res.ColorStateList;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.BitmapShader;
+import android.graphics.BlendMode;
 import android.graphics.BlurMaskFilter;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.ColorFilter;
+import android.graphics.ColorMatrixColorFilter;
 import android.graphics.LinearGradient;
 import android.graphics.Matrix;
 import android.graphics.Outline;
@@ -388,6 +390,15 @@ final class GlassKit {
         float shadowDx;
         float shadowDy;
         int shadowColor;
+        boolean padCaptured;
+        boolean shadowPadApplied;
+        boolean shadowEffectApplied;
+        int padL, padT, padR, padB;
+        int appliedAddL, appliedAddT, appliedAddR, appliedAddB;
+        int lpWidth, lpHeight;
+        boolean marginRelative;
+        int mStart, mTop, mEnd, mBottom;
+        int mLeft, mRight;
         ColorStateList imageTint;
         boolean imageHadExplicitTint;
         boolean isDivider;
@@ -1094,6 +1105,139 @@ final class GlassKit {
         if (v != null) PRESERVE_TEXT_VIEWS.put(v, Boolean.TRUE);
     }
 
+    private static RenderEffect cachedTitleShadowEffect;
+    private static int cachedTitleShadowDensityKey = -1;
+
+    private static RenderEffect liquidTitleDropShadowEffect(float density) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return null;
+        float d = density > 0f ? density : 2f;
+        int key = Math.round(d * 100f);
+        if (cachedTitleShadowEffect != null && cachedTitleShadowDensityKey == key) {
+            return cachedTitleShadowEffect;
+        }
+        float blurPx = 2.0f * d;
+        float dyPx = 0.85f * d;
+        float alphaScale = (0x9E / 255f);
+        ColorMatrixColorFilter blackFilter = new ColorMatrixColorFilter(new float[]{
+                0f, 0f, 0f, 0f, 0f,
+                0f, 0f, 0f, 0f, 0f,
+                0f, 0f, 0f, 0f, 0f,
+                0f, 0f, 0f, alphaScale, 0f
+        });
+        RenderEffect silhouette = RenderEffect.createColorFilterEffect(blackFilter);
+        RenderEffect blurred = RenderEffect.createBlurEffect(blurPx, blurPx, silhouette, Shader.TileMode.DECAL);
+        RenderEffect shadow = RenderEffect.createOffsetEffect(0f, dyPx, blurred);
+        RenderEffect original = RenderEffect.createOffsetEffect(0f, 0f);
+        RenderEffect combined = RenderEffect.createBlendModeEffect(shadow, original, BlendMode.SRC_OVER);
+        cachedTitleShadowEffect = combined;
+        cachedTitleShadowDensityKey = key;
+        return combined;
+    }
+
+    private static boolean applyShadowSafePadding(TextView tv, OrigViewTheme orig, float d,
+                                                  float radiusPx, float dyPx, boolean heading) {
+        if (tv.getBackground() != null || tv.isFocusable() || tv.isClickable()) return false;
+        ViewGroup.LayoutParams rawLp = tv.getLayoutParams();
+        if (!(rawLp instanceof ViewGroup.MarginLayoutParams)) return false;
+        ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) rawLp;
+        if (!orig.padCaptured) {
+            orig.padL = tv.getPaddingLeft();
+            orig.padT = tv.getPaddingTop();
+            orig.padR = tv.getPaddingRight();
+            orig.padB = tv.getPaddingBottom();
+            orig.lpWidth = lp.width;
+            orig.lpHeight = lp.height;
+            orig.marginRelative = lp.isMarginRelative();
+            orig.mStart = lp.getMarginStart();
+            orig.mEnd = lp.getMarginEnd();
+            orig.mLeft = lp.leftMargin;
+            orig.mRight = lp.rightMargin;
+            orig.mTop = lp.topMargin;
+            orig.mBottom = lp.bottomMargin;
+            orig.padCaptured = true;
+        }
+        float sigmaPx = radiusPx * 0.57735f + 0.5f;
+        int tailPx = (int) Math.ceil(sigmaPx * 3.5f) + 2;
+        int minH = Math.round((heading ? 8f : 3f) * d);
+        int minTop = Math.round((heading ? 9f : 4f) * d);
+        int minBot = Math.round((heading ? 9f : 4f) * d);
+        int needH = Math.max(minH, tailPx);
+        int needTop = Math.max(minTop, Math.max(0, tailPx - (int) Math.floor(Math.max(0f, dyPx))) + Math.round(2f * d));
+        int needBot = Math.max(minBot, tailPx + (int) Math.ceil(Math.max(0f, dyPx)) + Math.round(2f * d));
+        int addL = Math.max(0, needH - orig.padL);
+        int addT = Math.max(0, needTop - orig.padT);
+        int addR = Math.max(0, needH - orig.padR);
+        int addB = Math.max(0, needBot - orig.padB);
+        if (addL == 0 && addT == 0 && addR == 0 && addB == 0) {
+            if (orig.shadowPadApplied) restoreShadowSafePadding(tv, orig);
+            return true;
+        }
+        if (orig.shadowPadApplied
+                && orig.appliedAddL == addL && orig.appliedAddT == addT
+                && orig.appliedAddR == addR && orig.appliedAddB == addB) {
+            return true;
+        }
+        tv.setPadding(orig.padL + addL, orig.padT + addT, orig.padR + addR, orig.padB + addB);
+        if (orig.lpWidth > 0) {
+            lp.width = orig.lpWidth + addL + addR;
+        }
+        if (orig.lpHeight > 0) {
+            lp.height = orig.lpHeight + addT + addB;
+        }
+        if (orig.marginRelative) {
+            boolean rtl = tv.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
+            lp.setMarginStart(orig.mStart - (rtl ? addR : addL));
+            lp.setMarginEnd(orig.mEnd - (rtl ? addL : addR));
+        } else {
+            lp.leftMargin = orig.mLeft - addL;
+            lp.rightMargin = orig.mRight - addR;
+        }
+        lp.topMargin = orig.mTop - addT;
+        lp.bottomMargin = orig.mBottom - addB;
+        tv.setLayoutParams(lp);
+        orig.appliedAddL = addL;
+        orig.appliedAddT = addT;
+        orig.appliedAddR = addR;
+        orig.appliedAddB = addB;
+        orig.shadowPadApplied = true;
+        ViewParent p = tv.getParent();
+        for (int depth = 0; depth < 4 && p instanceof ViewGroup; depth++) {
+            ViewGroup vg = (ViewGroup) p;
+            if (vg instanceof ScrollView
+                    || vg instanceof HorizontalScrollView
+                    || vg.getClipToOutline()) {
+                break;
+            }
+            vg.setClipChildren(false);
+            vg.setClipToPadding(false);
+            p = vg.getParent();
+        }
+        return true;
+    }
+
+    private static void restoreShadowSafePadding(TextView tv, OrigViewTheme orig) {
+        if (!orig.shadowPadApplied || !orig.padCaptured) return;
+        tv.setPadding(orig.padL, orig.padT, orig.padR, orig.padB);
+        ViewGroup.LayoutParams rawLp = tv.getLayoutParams();
+        if (rawLp instanceof ViewGroup.MarginLayoutParams) {
+            ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) rawLp;
+            if (orig.lpWidth > 0) lp.width = orig.lpWidth;
+            if (orig.lpHeight > 0) lp.height = orig.lpHeight;
+            if (orig.marginRelative) {
+                lp.setMarginStart(orig.mStart);
+                lp.setMarginEnd(orig.mEnd);
+            } else {
+                lp.leftMargin = orig.mLeft;
+                lp.rightMargin = orig.mRight;
+            }
+            lp.topMargin = orig.mTop;
+            lp.bottomMargin = orig.mBottom;
+            tv.setLayoutParams(lp);
+        }
+        orig.appliedAddL = orig.appliedAddT = orig.appliedAddR = orig.appliedAddB = 0;
+        orig.shadowPadApplied = false;
+    }
+
     static void applyAdaptiveContentTheme(View root) {
         if (root == null) return;
         applyAdaptiveContentThemeRec(root, isLightGlass(), activeGlassStyle, adaptiveDividerColor());
@@ -1117,7 +1261,7 @@ final class GlassKit {
                     orig.appliedLiquidClear = false;
                     ORIG_THEMES.put(tv, orig);
                 }
-                boolean liquidClear = style == STYLE_LIQUID_CLEAR;
+                boolean wantLiquidShadow = style == STYLE_LIQUID_CLEAR && !light && orig.shadowRadius <= 0.1f;
                 if (orig.appliedLight != light) {
                     orig.appliedLight = light;
                     if (orig.textColors != null) {
@@ -1127,15 +1271,39 @@ final class GlassKit {
                         tv.setHintTextColor(light ? adaptColorStateListForLight(orig.hintColors) : orig.hintColors);
                     }
                 }
-                if (first || orig.appliedLiquidClear != liquidClear) {
-                    orig.appliedLiquidClear = liquidClear;
-                    if (liquidClear && !light && orig.shadowRadius <= 0.1f) {
+                if (first || orig.appliedLiquidClear != wantLiquidShadow) {
+                    orig.appliedLiquidClear = wantLiquidShadow;
+                    if (wantLiquidShadow) {
                         float d = tv.getResources().getDisplayMetrics().density;
-                        tv.setShadowLayer(2.6f * d, 0f, 1.0f * d, 0xA8000000);
-                    } else if (orig.shadowRadius <= 0.1f) {
-                        tv.setShadowLayer(0f, 0f, 0f, 0);
+                        boolean heading = tv.getTextSize() >= 18f * d;
+                        float r = (heading ? 2.0f : 1.0f) * d;
+                        float dy = (heading ? 0.85f : 0.65f) * d;
+                        int sc = heading ? 0x9E000000 : 0x76000000;
+                        boolean padded = applyShadowSafePadding(tv, orig, d, r, dy, heading);
+                        RenderEffect titleEffect = (heading && padded) ? liquidTitleDropShadowEffect(d) : null;
+                        if (titleEffect != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                            tv.setShadowLayer(0f, 0f, 0f, Color.TRANSPARENT);
+                            tv.getPaint().clearShadowLayer();
+                            tv.setRenderEffect(titleEffect);
+                            orig.shadowEffectApplied = true;
+                        } else {
+                            if (orig.shadowEffectApplied && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                                tv.setRenderEffect(null);
+                                orig.shadowEffectApplied = false;
+                            }
+                            tv.setShadowLayer(r, 0f, dy, sc);
+                        }
                     } else {
-                        tv.setShadowLayer(orig.shadowRadius, orig.shadowDx, orig.shadowDy, orig.shadowColor);
+                        if (orig.shadowEffectApplied && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                            tv.setRenderEffect(null);
+                            orig.shadowEffectApplied = false;
+                        }
+                        restoreShadowSafePadding(tv, orig);
+                        if (orig.shadowRadius <= 0.1f) {
+                            tv.setShadowLayer(0f, 0f, 0f, 0);
+                        } else {
+                            tv.setShadowLayer(orig.shadowRadius, orig.shadowDx, orig.shadowDy, orig.shadowColor);
+                        }
                     }
                 }
             }

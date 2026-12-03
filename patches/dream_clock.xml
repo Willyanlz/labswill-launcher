@@ -254,6 +254,8 @@
         android:layout_height="wrap_content"
         android:background="@drawable/glass_panel"
         android:baselineAligned="false"
+        android:clipChildren="false"
+        android:clipToPadding="false"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:padding="18dp"
@@ -291,12 +293,16 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
+            android:clipChildren="false"
+            android:clipToPadding="false"
             android:orientation="vertical">
 
-            <!-- Source app icon + name + live status dot -->
+            <!-- Source app icon + name + live status / inline control feedback -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:clipChildren="false"
+                android:clipToPadding="false"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
@@ -319,20 +325,40 @@
                     android:textSize="12.5sp"
                     android:fontFamily="@string/font_medium" />
 
-                <View
-                    android:id="@+id/dreamMediaStatusDot"
-                    android:layout_width="6dp"
-                    android:layout_height="6dp"
-                    android:layout_marginEnd="5dp" />
-
-                <TextView
-                    android:id="@+id/dreamMediaStatusText"
+                <LinearLayout
+                    android:id="@+id/dreamControlsRow"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:singleLine="true"
-                    android:textColor="#B3FFFFFF"
-                    android:textSize="11.5sp"
-                    android:fontFamily="@string/font_medium" />
+                    android:layout_marginStart="8dp"
+                    android:clipChildren="false"
+                    android:clipToPadding="false"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <View
+                        android:id="@+id/dreamMediaStatusDot"
+                        android:layout_width="6dp"
+                        android:layout_height="6dp"
+                        android:layout_marginEnd="5dp" />
+
+                    <ImageView
+                        android:id="@+id/dreamControlsIcon"
+                        android:layout_width="12dp"
+                        android:layout_height="12dp"
+                        android:layout_marginEnd="5dp"
+                        android:scaleType="fitCenter"
+                        android:visibility="gone"
+                        android:importantForAccessibility="no" />
+
+                    <TextView
+                        android:id="@+id/dreamMediaStatusText"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:singleLine="true"
+                        android:textColor="#B3FFFFFF"
+                        android:textSize="11.5sp"
+                        android:fontFamily="@string/font_medium" />
+                </LinearLayout>
             </LinearLayout>
 
             <TextView
@@ -415,38 +441,6 @@
                 android:textSize="12sp"
                 android:fontFamily="@string/font_medium"
                 android:visibility="gone" />
-
-            <!-- Whisper-subtle remote legend; flashes bright with a crisp vector icon on media key feedback -->
-            <LinearLayout
-                android:id="@+id/dreamControlsRow"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="7dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:visibility="gone">
-
-                <ImageView
-                    android:id="@+id/dreamControlsIcon"
-                    android:layout_width="13dp"
-                    android:layout_height="13dp"
-                    android:layout_marginEnd="6dp"
-                    android:scaleType="fitCenter"
-                    android:visibility="gone"
-                    android:importantForAccessibility="no" />
-
-                <TextView
-                    android:id="@+id/dreamControlsHint"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:ellipsize="end"
-                    android:singleLine="true"
-                    android:text="@string/ambient_controls_hint"
-                    android:textColor="#78FFFFFF"
-                    android:textSize="11sp"
-                    android:fontFamily="@string/font_medium" />
-            </LinearLayout>
         </LinearLayout>
     </LinearLayout>
 
