@@ -412,6 +412,10 @@ public class NewFeaturesTest {
                 FeaturePrefs.pickStockLauncherCandidate(
                         java.util.Arrays.asList("android", "com.gathin.tvhome", "com.vendor.home"),
                         "com.gathin.tvhome"));
+        assertEquals("com.amazon.tv.launcher",
+                FeaturePrefs.pickStockLauncherCandidate(
+                        java.util.Collections.singletonList("com.amazon.tv.launcher"),
+                        "com.gathin.tvhome"));
         assertEquals("",
                 FeaturePrefs.pickStockLauncherCandidate(
                         java.util.Arrays.asList("com.gathin.tvhome", "com.google.android.tungsten.setupwraith"),

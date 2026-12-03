@@ -284,18 +284,23 @@ final class LauncherFeatureSettings {
             MainActivity.requestGracefulReload(activity.getApplicationContext(), true);
             activity.finish();
         });
-        addActionRow(R.string.fs_set_default_home,
-                () -> FeaturePrefs.isMatcherDefaultHome(activity)
-                        ? activity.getString(R.string.fs_default_home_active)
-                        : "ADB",
-                this::confirmSetDefaultLauncher);
+        boolean amazonFireTv = FeaturePrefs.isAmazonFireTv(activity);
+        if (!amazonFireTv) {
+            addActionRow(R.string.fs_set_default_home,
+                    () -> FeaturePrefs.isMatcherDefaultHome(activity)
+                            ? activity.getString(R.string.fs_default_home_active)
+                            : "ADB",
+                    this::confirmSetDefaultLauncher);
+        }
         addActionRow(R.string.fs_home_redirect_a11y, () -> {
             if (!FeaturePrefs.isHomeRedirectEnabled(activity)) return activity.getString(R.string.cc_off);
             return HomeKeyService.isServiceRunning()
                     ? activity.getString(R.string.cc_on)
                     : activity.getString(R.string.fs_home_redirect_enable);
         }, this::handleHomeRedirectClick);
-        addActionRow(R.string.fs_restore_stock, () -> "ADB", this::confirmRestoreStockLauncher);
+        if (!amazonFireTv) {
+            addActionRow(R.string.fs_restore_stock, () -> "ADB", this::confirmRestoreStockLauncher);
+        }
     }
 
     private void addSectionHeader(int titleRes) {

@@ -1,6 +1,6 @@
 # LabsWill Launcher derivative
 
-Active product: **LabsWill Launcher**, repository `Willyanlz/labswill-launcher`. The applicationId remains `com.willyanlz.matcher` and the existing release certificate is retained for in-place upgrades and Willflix IPC compatibility. Matcher/CleanYourTV names below describe the inherited architecture; retain their license and credits. Public APKs must never contain personal coordinates or keys. Fire TV uses only Home on Fire redirection; do not replace/disable the Amazon system launcher.
+Active product: **LabsWill Launcher**, repository `Willyanlz/labswill-launcher`. The applicationId remains `com.willyanlz.matcher` and the existing release certificate is retained for in-place upgrades and Willflix IPC compatibility. Matcher/CleanYourTV names below describe the inherited architecture; retain their license and credits. Public APKs must never contain personal coordinates or keys. Fire TV uses LabsWill Launcher's built-in `HomeKeyService` Accessibility redirect; do not replace/disable the Amazon system launcher or enable a second Home redirect.
 
 # UPDATE.md — Safe Incremental Update Guide (For Users & AI Coding Agents)
 

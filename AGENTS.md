@@ -1,6 +1,6 @@
 # LabsWill Launcher derivative
 
-Active product: **LabsWill Launcher**, repository `Willyanlz/labswill-launcher`. The applicationId remains `com.willyanlz.matcher` and the existing release certificate is retained for in-place upgrades and Willflix IPC compatibility. Matcher/CleanYourTV names below describe the inherited architecture; retain their license and credits. Public APKs must never contain personal coordinates or keys. Fire TV uses only Home on Fire redirection; do not replace/disable the Amazon system launcher.
+Active product: **LabsWill Launcher**, repository `Willyanlz/labswill-launcher`. The applicationId remains `com.willyanlz.matcher` and the existing release certificate is retained for in-place upgrades and Willflix IPC compatibility. Matcher/CleanYourTV names below describe the inherited architecture; retain their license and credits. Public APKs must never contain personal coordinates or keys. Fire TV uses LabsWill Launcher's built-in Accessibility redirect; never replace, disable, or uninstall Amazon's system launcher.
 
 # AGENTS.md — Technical Context & Invariants for AI Coding Agents
 
@@ -42,7 +42,7 @@ This repository (**Matcher**) packages a heavily upgraded Apple tvOS 26–inspir
      - **Vendor packages that must NEVER be disabled** (HDMI inputs, picture/HDR engine, TV tuner, Bluetooth, Wi-Fi, Cast, Play Services — especially critical on integrated Sony, TCL, Philips, Hisense, and Panasonic TVs).
      - **GPU/RAM limits** (`SDK < 33` falls back cleanly without AGSL `RuntimeShader`; weak GPUs like MediaTek MT5895 or 1–1.5 GB RAM TVs should enable `"reduced_motion": true` and `"glow_snap": true`).
    - **NEVER run `my-debloat.txt` on any device other than `MiTV-AFMU0`.** For all other devices, default to `-SkipDebloat` or assemble a model-verified list from CleanYourTV's device guide.
-   - **Amazon Fire TV / Fire OS is a separate, experimental path:** do not run the full `apply-setup` deployment or any debloat list. Use `update.py <TV_IP> --launcher-only`, keep `com.amazon.tv.launcher` installed and enabled, and treat Home on Fire as an external accessibility redirect (not a system HOME replacement). Follow [`docs/amazon-fire-tv.md`](docs/amazon-fire-tv.md); never try to disable or uninstall Amazon's protected launcher.
+   - **Amazon Fire TV / Fire OS is a separate, experimental path:** do not run the full `apply-setup` deployment or any debloat list. Use `update.py <TV_IP> --launcher-only`, keep `com.amazon.tv.launcher` installed and enabled, and use only LabsWill Launcher's built-in `HomeKeyService` Accessibility redirect (not a system HOME replacement or a second redirect app). Follow [`docs/amazon-fire-tv.md`](docs/amazon-fire-tv.md); never try to disable or uninstall Amazon's protected launcher.
 
 2. **Backup Before Touching Anything & Reversible-Only Changes:**
    - Before disabling any package or modifying settings on a new TV, save a local recovery snapshot inside gitignored `./backup/` (`pm list packages -e`, `pm list packages -d`, `cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME`, and `settings get secure enabled_accessibility_services`).

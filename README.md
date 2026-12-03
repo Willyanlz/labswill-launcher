@@ -15,7 +15,7 @@ Projeto independente mantido pela LabsWill, baseado em **Matcher** (ryslavy) e *
 - A verificação semanal fica ativa por padrão, respeitando quem a desligou explicitamente. O Android pode solicitar confirmação para instalar uma atualização.
 - Cada release inclui APK assinado, `manifest.json` e SHA-256. Atualizações validam domínio, tamanho, certificado, pacote e código de versão; não se publica APK assinado com chave temporária.
 
-**Fire TV:** use [Home on Fire](https://github.com/toolicious/home-on-fire), selecione **LabsWill Launcher** e habilite Home/inicialização. A atualização mantém o alvo já configurado porque o pacote é o mesmo. O launcher Amazon permanece disponível. Não execute debloat ou substituição do HOME do sistema. Veja o [guia Fire TV](docs/amazon-fire-tv.md).
+**Fire TV:** use a opção integrada **Home button redirect (Accessibility)** nas configurações do LabsWill Launcher. Ela usa o serviço de Acessibilidade do próprio launcher para redirecionar o botão Home e iniciar após a TV voltar à tela inicial da Amazon; não instala outro app nem substitui o HOME do sistema. Mantenha o launcher Amazon ativado e não execute debloat. Consulte o [guia Fire TV](docs/amazon-fire-tv.md).
 
 ## Recursos preservados
 

@@ -156,7 +156,7 @@ Before running any debloat or replacing your stock launcher:
 
 ### Amazon Fire TV (Experimental)
 
-Fire OS protects Amazon's launcher as the system HOME activity. Matcher can be sideloaded, but it cannot reliably replace that protected activity. The documented Fire TV method uses the separate [Home on Fire](https://github.com/toolicious/home-on-fire) app to redirect the remote's Home button and optionally launch Matcher at boot. This is a redirect, not a true system-default change; keep `com.amazon.tv.launcher` installed and enabled.
+Fire OS protects Amazon's launcher as the system HOME activity. This LabsWill edition includes a built-in Accessibility redirect that brings the launcher forward when Amazon Home appears; it does not replace the protected system HOME activity or require a separate Home on Fire app. Keep `com.amazon.tv.launcher` installed and enabled, and follow the [Fire TV guide](docs/amazon-fire-tv.md).
 
 Do not run the full `apply-setup.py` / `apply-setup.ps1` deployment or any debloat list on Fire TV. Use the launcher-only update path and follow the [Fire TV guide](docs/amazon-fire-tv.md), which documents the tested device, setup, limitations, and rollback.
 

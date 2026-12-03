@@ -1,35 +1,28 @@
 # Amazon Fire TV (Experimental)
 
-Matcher is designed for Android TV and Google TV. Fire OS is Android-based, but Amazon protects its launcher as the system HOME activity. Matcher can be installed and used as a normal app, but it cannot reliably become Fire OS's actual default HOME app.
+LabsWill Launcher is designed for Android TV and Google TV. Fire OS is Android-based, but Amazon protects its launcher as the system HOME activity. LabsWill Launcher can be installed and used as a normal app, but it cannot reliably become Fire OS's actual default HOME app.
 
-This guide documents a reversible alternative: use the separate [Home on Fire](https://github.com/toolicious/home-on-fire) app to redirect the remote's Home button to Matcher and optionally launch Matcher after boot. Amazon's launcher remains installed, enabled, and the system HOME activity. Home on Fire is a third-party app, is not bundled with Matcher, and must be obtained from its [official releases](https://github.com/toolicious/home-on-fire/releases).
+This guide uses LabsWill Launcher's built-in **Home button redirect (Accessibility)** feature. It can bring the launcher forward when Fire OS displays Amazon Home, including after boot, while Amazon's launcher remains installed, enabled, and the system HOME activity. No separate Home on Fire app is required.
 
 ## Official downloads
 
-- [Matcher source and releases](https://github.com/ryslavy/matcher/releases) — use the launcher-only updater below or install the signed APK from an official release.
-- [Home on Fire source](https://github.com/toolicious/home-on-fire) and [latest release](https://github.com/toolicious/home-on-fire/releases/latest) — download the APK only from this project.
+- [LabsWill Launcher source and releases](https://github.com/Willyanlz/labswill-launcher/releases) — use the launcher-only updater below or install the signed APK from an official release.
 - [Google Android Platform-Tools](https://developer.android.com/tools/releases/platform-tools) — includes ADB for Windows, macOS, and Linux.
 
 ## Safety and scope
 
 - Do **not** run `apply-setup.py` / `apply-setup.ps1`, `my-debloat.txt`, or another device's debloat list on Fire TV.
-- Install or update Matcher with `update.py <FIRE_TV_IP> --launcher-only`. This updates the launcher only and skips add-ons; it does not run the full deployment or debloat the device.
+- Install or update LabsWill Launcher with `update.py <FIRE_TV_IP> --launcher-only`. This updates the launcher only and skips add-ons; it does not run the full deployment or debloat the device.
 - Do **not** disable or uninstall `com.amazon.tv.launcher`. Do not use `pm set-home-activity` or system-user workarounds to try to replace it.
-- The steps below do not uninstall existing apps. They add or update Matcher and install the optional Home on Fire helper.
-- Home on Fire uses an Accessibility service for the Home-button redirect and an optional boot launch. Its ADB workaround grants `WRITE_SECURE_SETTINGS` to that helper; grant it only to the official app if its instructions require it.
-- Do not overwrite the device's entire `enabled_accessibility_services` setting to enable the helper; that can turn off unrelated accessibility services. If Matcher's **Accessibility Home Redirect** is already enabled in Launcher Settings, turn off that redirect before enabling Home on Fire. Keep unrelated Accessibility services enabled.
+- The steps below do not uninstall or disable existing apps. Keep `com.amazon.tv.launcher` enabled.
+- The internal redirect uses LabsWill Launcher's `HomeKeyService` Accessibility service. Enable it from the launcher's Settings; do not enable a second Home-button redirect at the same time.
+- Keep unrelated Accessibility services enabled. Do not overwrite the full `enabled_accessibility_services` setting or use `pm set-home-activity`.
 
 ## Compatibility
 
-The method was exercised on one device:
+The internal redirect must be validated on each Fire TV model and firmware; earlier tests with the separate Home on Fire app do not establish that the built-in path works on a given device. Vega OS devices are not Android/Fire OS and are outside this guide.
 
-| Device | Software | Result |
-|---|---|---|
-| Amazon Fire TV, model `AFTKM` / device `karat` | Fire OS 8.1.8.6 (`RS8186/3977`), Android 11 / API 30; Matcher 1.2.3; Home on Fire 1.5.2 | The physical Home button opened Matcher while Amazon's launcher remained installed and enabled. Launch-on-boot was enabled; the user reported that it appeared to work after a restart, but boot behavior was not independently verified over ADB. |
-
-This is a single-device result, not a compatibility guarantee. Other Fire TV models and firmware versions are unverified. Check Home on Fire's [compatibility notes](https://github.com/toolicious/home-on-fire#compatibility) before installing it. Vega OS devices are not Android/Fire OS and are outside this guide.
-
-Home on Fire's upstream README lists Fire OS 7 and 8 as supported; Fire OS 7 may delay the redirected launch by up to five seconds and show a loading animation. The upstream project lists Fire OS 6 and older as unsupported. These are upstream compatibility claims, not Matcher device tests.
+Amazon may briefly show its own home screen before the accessibility redirect runs. This behavior depends on Fire OS and is not a true HOME replacement.
 
 ## Setup
 
@@ -58,49 +51,38 @@ python3 update.py <FIRE_TV_IP> --launcher-only
 
 On Windows, `py -3 update.py <FIRE_TV_IP> --launcher-only` can be used if `python3` is not on `PATH`. Do not use the full setup script.
 
-### 3. Install and configure Home on Fire
+### 3. Enable the built-in redirect
 
-1. Download `home-on-fire.apk` from the [official Home on Fire releases](https://github.com/toolicious/home-on-fire/releases/latest). Do not use a third-party APK mirror.
-2. Install it from the computer:
+1. Open **LabsWill Launcher → Settings → Safety & Recovery → Home button redirect (Accessibility)**.
+2. Confirm the setting. When prompted, open Fire OS Accessibility settings and enable **LabsWill Launcher / HomeKeyService**. This changes only the launcher's own Accessibility service; keep other services enabled.
+3. Return to LabsWill Launcher. Its internal service recognizes Amazon's HOME activity and opens LabsWill Launcher without disabling or replacing Amazon's launcher.
 
-   ```sh
-   adb install home-on-fire.apk
-   ```
-
-   If it is already installed and you are updating it, use `adb install -r home-on-fire.apk`.
-3. Open **Home on Fire** on the Fire TV. Enable its Accessibility service, choose **Matcher** as the target app, and enable **Replace Home button** and **Launch on boot**.
-4. If the Fire OS Accessibility page is blank or the in-app switch cannot enable the service, follow Home on Fire's current ADB instructions. The documented permission grant is:
-
-   ```sh
-   adb shell pm grant io.github.toolicious.homeonfire android.permission.WRITE_SECURE_SETTINGS
-   ```
-
-   Then return to Home on Fire and enable its Accessibility service in the app. Do not copy or replace the full list of enabled Accessibility services.
+If Fire OS does not allow enabling the service from its Accessibility screen, stop rather than changing the full accessibility-service list or running launcher-replacement commands. The internal redirect needs this user-enabled Accessibility service.
 
 ## Prompt for an AI assistant
 
 Copy this prompt into an AI assistant that can inspect your computer and run commands. Review its proposed actions, especially permission grants, before allowing changes:
 
 ```text
-Help me set up Matcher on my Amazon Fire TV using the documented Home on Fire redirect.
+Help me set up LabsWill Launcher's built-in Home button redirect on my Amazon Fire TV.
 
 Safety requirements:
 - Do not uninstall, disable, clear data for, or replace any existing app. In particular, keep com.amazon.tv.launcher installed and enabled.
 - Do not run apply-setup.py, apply-setup.ps1, any debloat list, pm set-home-activity, root tools, or system-user workarounds.
 - First inspect the connected device with ADB (manufacturer, model, device, Fire OS build, Android release and SDK). Explain what you found and stop if the device is Vega OS or the proposed steps are not compatible.
-- Install/update Matcher only with update.py <TV_IP> --launcher-only, or use the signed APK from https://github.com/ryslavy/matcher/releases. Do not install add-ons as part of this setup.
-- Download Home on Fire only from https://github.com/toolicious/home-on-fire/releases/latest. Follow its official instructions; request my confirmation before granting WRITE_SECURE_SETTINGS or changing Accessibility settings.
-- Preserve every unrelated Accessibility service. Never overwrite the entire enabled_accessibility_services setting. If Matcher's own Home redirect is active, explain the conflict and ask before changing it.
-- Configure Matcher as the Home on Fire target, then enable its Home-button redirect and launch-on-boot options only after I approve.
-- Test the physical Home button and recovery to Amazon Home. If I approve a reboot test, wait for Fire OS to finish starting and report whether Matcher appears.
+- Install/update LabsWill Launcher only with update.py <TV_IP> --launcher-only, or use the signed APK from https://github.com/Willyanlz/labswill-launcher/releases. Do not install add-ons as part of this setup.
+- Use only LabsWill Launcher's built-in Home button redirect (Accessibility); do not install Home on Fire or another redirect helper.
+- Preserve every unrelated Accessibility service. Never overwrite the entire enabled_accessibility_services setting. If an external Home redirect is active, explain the conflict and ask before changing it.
+- Ask before enabling or changing any Accessibility service. Preserve every unrelated service.
+- Test the physical Home button and recovery to Amazon Home. If I approve a reboot test, wait for Fire OS to finish starting and report whether LabsWill Launcher appears.
 - Clearly state that this redirects Home; it does not make Matcher the system HOME activity, and Fire OS may briefly show Amazon Home.
 - Give me the rollback steps. Do not publish my IP address, device identifiers, logs, tokens, or other private data.
 ```
 
 ### 4. Verify behavior and understand the limitation
 
-- Press the remote's Home button while another app is open. Home on Fire should bring Matcher to the foreground.
-- Long-press Home to switch back to Amazon's home screen. Home on Fire also documents a double-press escape, but long-press is more reliable.
+- Press the remote's Home button while another app is open. The built-in Accessibility redirect should bring LabsWill Launcher to the foreground.
+- Confirm Amazon Home remains installed, enabled, and the system HOME activity.
 - Restart the device and allow Fire OS time to finish booting before deciding whether launch-on-boot worked.
 - The real system HOME activity remains Amazon's launcher. A package resolver or system setting may still report Amazon; that is expected and does not mean the redirect failed.
 - On Fire OS 8, Amazon's home screen may briefly flash before the redirect. This is an inherent limitation of the accessibility-based method, not a true HOME replacement.
@@ -109,14 +91,12 @@ Safety requirements:
 
 To return to normal Amazon Home behavior:
 
-1. Open Home on Fire and turn off **Replace Home button** and **Launch on boot**.
-2. Turn off Home on Fire's Accessibility service in the app or Fire OS Accessibility settings.
-3. If you only need to recover the Amazon home screen immediately, long-press the remote's Home button.
+1. Open LabsWill Launcher settings and turn off **Home button redirect (Accessibility)**.
+2. If you also want to stop the internal service, disable **LabsWill Launcher / HomeKeyService** in Fire OS Accessibility settings.
 
-The Amazon launcher was never disabled by this method, so it remains available. You can leave both Matcher and Home on Fire installed; uninstalling either is not required for rollback.
+The Amazon launcher is never disabled by this method, so it remains available. No external helper is installed.
 
 ## References
 
-- [Home on Fire README and installation details](https://github.com/toolicious/home-on-fire)
-- [Home on Fire releases](https://github.com/toolicious/home-on-fire/releases)
-- [Matcher incremental update guide](../UPDATE.md)
+- [LabsWill Launcher releases](https://github.com/Willyanlz/labswill-launcher/releases)
+- [LabsWill Launcher incremental update guide](../UPDATE.md)

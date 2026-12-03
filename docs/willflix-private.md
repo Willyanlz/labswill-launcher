@@ -28,8 +28,8 @@ adb shell pm grant com.willyanlz.matcher android.permission.READ_TV_LISTINGS
 
 ## Fire TV setup and recovery
 
-Follow [the Fire TV guide](amazon-fire-tv.md) and Home on Fire's instructions. Select **Matcher Willflix** as its target; enable Home redirection and launch on boot. Preserve unrelated accessibility services, and avoid enabling Matcher's own Home redirect alongside Home on Fire. Keep Amazon's launcher installed and enabled. This is accessibility redirection, not replacement of the protected system HOME activity.
+Follow [the Fire TV guide](amazon-fire-tv.md) to enable LabsWill Launcher's built-in Home button redirect. Do not enable a second Home-button redirect at the same time. Preserve unrelated accessibility services and keep Amazon's launcher installed and enabled. This is accessibility redirection, not replacement of the protected system HOME activity.
 
-Only remove an older third-party Matcher after backing it up and verifying the new launcher and Home on Fire target. Home on Fire's long-press Home escape remains available; disabling its redirect returns to normal Amazon Home. Package resolver results may still name Amazon, which is expected. An injected ADB Home test does not prove the physical remote or cold boot works on every firmware.
+Disabling the built-in redirect returns to normal Amazon Home. Package resolver results may still name Amazon, which is expected. An injected ADB Home test does not prove the physical remote or cold boot works on every firmware.
 
 Upstream publication remains separate: pushing these branches to the owner's fork does not open a pull request to the original project.

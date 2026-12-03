@@ -989,6 +989,15 @@ final class FeaturePrefs {
         return prefs(ctx).getBoolean(KEY_HOME_REDIRECT_A11Y, false);
     }
 
+    static boolean isAmazonFireTv(Context ctx) {
+        try {
+            ctx.getPackageManager().getPackageInfo("com.amazon.tv.launcher", 0);
+            return true;
+        } catch (PackageManager.NameNotFoundException e) {
+            return false;
+        }
+    }
+
     static void setHomeRedirectEnabled(Context ctx, boolean on) {
         prefs(ctx).edit().putBoolean(KEY_HOME_REDIRECT_A11Y, on).apply();
         bumpRevision(ctx);
