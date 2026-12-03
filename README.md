@@ -10,6 +10,7 @@ Designed to run smoothly even on 2 GB RAM streaming boxes (reference device: **X
 
 > **Documentation hub:**
 > - **Incremental Updates (Users & AI Agents — Skip Debloat!):** [`UPDATE.md`](UPDATE.md) & [`CHANGELOG.md`](CHANGELOG.md)
+> - **Amazon Fire TV (experimental, redirect-only):** [`docs/amazon-fire-tv.md`](docs/amazon-fire-tv.md)
 > - **Visual Gallery (`v1.2.2` — 7 Liquid Clear shots + `v1.1.2` + 43 `v1.1.1` full-UI shots):** [`docs/GALLERY.md`](docs/GALLERY.md)
 > - **Users (Czech guide):** [`docs/README-cs.md`](docs/README-cs.md)
 > - **Contributors & Translators:** [`CONTRIBUTING.md`](CONTRIBUTING.md)
@@ -152,6 +153,12 @@ Before running any debloat or replacing your stock launcher:
    - Safety rules & firmware pitfalls: [`docs/DOS-AND-DONTS.md`](https://github.com/Gathin23/cleanyourtv/blob/main/docs/DOS-AND-DONTS.md) and [`docs/switches.md`](https://github.com/Gathin23/cleanyourtv/blob/main/docs/switches.md)
 3. **Never apply `my-debloat.txt` to a different TV/box model** — always use `-SkipDebloat` on non-`MiTV-AFMU0` devices (or build a model-specific list from CleanYourTV's device doc after backing up `pm list packages -e`).
 
+### Amazon Fire TV (Experimental)
+
+Fire OS protects Amazon's launcher as the system HOME activity. Matcher can be sideloaded, but it cannot reliably replace that protected activity. The documented Fire TV method uses the separate [Home on Fire](https://github.com/toolicious/home-on-fire) app to redirect the remote's Home button and optionally launch Matcher at boot. This is a redirect, not a true system-default change; keep `com.amazon.tv.launcher` installed and enabled.
+
+Do not run the full `apply-setup.py` / `apply-setup.ps1` deployment or any debloat list on Fire TV. Use the launcher-only update path and follow the [Fire TV guide](docs/amazon-fire-tv.md), which documents the tested device, setup, limitations, and rollback.
+
 ### Compatibility by Android Version & GPU
 
 | Device Tier | Experience | Recommended Tweaks |
@@ -246,6 +253,7 @@ matcher/
 ├── my-theme/                                  # Active theme config.json + seasonal/mood wallpapers
 ├── presets/xiaomi-tv-box-s-3rd-gen/           # Device preset (debloat list & remote keymap)
 ├── docs/
+│   ├── amazon-fire-tv.md                      # Experimental Fire OS redirect setup & rollback
 │   ├── GALLERY.md                             # Version-pinned v1.2.2 visual gallery (54 screenshots)
 │   ├── gallery/v1.2.2/                        # 1920x1080 Liquid Clear & new UI showcase shots (v1.2.2)
 │   ├── gallery/v1.1.2/                        # 1920x1080 Sharp Home & crisp-edge shots (v1.1.2)
