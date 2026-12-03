@@ -13,6 +13,7 @@ public final class TvHomeApp extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
+        FeaturePrefs.migrateLabsWill(this);
         CrashWatchdog.install(this);
         UiClickSound.init(this);
         ExpressiveGlass.setHomeLiquidOpticsEnabled(FeaturePrefs.isHomeLiquidOpticsEnabled(this));

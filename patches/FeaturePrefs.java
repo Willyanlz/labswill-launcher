@@ -97,7 +97,7 @@ final class FeaturePrefs {
     static final String KEY_LAST_STOCK_LAUNCHER = "last_stock_launcher";
     static final String KEY_REVISION = "feature_prefs_rev";
 
-    static final String DEFAULT_UPDATER_REPO = "ryslavy/matcher";
+    static final String DEFAULT_UPDATER_REPO = "Willyanlz/labswill-launcher";
 
     private FeaturePrefs() { }
 
@@ -676,8 +676,18 @@ final class FeaturePrefs {
 
     // ---- GitHub Self-Updater -------------------------------------------------------------------
 
+    /** One-time rename migration. Preserve themes, integrations and explicit update preferences. */
+    static void migrateLabsWill(Context ctx) {
+        SharedPreferences p=prefs(ctx);
+        if(p.getBoolean("labswill_repository_migrated",false))return;
+        String old=p.getString(KEY_UPDATER_REPO, "").trim();
+        SharedPreferences.Editor editor=p.edit().putBoolean("labswill_repository_migrated",true);
+        if(old.isEmpty()||old.equalsIgnoreCase("ryslavy/matcher")||old.equalsIgnoreCase("Willyanlz/matcher"))editor.putString(KEY_UPDATER_REPO,DEFAULT_UPDATER_REPO);
+        editor.apply();
+    }
+
     static boolean isAutoUpdateEnabled(Context ctx) {
-        return prefs(ctx).getBoolean(KEY_UPDATER_AUTO, false);
+        return prefs(ctx).getBoolean(KEY_UPDATER_AUTO, true);
     }
 
     static void setAutoUpdateEnabled(Context ctx, boolean on) {

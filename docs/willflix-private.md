@@ -18,7 +18,7 @@ After preparing the pinned upstream clone and local toolchain, run:
 python tools/build-willflix.py --signing backup/private-signing/signing.json --sdk PATH_TO_ANDROID_SDK --java PATH_TO_JDK_17
 ```
 
-Optional `--city`, `--latitude`, `--longitude` are local build inputs. No hometown coordinates are stored in this repository. Output APK and SHA-256 are in ignored `dist/`. Keep this key for future updates; distributing the APK does not require distributing the private key. Source for this GPL edition is this branch of the owner's fork. Updates are currently installed using this separately signed APK, not the public Matcher release.
+Optional `--city`, `--latitude`, `--longitude` are local build inputs. No hometown coordinates are stored in this repository. Output APK and SHA-256 are in ignored `dist/`. Keep this key for future updates; distributing the APK does not require distributing the private key. Source for this MIT edition is the LabsWill Launcher repository. Updates are currently installed using this separately signed APK, not the public Matcher release.
 
 For Continue Watching, grant the platform's TV-listings permission where supported:
 

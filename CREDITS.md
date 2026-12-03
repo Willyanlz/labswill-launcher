@@ -1,0 +1,9 @@
+# Créditos e licença
+
+LabsWill Launcher é uma distribuição independente baseada em [Matcher](https://github.com/ryslavy/matcher), que mantém overlays sobre [CleanYourTV](https://github.com/Gathin23/cleanyourtv). A versão inicial usa como base os commits públicos e mantém seu histórico Git, avisos de copyright e licença MIT original em LICENSE.
+
+A identidade LabsWill, a integração local com o Willflix, a fileira na home e a publicação desta edição são mantidas por Willyanlz/LabsWill. Isto não implica aprovação, vínculo ou suporte pelos mantenedores originais.
+
+As fontes e outros recursos de terceiros conservam os avisos incluídos no projeto, entre eles MANROPE-OFL.txt e as licenças do upstream. Home on Fire é um aplicativo separado, com sua própria licença; nenhum código dele foi incorporado aqui.
+
+O monograma LW e seus derivados Android foram desenhados para esta distribuição. A geometria está em assets/labswill-mark.svg e o gerador em tools/generate_brand_assets.py. Referências visuais não transferem a propriedade de marcas de aplicativos mostradas pelo launcher.

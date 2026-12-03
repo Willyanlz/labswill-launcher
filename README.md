@@ -1,278 +1,39 @@
-<p align="center">
-  <img src="docs/gallery/v1.2.2/00-matcher-banner.jpg" alt="Matcher — Liquid Glass Android TV Launcher" width="760" />
-</p>
+# LabsWill Launcher
 
-# Matcher — Liquid Glass Android TV / Google TV Experience
+![LabsWill](assets/labswill-mark.svg)
 
-**Matcher** is an ad-free, Apple tvOS 26–inspired Liquid Glass launcher, modular add-on suite, and automated deployment kit for **Android TV / Google TV** (Android 13/14+, built on top of [CleanYourTV](https://github.com/Gathin23/cleanyourtv)).
+Seu launcher para Android TV e Fire TV: temas Liquid Glass, aplicativos, widgets, busca, controle remoto, **Continuar assistindo na home** e destaques do Willflix com abertura direta no player.
 
-Designed to run smoothly even on 2 GB RAM streaming boxes (reference device: **Xiaomi TV Box S 3rd Gen**, `MiTV-AFMU0`, Android 14 / SDK 34), Matcher turns Google TV into a fast, clutter-free living-room interface with optical Liquid Glass refraction, system-wide overlays, smart-home controls, and zero sponsored home-screen ads.
+Projeto independente mantido pela LabsWill, baseado em **Matcher** (ryslavy) e **CleanYourTV** (Gathin). Histórico, temas, funcionalidades e avisos de licença foram preservados. Consulte [LICENSE](LICENSE), [créditos](CREDITS.md) e a [documentação original](MATCHER_README.md). A licença existente é MIT; esta edição não altera os créditos dos autores anteriores.
 
-> **Documentation hub:**
-> - **Incremental Updates (Users & AI Agents — Skip Debloat!):** [`UPDATE.md`](UPDATE.md) & [`CHANGELOG.md`](CHANGELOG.md)
-> - **Amazon Fire TV (experimental, redirect-only):** [`docs/amazon-fire-tv.md`](docs/amazon-fire-tv.md)
-> - **Visual Gallery (`v1.2.2` — 7 Liquid Clear shots + `v1.1.2` + 43 `v1.1.1` full-UI shots):** [`docs/GALLERY.md`](docs/GALLERY.md)
-> - **Users (Czech guide):** [`docs/README-cs.md`](docs/README-cs.md)
-> - **Contributors & Translators:** [`CONTRIBUTING.md`](CONTRIBUTING.md)
-> - **AI Coding Agents:** [`AGENTS.md`](AGENTS.md) and [`SKILL.md`](SKILL.md)
+## Instalar e atualizar
 
----
+- [Baixar a versão mais recente em Releases](https://github.com/Willyanlz/labswill-launcher/releases/latest).
+- Quem já usa o Matcher Willflix desta conta pode instalar como atualização: assinatura e identidade interna foram preservadas, mantendo configurações, temas e integrações.
+- O identificador Android continua `com.willyanlz.matcher` por compatibilidade; o nome exibido é **LabsWill Launcher**.
+- Em Configurações → Atualizações (GitHub), o repositório padrão é **`Willyanlz/labswill-launcher`**. A migração troca apenas os repositórios antigos da nossa edição; outros repositórios escolhidos explicitamente são preservados.
+- A verificação semanal fica ativa por padrão, respeitando quem a desligou explicitamente. O Android pode solicitar confirmação para instalar uma atualização.
+- Cada release inclui APK assinado, `manifest.json` e SHA-256. Atualizações validam domínio, tamanho, certificado, pacote e código de versão; não se publica APK assinado com chave temporária.
 
-## Visual Showcase (`v1.2.2` — *Liquid Clear* & New UI)
+**Fire TV:** use [Home on Fire](https://github.com/toolicious/home-on-fire), selecione **LabsWill Launcher** e habilite Home/inicialização. A atualização mantém o alvo já configurado porque o pacote é o mesmo. O launcher Amazon permanece disponível. Não execute debloat ou substituição do HOME do sistema. Veja o [guia Fire TV](docs/amazon-fire-tv.md).
 
-[![Gallery Release](https://img.shields.io/badge/Gallery-v1.2.2_(54_Screenshots)-38BDF8?style=flat-square)](docs/GALLERY.md)
+## Recursos preservados
 
-| New in `v1.2.2` — *Liquid Clear* Home, Dock & Right-Aligned Dots | New in `v1.2.2` — *Liquid Clear* Open Folder Over Sharp Home |
-|---|---|
-| ![Liquid Clear Home Screen](docs/gallery/v1.2.2/01-home-liquid-clear.jpg) | ![Liquid Clear Folder Modal](docs/gallery/v1.2.2/02-folder-liquid-clear.jpg) |
+Temas e wallpapers, seis estilos de vidro, fontes, widgets e relógio, atalhos e remapeamento do controle, pastas, busca e biblioteca de apps. A fileira opcional Continuar assistindo suporta até 20 entradas sem cota por aplicativo. A integração opcional com Willflix lê somente metadados locais autorizados e acompanha o perfil ativo, sem copiar credenciais ou consultar APIs continuamente.
 
-| New in `v1.2.2` — *Liquid Clear* Control Center & Media Player | New in `v1.2.2` — 7-Style Glass Picker (Nested Crystal Over Settings) |
-|---|---|
-| ![Liquid Clear Control Center](docs/gallery/v1.2.2/03-control-center-liquid-clear.jpg) | ![7-Style Glass Picker](docs/gallery/v1.2.2/07-glass-style-picker.jpg) |
+O monograma LW, o banner e os textos desta edição identificam a LabsWill. Configurações de localização pertencem ao dispositivo: o APK público não inclui a cidade pessoal do mantenedor. Defina sua cidade nas configurações do launcher.
 
-| New in `v1.2.2` — Clean Recents Switcher (Add-ons Filtered) | 4K Aerial Ambient Screensaver |
-|---|---|
-| ![Clean Recents Switcher](docs/gallery/v1.2.2/04-recents-clean.jpg) | ![Ambient Aerial Screensaver](docs/gallery/v1.1.1/20-ambient-aerial-screensaver.jpg) |
+## Desenvolvimento
 
-👉 **[Explore the full `v1.2.2` Photo Gallery (all 54 screens, submenus, quick bars & add-ons) → `docs/GALLERY.md`](docs/GALLERY.md)**
+Java 17 e Android SDK 34. A arquitetura de overlays é mantida: `patches/` é a fonte versionada; `cleanyourtv/` é uma cópia ignorada do upstream fixado em `release-config.json`. As orientações técnicas estão em [AGENTS.md](AGENTS.md), [SKILL.md](SKILL.md) e [UPDATE.md](UPDATE.md). Mudanças visuais devem preservar os invariantes de renderização e a navegação por D-pad.
 
----
-
-## Highlights & Features
-
-### 1. Real-Time Liquid Glass 2.0, 7-Style Glass Material System & 60 FPS Engine
-- **7-Preset Glass Material Design System (`v1.2.0` – `v1.2.2`):** Switch live in *Launcher Settings → Glass style* between **Frosted Tonal**, **Pure Black (OLED)**, **Frost White** (full light-glass inversion with dark graphite text, dark icons & dark Fresnel focus ring), **Clear Crystal**, **Liquid Clear** *(new in `v1.2.2` — full-surface crystal glass with 4-tap RGSS optical transparency on Dock & pills, softer blur balance, and curved edge refraction across every modal & add-on)*, **Chromatic Tint (Material You)**, and **Auto (Day / Night)** — synchronized live across Home, Dock, top circular pills, all overlays/menus, and all 8 modular add-ons (`GlassKit`), with live **Dock bar opacity (`30%–100%`)**, **3-mode Dock ambient glow** (*Full / Glow only / Off* controlling both radial glow and blurred tile/folder artwork wash), and **theme UI fonts** (`outfit` / `manrope` / `system`).
-- **4-Layer Optical Refraction & Locked 60 FPS Dock (`v1.2.0` + `v1.2.1`):** Custom Android 13/14 AGSL `RuntimeShader` (`ExpressiveGlass`) renders curved meniscus refraction with 5-tap corner-weighted RGB prism dispersion, dark-TV highlight protection, and directional Fresnel speculars across all 4 tiers: Wallpaper/HeroArt (Layer 0) → Hardware-cached `DockBackdropView` + dedicated `DockTintOverlayView` (`420 ms` cubic S-curve color glides & scroll-clipped `TopFade` sync), Top Pills & Clock (Layer 1) → Modals, Overlays & Add-ons (Layer 2) → Nested Context Menus & Pickers (Layer 3 via `nestedRefraction`). Asynchronous `O(W·H)` `HeroArt` blur + `LAYER_TYPE_HARDWARE` Dock caching keep D-pad focus glides locked at **60 FPS (0.00% jank)** on 2 GB RAM Mali-G31 TV boxes.
-- **Optional Sharp Home Mode, Nested Menu Blur Toggle & Global Liquid Glass Optics (`v1.1.2` + `v1.2.1`):** Toggle **Home backdrop blur** off in *Launcher Settings* to keep Home 100% razor-sharp (0% dim), and independently toggle **Nested menu blur** (`nested_menu_blur`) to keep parent modals 100% sharp behind Layer-3 context menus and sub-dialogs. Floating panels and nested popups automatically engage **GPU `RenderNode`-cached opaque frosted interior blur** (`uInteriorFill = 1.0f` — locked 60 FPS, zero bleed-through) paired with **untouched crisp `960×540` / `640×360` optical rim refraction** across modals, Dock, top-right pills, beveled clock, and all 8 glass add-ons. The renamed **Liquid Glass optics** toggle now applies globally across the launcher, all 8 add-ons, and Brightness / Sleep Timer floating quick bars.
-- **Random Web Wallpapers (`picsum.photos`), 3-Tier Seamless Reload & Full 16-Grid Layout Fit (`v1.2.1`):** Pick **Random web photo (Picsum)** right in *Launcher Settings → Wallpaper* (or Phone QR Web Editor) for automatic hourly 1920×1080 CC0/Unsplash photography with offline Frame-0 caching, and zero stale refraction when switching to *No wallpaper*. Settings and wallpaper changes hot-reload in place with zero black flicker (Tier 1), layout changes crossfade seamlessly preserving exact tile focus (Tier 2), all **16** `4–7 cols × 0–3 rows below dock` layouts fit 1080p cleanly without clipping, *Module Cards* cleanly hide add-on icons across both Home and App Library, Control Center *Settings* collapses symmetrically, and post-OTA `ServiceRepair` automatically re-binds Accessibility services on Android 14.
-- **60/120 FPS Material 3 Expressive Nested Blur:** Opening a context menu or picker over any modal smoothly crossfades the parent panel into a hardware-cached 2-`RenderNode` GPU Skia Gaussian + `BACKDROP_AGSL` veil (vibrancy, wallpaper-derived tonal tint, IGN anti-banding grain) rasterized **once** into a compositing layer while keeping the parent's outer Liquid Glass rim razor-crisp.
-- **3D Tactile Tile Physics & GPU Pre-Warming:** Spring-damped 3D tile tilt, subtle living focus sway, tilt-coupled specular sheen (`TileSheenDrawable`), instant animation freeze on app launch (`prepareForAppLaunch`), and eager GPU `prepareToDraw()` uploads across wallpapers, hero art, and clock maps.
-- **Smart Context Adaptation:** Automatically switches to smooth frosted glass over external video/DRM apps (Netflix, YouTube, Disney+, etc.) so Home wallpaper colors never leak onto live playback.
-- **Optional iOS 26 Beveled Clock (`LiquidClockView`):** Toggleable in *Settings → Liquid Glass clock*; defaults to crisp luminous typography.
-- **Living Fresnel Focus Ring:** Spring-damped wobbly glass focus highlight that dynamically adapts to tile/app colors.
-
-### 2. Apple tvOS-Style System Overlays (Accessible Over Any App)
-- **Control Center** *(Hold Home ~0.55 s or Gear button)*: Media controls, Brightness, Sleep Timer, Quiet Hours, Good Night scene, Bluetooth / Headphones, Aerial Video Screensaver, Home Assistant smart-home & live camera grid, and direct jumps to App Library, Discover, Recents, Settings, and Standby.
-- **App Library** *(Apps key)*: Full sortable grid of all installed apps, keeping the Home screen clean and minimal.
-- **App Switcher / Recents** *(Hold Back ~0.5 s)*: Horizontal card carousel with swipe/OK app switching, force-stop management, and a 3-mode **Add-ons in Recents** filter (*Hidden / Module cards / Show all*).
-- **Folders** *(Hold OK on any tile → Add to folder)*: Multi-app glass folders with instant *Add apps*, *Rename*, *Reorder*, *Move to another folder*, *Dissolve*, and clean right-aligned folder counts & dock dots across all `0–3` row grids.
-- **Media Mini-Player** *(Spinning Vinyl disc in top bar)*: Multi-session switcher, album art, live scrubbable seek bar, and zero-flicker opening.
-- **Ambient & 4K HEVC Aerial Video Screensaver:** Apple TV 4K HEVC Aerial streams (with automatic 1080p SDR fallback), favorite loop pinning (`★`), live time/date, Open-Meteo local weather + sunrise/sunset, Now Playing card, optional OLED pixel drift, and one-press launch.
-
-### 3. Discover, Smart Home, Live Camera PiP, Photos & Phone QR Setup
-- **Discover Overlay** *(Compass icon in Control Center)*:
-  - **Continue Watching:** Reads Android TV Watch Next & preview channels (with 1-click local ADB `READ_TV_LISTINGS` grant right from the TV).
-  - **Optional home rail:** Enable **Launcher settings → Content & Discovery → Continue Watching on Home** to resume directly from Home. The newest 20 distinct entries are shared across apps, with no per-app quota. D-pad moves between the header, the rail and the app grid; OK opens the provider app and holding OK hides one entry. The option defaults to off and uses provider notifications while Home is visible, with no background polling. The existing Discover section remains available.
-  - **Unsponsored Trending Picks:** TMDB + Trakt + Plex filtered to your installed apps, with region selector (`CZ/SK/DE/GB/US`), animation filter, and optional direct `nuvio://tmdb/...` deep-linking.
-- **Configure Everything From Your Phone via QR Code (`QrConfigServer`):** Spins up an ephemeral 5-minute LAN web UI with a scannable QR code on TV so you can map **remote buttons** (from a live dropdown of your TV's installed apps), set your **weather city/coordinates**, customize **app labels & hidden apps**, upload a **custom wallpaper directly from your phone gallery**, export/import **`config.json`**, or paste **TMDB, Trakt, Plex, Home Assistant, Immich, and GitHub Releases** settings without typing on a TV remote.
-- **In-App "Learn Remote Button" Remapper (`v1.2.0`):** Open *Launcher Settings → Remote buttons → Learn remote button* on any Android TV remote, press any physical shortcut button (Netflix, YouTube, Prime, Apps, color keys, etc.) to auto-detect its `keyCode` & `scanCode`, and assign independent **Tap**, **Double-Tap**, and **Hold (0.5 s)** actions — zero ADB or JSON editing required.
-- **Home Assistant Smart Home & Live Camera PiP (`HaCameraOverlay`):** Fast toggle tiles for lights, switches, and scenes plus floating smoked-glass live PiP previews for `camera.*` entities directly from Control Center over any app or Home.
-- **Immich Photo Sync:** Periodically syncs a chosen album from your self-hosted Immich server for wallpapers/screensaver.
-
-### 4. Ergonomics, Safety & Recovery
-- **Three-Level Remote Remapping (`HomeKeyService` / `InputKeyService`):** Separate Tap, Double-Tap (`double:`), and Long-Press (`hold:`, ~0.5 s) actions for every shortcut button (zero added tap delay on keys without `double:`), support for `action:<intent>` vendor shortcuts (e.g. `action:android.settings.DISPLAY_SETTINGS` for TCL picture settings), automatic **Gamepad Passthrough** for Moonlight / game streaming, and `stock_home_redirect` recheck for TVs where stock Google TV launcher cannot be disabled.
-- **Soft UI Click Sounds, Auto-Fading Captions & Air-Mouse / Pointer Support** across every screen, popup, and dialog (plus sRGB wallpaper decoding for zero per-frame GPU color conversion on Mali/Android TV).
-- **Crash-Loop Recovery Watchdog** (`CrashWatchdog`), **1-Click Default Home Setup & Restore** via loopback ADB (`LocalAdbClient`, with Android 14 `setupwraith` Wi-Fi safety guard & automatic rollback), and **On-TV Accessibility Home Redirect** for locked TV boxes that block disabling the stock launcher.
-
-### 5. Modular Glass Add-ons (8 Included by Default, 40+ Available Upstream)
-All 8 default add-ons ship with **all 31 locales** (matching the launcher) and share [`GlassKit.java`](patches/addons/brightness/app/src/main/java/io/github/maxhayim/brightness/GlassKit.java) (`Theme.GlassOverlay` + Liquid Glass 2.0 AGSL + 7 Glass Styles incl. *Liquid Clear* + 2-`RenderNode` Material 3 Expressive nested blur + living Fresnel focus ring):
-1. **Brightness** — Dim screen below TV hardware minimum + warm night filter + floating quick bar.
-2. **Sleep Timer** — 15–120 min timer, weekly wake/sleep schedule, exclusion dates, HDMI-CEC standby + quick bar.
-3. **Headphones** — Battery level + auto-pause & mute TV speakers when Bluetooth headphones disconnect.
-4. **Bluetooth Connect** — 1-click connect/disconnect for paired BT audio devices.
-5. **Quiet Hours** — Scheduled night-time volume cap.
-6. **Weather** — 3-day Open-Meteo forecast & air quality index.
-7. **World Clock** — Up to 6 world clocks + optional screensaver.
-8. **Capacity Stats** — Live RAM and storage breakdown.
-
-> **Fully Modular — Add or Remove Anything You Want:** You do **not** have to install all 8 add-ons. Pass `-SkipAddons` to `apply-setup.ps1`, hide/uninstall any add-on you don't need, or pick **any of the 40+ community add-ons** from [`Gathin23/cleanyourtv/tree/main/addons`](https://github.com/Gathin23/cleanyourtv/tree/main/addons) (such as **Ad Blocking** for Pi-hole/AdGuard Home, **TV Hub** IPTV/HDHomeRun, **Frigate Glance**, **Game Day**, **Remote Access**, **Scoreboard**, **Files card**, **Floating Clock**, **Winter Cabin**, **Koi Pond**, **Neon Dream**, **News screensaver**, etc.). Any newly added add-on can be styled to match Matcher's Liquid Glass 2.0 aesthetic automatically using `GlassKit.java` — see [`SKILL.md`](SKILL.md#playbook-4--adding-visually-matching-glasskit-or-removing-modular-add-ons).
-
----
-
-## Languages & Translations
-
-| Component | Languages Included | Notes |
-|---|---|---|
-| **Launcher (`com.gathin.tvhome`)** | **All 32 locales** (`en`, `cs`, `sk`, `pl`, `hu`, `de`, `es`, `es-419`, `fr`, `it`, `pt`, `pt-PT`, `nl`, `ru`, `uk`, `tr`, `ar`, `iw`, `ko`, `zh-CN`, `zh-TW`, `da`, `sv`, `nb`, `fi`, `ca`, `ast`, `sr-Latn`, `th`, `vi`, `in`, `bn`, `uz`) | Clean `strings_matcher.xml` overlays beside upstream `strings.xml`, guarded by `LocaleIntegrityTest` (valid XML + 100% placeholder parity). Community translation refinements welcome via PR! |
-| **8 Modular Add-ons** | **All 32 locales** (`en` + same 31 languages + `sk` across `brightness`, `sleep-timer`, `headphones`, `bluetooth-connect`, `quiet-hours`, `weather`, `world-clock`, `capacity-stats`) | 100% localized add-on UIs (including all 81 upstream strings extracted in `brightness`, `quiet-hours`, and `bluetooth-connect` + runtime locale forwarding); validated by [`tools/validate-addon-locales.py`](tools/validate-addon-locales.py) (`256/256` checks). Native-speaker refinements welcome via [`CONTRIBUTING.md`](CONTRIBUTING.md#3-adding-or-improving-translations)! |
-
----
-
-## Updating an Existing Installation (Without Re-Running Debloat)
-
-Already have Matcher installed? See [`UPDATE.md`](UPDATE.md) and [`CHANGELOG.md`](CHANGELOG.md):
-- **On TV (OTA, no PC):** *Launcher Settings → Updates (GitHub Releases)* (for signed Release APKs `v1.2.0+`, automatically restores `HomeKeyService` after upgrade; also compatible with **Obtainium** matching `matcher-launcher-*.apk`).
-- **Fast binary install/update via ADB (no JDK / SDK):** `python3 update.py <TV_IP>` (Linux / macOS / Windows — add `--install-addons` to also install all 8 signed add-ons!), `./update.sh <TV_IP>` (macOS / Linux), or `powershell -ExecutionPolicy Bypass -File .\update.ps1 -TvHost <TV_IP>` (Windows).
-- **AI Agent source update / single-feature cherry-pick:** Tell your agent *"Read `UPDATE.md` and `CHANGELOG.md` from `ryslavy/matcher` and update my launcher (or apply only feature X) without touching debloat or `my-theme/config.json`."*
-
----
-
-## How Matcher Works & Where the Rest of the Source Lives
-
-Matcher is packaged as an **overlay patch kit** built on top of upstream [**`Gathin23/cleanyourtv`**](https://github.com/Gathin23/cleanyourtv) (verified against CleanYourTV 3.6+, commit [`b3ba652`](https://github.com/Gathin23/cleanyourtv/commit/b3ba652f81ef752d45ac93a950dd9256a09b3ada)). That is why `patches/` contains only our new and modified files — Gradle build scripts, base launcher classes, add-on projects, themes, and 500+ TV profiles live upstream and are fetched automatically by [`apply-setup.py`](apply-setup.py) / [`apply-setup.ps1`](apply-setup.ps1).
-
-| What you are looking for | Where it lives |
-|---|---|
-| **Base launcher project & Gradle build (`build.gradle`, `gradlew`, `build-and-install.*`)** | [`Gathin23/cleanyourtv/tree/main/launcher`](https://github.com/Gathin23/cleanyourtv/tree/main/launcher) |
-| **All modular add-on source repos (8 matched by default + 32+ more upstream)** | [`Gathin23/cleanyourtv/tree/main/addons`](https://github.com/Gathin23/cleanyourtv/tree/main/addons) |
-| **33+ ready-made themes** | [`Gathin23/cleanyourtv/tree/main/themes`](https://github.com/Gathin23/cleanyourtv/tree/main/themes) |
-| **504+ TV / Box device profiles & debloat lists** | [`Gathin23/cleanyourtv/tree/main/docs/devices`](https://github.com/Gathin23/cleanyourtv/tree/main/docs/devices) & [`examples/`](https://github.com/Gathin23/cleanyourtv/tree/main/examples) |
-| **Remote scancode / keycode guide** | [`Gathin23/cleanyourtv/blob/main/docs/REMOTE.md`](https://github.com/Gathin23/cleanyourtv/blob/main/docs/REMOTE.md) |
-| **Safety rules, config switches & troubleshooting** | [`DOS-AND-DONTS.md`](https://github.com/Gathin23/cleanyourtv/blob/main/docs/DOS-AND-DONTS.md), [`switches.md`](https://github.com/Gathin23/cleanyourtv/blob/main/docs/switches.md), [`TROUBLESHOOTING.md`](https://github.com/Gathin23/cleanyourtv/blob/main/docs/TROUBLESHOOTING.md) |
-| **Matcher's Liquid Glass 2.0, Control Center, Folders, Discover, Camera PiP & add-on overrides** | [`patches/`](patches/) in this repository (applied automatically by `apply-setup.ps1`) |
-
-> **Reproducible builds:** `apply-setup.py` / `apply-setup.ps1` pin the verified upstream commit (`b3ba652f81ef752d45ac93a950dd9256a09b3ada`) by default so future upstream refactors will not break your build. To test against the latest upstream `main`, pass `--upstream-ref main` / `-UpstreamRef main`.
-
----
-
-## Quick Start (ADB Deployment)
-
-### Prerequisites
-- **Linux, macOS, or Windows** with **Git** and **Python 3** installed (pure Python 3 standard library — no `pip` needed for the root scripts!). `apply-setup.py` (and `apply-setup.ps1` on Windows) automatically detects or downloads **Google ADB Platform-Tools**, portable **Microsoft OpenJDK 17**, **Android SDK 34** licenses, and clones the verified upstream `Gathin23/cleanyourtv` commit. *(On Debian/Ubuntu, make sure `python3-venv` is installed.)*
-- **No-compile fast install/update:** Prefer pre-built signed APKs from GitHub Releases without JDK/SDK? Just install `adb` and run `python3 update.py <TV_IP> --install-addons`.
-- **Enable ADB on your TV / Box (same LAN):**
-  1. On your TV, go to **Settings → System → About → Android TV OS build** and press **OK 7 times** until *Developer options* unlocks.
-  2. Go to **Settings → System → Developer options** and enable **USB debugging** (or **Wireless debugging** on Android 14).
-  3. Find your TV's IP address in **Settings → Network & Internet**.
-
-### Step 0 — Clone Matcher & Identify Your TV / Box Model First (Important!)
 ```powershell
-git clone https://github.com/ryslavy/matcher.git
-cd matcher
-```
-Matcher is tested primarily on **Xiaomi TV Box S 3rd Gen** (`MiTV-AFMU0`, Android 14). **Every TV brand and firmware has its own quirks** (some integrated TVs like Sony, TCL, Philips, and Hisense tie HDMI inputs, picture settings, or tuners to vendor packages, and certain Xiaomi/Oppo firmwares enforce a HOME package allowlist requiring `-PlauncherApplicationId=...`).
-
-Before running any debloat or replacing your stock launcher:
-1. Check your exact device model and Android version over ADB:
-   ```powershell
-   adb shell getprop ro.product.manufacturer
-   adb shell getprop ro.product.model
-   adb shell getprop ro.build.version.sdk
-   ```
-2. **Look up your TV / box model in upstream CleanYourTV's device database:**
-   - Device profiles: [`Gathin23/cleanyourtv/tree/main/docs/devices`](https://github.com/Gathin23/cleanyourtv/tree/main/docs/devices) *(also cloned locally to `./cleanyourtv/docs/devices/`)*
-   - Safety rules & firmware pitfalls: [`docs/DOS-AND-DONTS.md`](https://github.com/Gathin23/cleanyourtv/blob/main/docs/DOS-AND-DONTS.md) and [`docs/switches.md`](https://github.com/Gathin23/cleanyourtv/blob/main/docs/switches.md)
-3. **Never apply `my-debloat.txt` to a different TV/box model** — always use `-SkipDebloat` on non-`MiTV-AFMU0` devices (or build a model-specific list from CleanYourTV's device doc after backing up `pm list packages -e`).
-
-### Amazon Fire TV (Experimental)
-
-Fire OS protects Amazon's launcher as the system HOME activity. Matcher can be sideloaded, but it cannot reliably replace that protected activity. The documented Fire TV method uses the separate [Home on Fire](https://github.com/toolicious/home-on-fire) app to redirect the remote's Home button and optionally launch Matcher at boot. This is a redirect, not a true system-default change; keep `com.amazon.tv.launcher` installed and enabled.
-
-Do not run the full `apply-setup.py` / `apply-setup.ps1` deployment or any debloat list on Fire TV. Use the launcher-only update path and follow the [Fire TV guide](docs/amazon-fire-tv.md), which documents the tested device, setup, limitations, and rollback.
-
-### Compatibility by Android Version & GPU
-
-| Device Tier | Experience | Recommended Tweaks |
-|---|---|---|
-| **Android 13 / 14+ (`SDK 33+`), 2 GB+ RAM** | Full real-time 3D AGSL Liquid Glass refraction, blur veils & beveled clock | Works out of the box |
-| **Android 8 – 12 (`SDK 26–32`)** | Automatic clean frosted/translucent fallback (no AGSL `RuntimeShader`) | Everything else works identically |
-| **Older / weak GPUs (e.g. MediaTek MT5895, 1–1.5 GB RAM)** | Smooth with reduced-motion profile | Set `"reduced_motion": true` and `"glow_snap": true` in `my-theme/config.json`, and turn off *Liquid Glass optics* / *Liquid Glass clock* in Settings |
-
-### Critical Pre-Flight Check (Android 14 / Google TV!)
-> **WARNING — Do NOT skip this if running debloat!**
-> On Android 14 Google TV boxes, the initial setup wizard (`com.google.android.tungsten.setupwraith`) owns your Wi-Fi profile. Disabling `setupwraith` while it still owns the Wi-Fi network causes Android 14 to **immediately delete your Wi-Fi credentials and drop ADB**.
->
-> **Before running `apply-setup.ps1`:** On your TV, go to **Settings → Network & Internet → your Wi-Fi → Forget**, then reconnect to it once. (`apply-setup.ps1` automatically checks `dumpsys wifi` and aborts safely if `setupwraith` still owns the network.)
-
-### Deploy Everything in One Command
-
-**Option A — Any Android TV / Google TV box (recommended safe default — skips Xiaomi debloat list):**
-```bash
-# Linux / macOS / Windows (Python 3):
-python3 apply-setup.py <TV_IP> --skip-debloat
-```
-```powershell
-# Windows (PowerShell):
-powershell -ExecutionPolicy Bypass -File .\apply-setup.ps1 -TvHost <TV_IP> -SkipDebloat
+python tools/build_labswill.py --signing CAMINHO_PRIVADO/signing.json --sdk CAMINHO_SDK --java CAMINHO_JDK_17
+python tools/test_release.py
 ```
 
-**Option B — Xiaomi TV Box S 3rd Gen (`MiTV-AFMU0`) full debloat + launcher + 8 add-ons + theme:**
-```bash
-# Linux / macOS / Windows (Python 3):
-python3 apply-setup.py <TV_IP>
-```
-```powershell
-# Windows (PowerShell):
-powershell -ExecutionPolicy Bypass -File .\apply-setup.ps1 -TvHost <TV_IP>
-```
+As chaves ficam fora do Git. O build local gera o mesmo contrato de atualização em `dist/`. Não use parâmetros de cidade pessoal para um APK público. O histórico anterior permanece disponível; mudanças nesta edição não dependem de revisão dos projetos originais.
 
-> **Android 14 Wireless Debugging tip:** Pair once with `adb pair <TV_IP>:<PAIR_PORT>`, then pass the active connection port as `<TV_IP>:<CONNECT_PORT>` (note that Android 14 rotates the wireless port after reboot).
+Para publicar, atualize `release-config.json` e `RELEASE_NOTES.md`, valide e envie uma tag correspondente (por exemplo `v1.3.1`). O workflow testa, executa lint, compila, verifica o certificado esperado e publica os três artefatos no nosso repositório. A assinatura usa as quatro secrets `RELEASE_KEYSTORE_*` / `RELEASE_KEY_ALIAS` / `RELEASE_KEY_PASSWORD`, nunca valores no código.
 
-After deployment finishes, **wait 15 seconds before rebooting** so Android flushes package states to disk.
-
----
-
-## Everyday Customization (No Code or With Your Own AI)
-
-Matcher is intentionally opinionated, and **most visual elements can be toggled off or customized** without touching Java — or handed directly to your AI coding agent (`AGENTS.md` + `SKILL.md` are ready out of the box):
-
-| What you want to change | Where to change it | Rebuild needed? |
-|---|---|---|
-| Toggle **Glass style (7 presets)**, **Dock bar opacity (30–100%)**, **Dock ambient glow (Full / Glow only / Off)**, **Add-ons in Recents**, **Liquid Glass clock**, **Liquid Glass optics** (global across launcher & add-ons), **Home backdrop blur**, **Nested menu blur**, **Random web photo (Picsum)**, **Remote buttons**, **UI click sounds**, **OLED drift**, **Discover region**, **Reload launcher**, **OTA Updates** | On TV: **Control Center → Settings → Launcher settings** | No |
-| Toggle **Dock glass/opacity**, **Cinematic top shelf**, **Ambient/App glow**, **Grid columns**, **Reduced motion**, **Glow snap**, **Wallpapers**, **Dock apps**, **Remote buttons** | Edit [`my-theme/config.json`](my-theme/config.json) → run `python3 switch-theme.py my-theme <TV_IP>` (or `.\switch-theme.ps1 my-theme -TvHost <TV_IP>`) | No |
-| Switch to any of **30+ upstream themes** (keeping your dock & remote keys) | `python3 switch-theme.py --list` → `python3 switch-theme.py <name> <TV_IP>` | No |
-| Change the **UI font** everywhere (Home clock, greeting & date, tiles, Settings, Control Center, glass modals, Clock screensaver): bundled **Manrope** or the TV's **system** font instead of the default **Outfit** | Add `"font": "manrope"` (or `"system"`) to [`my-theme/config.json`](my-theme/config.json) → `python3 switch-theme.py my-theme <TV_IP>`, or import it from your phone via *Phone QR setup* | No |
-| Configure **TMDB, Trakt, Plex, Home Assistant, Immich** | On TV: **Control Center → Settings → Phone QR setup** | No |
-| Add or remove **modular add-ons** (from 40+ upstream add-ons) and visually match new ones with **Liquid Glass 2.0** | Hide in TV *Settings → Module cards*, uninstall via ADB, pass `-SkipAddons`, or drop `GlassKit.java` into any upstream add-on (see [`SKILL.md`](SKILL.md#playbook-4--adding-visually-matching-glasskit-or-removing-modular-add-ons)) | Only for new/patched add-on APKs |
-| Change **local weather city & sunrise/sunset coordinates** (defaults to `Prague`) | Edit `latitude`, `longitude`, `weather_city` in [`patches/launcher-config.xml`](patches/launcher-config.xml) (lines 503–505) | Yes (launcher APK) |
-| Tone down/remove shader refraction, add a language, map a new remote, or create a device preset | Ask your AI agent (Claude Code, Codex, Gemini, Antigravity, Cursor) — it reads [`AGENTS.md`](AGENTS.md) & [`SKILL.md`](SKILL.md) automatically | Depends on change |
-
-### 1. Replace Default Apps, Add-ons, Remote Keys & City With Yours
-`my-theme/config.json` ships with a sample app dock and Xiaomi remote scancodes. After connecting ADB, either edit [`my-theme/config.json`](my-theme/config.json) manually or tell your AI agent:
-> *"Read `AGENTS.md` and `SKILL.md`, detect my TV model against `cleanyourtv/docs/devices/`, inspect my installed apps and remote keys, set my weather city to `<Your City>`, remove World Clock, add `ad-blocking` and `game-day` from `cleanyourtv/addons/` matched to Liquid Glass with `GlassKit.java`, and deploy safely."*
-
-### 2. Safe Full Rollback to Stock Google TV
-```bash
-# Linux / macOS / Windows (Python 3):
-python3 restore-all.py <TV_IP>
-```
-```powershell
-# Windows (PowerShell):
-powershell -ExecutionPolicy Bypass -File .\restore-all.ps1 -TvHost <TV_IP>
-```
-Or directly on the TV without a PC: **Control Center → Settings → Restore stock Google TV launcher (ADB)**.
-
----
-
-## Repository Layout
-
-```text
-matcher/
-├── README.md                                  # Project overview & quick start (this file)
-├── UPDATE.md                                  # Safe incremental update & cherry-pick guide
-├── CHANGELOG.md                               # Release history & Feature -> Files Map
-├── AGENTS.md                                  # Architecture, invariants & commands for AI agents
-├── CONTRIBUTING.md                            # Developer workflow, Glass rules & translation guide
-├── SKILL.md                                   # Reusable AI Agent Skill playbooks
-├── LICENSE                                    # MIT License
-├── apply-setup.py / apply-setup.ps1           # Full 1-command bootstrap, patch, build & deploy (Linux/macOS/Win)
-├── update.py / update.ps1 / update.sh         # Fast no-SDK binary installer/updater via GitHub Releases
-├── switch-theme.py / switch-theme.ps1         # Switch themes while preserving dock & remote keys
-├── restore-all.py / restore-all.ps1           # Safe rollback to stock Google TV launcher
-├── tools/validate-addon-locales.py            # Validator for all 8 add-ons x 32 locales
-├── my-debloat.txt                             # Reference safe debloat list (Xiaomi TV Box S 3rd Gen)
-├── my-theme/                                  # Active theme config.json + seasonal/mood wallpapers
-├── presets/xiaomi-tv-box-s-3rd-gen/           # Device preset (debloat list & remote keymap)
-├── docs/
-│   ├── amazon-fire-tv.md                      # Experimental Fire OS redirect setup & rollback
-│   ├── GALLERY.md                             # Version-pinned v1.2.2 visual gallery (54 screenshots)
-│   ├── gallery/v1.2.2/                        # 1920x1080 Liquid Clear & new UI showcase shots (v1.2.2)
-│   ├── gallery/v1.1.2/                        # 1920x1080 Sharp Home & crisp-edge shots (v1.1.2)
-│   ├── gallery/v1.1.1/                        # Full 43-screen reference gallery (v1.1.1)
-│   └── README-cs.md                           # Czech user & remote-control manual
-└── patches/                                   # All launcher & add-on source/resource overrides
-    ├── *.java / *.xml                         # Launcher Java classes, layouts, drawables & 32-locale overlays
-    ├── *Test.java                             # 400 JVM unit tests (incl. 32-locale integrity, ADB safety & CPU stat tests)
-    ├── appletv-frosted-glass.patch            # Unified git diff against upstream cleanyourtv
-    └── addons/                                # GlassKit, manifests, styles & all 32 locales for 8 add-ons
-```
-
----
-
-## Credits & License
-Built on top of [`Gathin23/cleanyourtv`](https://github.com/Gathin23/cleanyourtv) and its modular add-on ecosystem, released under the **MIT License** ([`LICENSE`](LICENSE)).
-
-The optional **Manrope** UI font (`"font": "manrope"`) is © The Manrope Project Authors, licensed under the **SIL Open Font License 1.1** ([`patches/MANROPE-OFL.txt`](patches/MANROPE-OFL.txt)).
-
-
-Owner edition: [private Willflix highlights and local APK build](docs/willflix-private.md). The generic Continue Watching change remains independent.
+A versão inicial foi validada em Fire TV AFTKM/Fire OS 8. Outros modelos precisam de validação própria. A disponibilidade dos títulos e das miniaturas continua dependendo do app/provedor responsável; o launcher não fornece fontes de vídeo.

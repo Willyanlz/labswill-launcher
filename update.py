@@ -28,7 +28,7 @@ import time
 import urllib.request
 from pathlib import Path
 
-DEFAULT_REPO = "ryslavy/matcher"
+DEFAULT_REPO = "Willyanlz/labswill-launcher"
 SLEEP_TIMER_PKG = "io.github.luyzfernando08.sleeptimer"
 SLEEP_TIMER_SVC = f"{SLEEP_TIMER_PKG}/.SleepService"
 
@@ -83,17 +83,22 @@ def fetch_json(url: str, accept: str | None = None) -> dict:
         headers["Accept"] = accept
     req = urllib.request.Request(url, headers=headers)
     with urllib.request.urlopen(req, timeout=60) as resp:
-        return json.loads(resp.read().decode("utf-8"))
+        data=resp.read(2*1024*1024+1)
+        if len(data)>2*1024*1024:raise ValueError("Update metadata exceeds limit")
+        return json.loads(data.decode("utf-8"))
 
 
 def download_and_verify(url: str, dest: Path, expected_sha256: str) -> None:
     req = urllib.request.Request(url, headers={"User-Agent": "Matcher-Updater"})
     hasher = hashlib.sha256()
+    total=0
     with urllib.request.urlopen(req, timeout=180) as resp, dest.open("wb") as out:
         while True:
             chunk = resp.read(65536)
             if not chunk:
                 break
+            total+=len(chunk)
+            if total>50*1024*1024:raise ValueError("APK exceeds the update size limit")
             out.write(chunk)
             hasher.update(chunk)
     if expected_sha256:
@@ -104,6 +109,21 @@ def download_and_verify(url: str, dest: Path, expected_sha256: str) -> None:
                 f"SHA-256 mismatch for {dest.name}! Expected {expected_sha256}, got {actual}."
             )
 
+
+def validate_manifest(manifest: dict, repository: str) -> None:
+    if not re.fullmatch(r'[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+',repository):raise ValueError('Invalid repository')
+    launcher=manifest.get('launcher',{})
+    if launcher.get('packageName')!='com.willyanlz.matcher':raise ValueError('Unexpected launcher package')
+    for item in [launcher,*manifest.get('addons',[])]:
+        if not re.fullmatch(r'[a-z][a-z0-9_]*(?:\.[a-z][a-z0-9_]*)+',item.get('packageName','')):raise ValueError('Invalid package')
+        filename=item.get('apk','')
+        if not re.fullmatch(r'[A-Za-z0-9_.-]+\.apk',filename):raise ValueError('Invalid APK filename')
+        prefix=f'https://github.com/{repository}/releases/download/'
+        url=item.get('url','')
+        if not url.startswith(prefix) or not re.fullmatch(r'[^/]+/'+re.escape(filename),url[len(prefix):]):raise ValueError('APK must belong to this repository release')
+        if not re.fullmatch(r'[a-fA-F0-9]{64}',item.get('sha256','')):raise ValueError('Missing APK checksum')
+        if type(item.get('size')) is not int or not 0<item['size']<=50*1024*1024:raise ValueError('Invalid APK size')
+        if type(item.get('versionCode')) is not int or item['versionCode']<=0:raise ValueError('Invalid version code')
 
 def grant_addon_permissions(adb: str, target: str, installed_pkgs: set[str]) -> None:
     cmds: list[str] = []
@@ -142,7 +162,7 @@ def merge_accessibility_services(prev: str, add_sleep_timer: bool) -> str:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Fast cross-platform binary installer/updater for Matcher via GitHub Releases (no JDK/SDK).",
+        description="Fast cross-platform binary installer/updater for LabsWill Launcher via GitHub Releases (no JDK/SDK).",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=(
             "Examples:\n"
@@ -219,7 +239,10 @@ def main(argv: list[str] | None = None) -> int:
     if not manifest_asset:
         raise RuntimeError(f"Latest release {rel.get('tag_name')} has no manifest.json asset yet.")
 
-    manifest = fetch_json(manifest_asset["browser_download_url"])
+    manifest_url=manifest_asset['browser_download_url']
+    if not manifest_url.startswith(f'https://github.com/{args.repo}/releases/download/') or not manifest_url.endswith('/manifest.json'):raise ValueError('Unexpected manifest origin')
+    manifest = fetch_json(manifest_url)
+    validate_manifest(manifest,args.repo)
     launcher = manifest["launcher"]
     print(f"Latest release: {manifest.get('tag')} (Launcher versionCode {launcher['versionCode']})")
 
@@ -231,7 +254,7 @@ def main(argv: list[str] | None = None) -> int:
     installed_addons: set[str] = set()
     newly_installed_sleep_timer = False
 
-    with tempfile.TemporaryDirectory(prefix="matcher-update-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="labswill-update-") as tmp:
         tmp_dir = Path(tmp)
 
         # 1. Launcher
@@ -285,43 +308,25 @@ def main(argv: list[str] | None = None) -> int:
                     print(f"Add-on {addon['name']} is already up to date (versionCode {a_cur}).")
 
     if updated_count > 0:
-        run_adb(
-            adb,
-            [
-                "-s", target, "shell",
-                "pm grant com.gathin.tvhome android.permission.WRITE_SECURE_SETTINGS 2>/dev/null; "
-                "pm grant com.gathin.tvhome android.permission.ACCESS_FINE_LOCATION 2>/dev/null; "
-                "cmd notification allow_listener com.gathin.tvhome/.GuardRevival 2>/dev/null; "
-                "cmd appops set com.gathin.tvhome GET_USAGE_STATS allow 2>/dev/null; "
-                "pm grant com.gathin.tvhome android.permission.READ_TV_LISTINGS 2>/dev/null; true",
-            ],
-        )
+        # Do not redirect Home or restart unrelated accessibility services on an update.
+        run_adb(adb,["-s",target,"shell",f"pm grant {l_pkg} android.permission.READ_TV_LISTINGS 2>/dev/null; cmd appops set {l_pkg} GET_USAGE_STATS allow 2>/dev/null; true"])
         if installed_addons:
             grant_addon_permissions(adb, target, installed_addons)
 
-        merged_a11y = merge_accessibility_services(prev_a11y, newly_installed_sleep_timer)
-        if merged_a11y:
-            print(f"Re-binding Accessibility services: {merged_a11y}")
-            run_adb(adb, ["-s", target, "shell", "settings put secure enabled_accessibility_services ''"])
-            time.sleep(1)
-            run_adb(
-                adb,
-                [
-                    "-s", target, "shell",
-                    f"settings put secure enabled_accessibility_services '{merged_a11y}'; "
-                    "settings put secure accessibility_enabled 1; sync",
-                ],
-            )
-        else:
-            run_adb(adb, ["-s", target, "shell", "sync"])
+        if newly_installed_sleep_timer:
+            # Merge with the CURRENT settings, not an old snapshot; never clear other services.
+            current=(run_adb(adb,["-s",target,"shell","settings get secure enabled_accessibility_services"]).stdout or "").strip()
+            merged=merge_accessibility_services(current,True)
+            if merged!=current:run_adb(adb,["-s",target,"shell",f"settings put secure enabled_accessibility_services '{merged}'"])
+        run_adb(adb,["-s",target,"shell","sync"])
 
         time.sleep(2)
         run_adb(
             adb,
             [
                 "-s", target, "shell",
-                "am broadcast -a com.gathin.tvhome.ACTION_RELOAD -p com.gathin.tvhome --ez tiles true 2>/dev/null; "
-                "am start -n com.gathin.tvhome/.MainActivity",
+                f"am broadcast -a com.gathin.tvhome.ACTION_RELOAD -p {l_pkg} --ez tiles true 2>/dev/null; "
+                f"am start -n {l_pkg}/com.gathin.tvhome.MainActivity",
             ],
         )
         print("\n=== Accessibility Check ===")

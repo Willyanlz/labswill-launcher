@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Launcher brand name (shown in Android TV Apps, Default Home picker, and APK installer) -->
-    <string name="matcher_app_name" translatable="false">Matcher</string>
+    <string name="matcher_app_name" translatable="false">LabsWill Launcher</string>
 
     <!-- App folders -->
     <string name="folder_add_to">Add to folder…</string>
@@ -217,7 +217,7 @@
     <string name="fs_updates_check_now">Check for updates now</string>
     <string name="fs_updates_checking">Checking GitHub Releases…</string>
     <string name="fs_updates_downloading">Downloading &amp; verifying SHA-256…</string>
-    <string name="fs_updates_install_launcher">Install Matcher %1$s</string>
+    <string name="fs_updates_install_launcher">Install LabsWill Launcher %1$s</string>
     <string name="fs_updates_install_addon">Update %1$s (%2$s)</string>
     <string name="fs_updates_weekly">Weekly background update check</string>
     <string name="fs_update_uptodate">Launcher is up to date (%1$s)</string>
@@ -260,20 +260,20 @@
     <string name="wallpaper_picsum_loading">Loading new web photo…</string>
     <string name="wallpaper_picsum_failed">Could not load web photo</string>
     <string name="settings_reload_launcher">Reload launcher</string>
-    <string name="launcher_updated_toast">Matcher updated to v%1$s</string>
+    <string name="launcher_updated_toast">LabsWill Launcher updated to v%1$s</string>
     <string name="fs_set_default_home">Set as default launcher (ADB)</string>
     <string name="fs_default_home_active">Default ✓</string>
-    <string name="fs_set_default_confirm_title">Set Matcher as Default Home?</string>
-    <string name="fs_set_default_confirm_msg">Checks Android 14 Wi-Fi safety first, disables the stock launcher safely, sets Matcher as Home, enables Home button Accessibility, and syncs disk. Requires local ADB (port 5555).</string>
+    <string name="fs_set_default_confirm_title">Set LabsWill Launcher as Default Home?</string>
+    <string name="fs_set_default_confirm_msg">Checks Android 14 Wi-Fi safety first, disables the stock launcher safely, sets LabsWill Launcher as Home, enables Home button Accessibility, and syncs disk. Requires local ADB (port 5555).</string>
     <string name="fs_set_default_ok">Set as default</string>
-    <string name="fs_set_default_done">Matcher is now the default launcher ✓</string>
-    <string name="fs_set_default_already">Matcher is already the default launcher ✓</string>
+    <string name="fs_set_default_done">LabsWill Launcher is now the default launcher ✓</string>
+    <string name="fs_set_default_already">LabsWill Launcher is already the default launcher ✓</string>
     <string name="fs_set_default_wifi_trap">STOP: Forget &amp; reconnect your Wi-Fi in TV Settings first (SetupWraith owns your Wi-Fi profile on Android 14).</string>
     <string name="fs_set_default_blocked">This TV firmware blocked disabling the stock launcher. Turn on “Home button redirect (Accessibility)” instead.</string>
     <string name="fs_home_redirect_a11y">Home button redirect (Accessibility)</string>
     <string name="fs_home_redirect_enable">Enable</string>
     <string name="fs_home_redirect_dialog_title">Enable Home Button Accessibility</string>
-    <string name="fs_home_redirect_dialog_msg">For TV boxes that block changing the default launcher: enable Accessibility → Home button in TV Settings so pressing Home opens Matcher automatically.</string>
+    <string name="fs_home_redirect_dialog_msg">For TV boxes that block changing the default launcher: enable Accessibility → Home button in TV Settings so pressing Home opens LabsWill Launcher automatically.</string>
     <string name="fs_restore_done">Stock launcher restored ✓</string>
     <string name="fs_home_watch_next">Continue Watching on Home</string>
     <string name="fs_willflix_highlights">Willflix highlights</string>

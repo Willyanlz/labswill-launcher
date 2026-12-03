@@ -520,7 +520,7 @@ final class QrConfigServer {
         // Build target dropdown options from live installed apps + Matcher actions
         StringBuilder targetOpts = new StringBuilder();
         targetOpts.append("<option value=''>— None —</option>");
-        targetOpts.append("<optgroup label='Matcher &amp; TV Actions'>");
+        targetOpts.append("<optgroup label='LabsWill Launcher &amp; TV Actions'>");
         for (RemoteMapperDialog.TargetOption o : RemoteMapperDialog.builtInActions(appCtx)) {
             targetOpts.append("<option value='").append(esc(o.target)).append("'>")
                     .append(esc(o.label)).append("</option>");
@@ -581,7 +581,7 @@ final class QrConfigServer {
                 .append(".note{font-size:12px;color:#8ea0b8;margin-top:6px;}")
                 .append(".chip{font-size:12px;background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.28);border-radius:10px;padding:7px 10px;margin-bottom:6px;}")
                 .append("</style></head><body><div class='wrap'>")
-                .append("<h1>Matcher — Configure TV from Phone</h1>")
+                .append("<h1>LabsWill Launcher — Configure TV from Phone</h1>")
                 .append("<p class='sub'>Only changed fields are applied. Secrets left blank stay untouched.</p>")
 
                 .append("<form method='POST'>")

@@ -1,3 +1,7 @@
+# LabsWill Launcher derivative
+
+Active product: **LabsWill Launcher**, repository `Willyanlz/labswill-launcher`. The applicationId remains `com.willyanlz.matcher` and the existing release certificate is retained for in-place upgrades and Willflix IPC compatibility. Matcher/CleanYourTV names below describe the inherited architecture; retain their license and credits. Public APKs must never contain personal coordinates or keys. Fire TV uses only Home on Fire redirection; do not replace/disable the Amazon system launcher.
+
 ---
 name: matcher-tv-customization
 description: Build, customize, add/remove/visually match modular add-ons, translate, deploy, debug, and safely roll back the Matcher Liquid Glass Android TV / Google TV launcher. Use whenever working in this repository to modify themes, remote keymaps, Liquid Glass shaders, launcher features, add-on selection or GlassKit styling, locales, or TV box deployments via ADB.

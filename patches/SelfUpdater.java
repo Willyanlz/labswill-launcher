@@ -411,7 +411,7 @@ final class SelfUpdater {
         conn.setReadTimeout(12_000);
         conn.setInstanceFollowRedirects(true);
         conn.setRequestProperty("Accept", accept);
-        conn.setRequestProperty("User-Agent", "Matcher-AndroidTV");
+        conn.setRequestProperty("User-Agent", "LabsWill-Launcher/AndroidTV");
         try {
             int code = conn.getResponseCode();
             if (code == 404) return null;

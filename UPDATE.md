@@ -1,3 +1,7 @@
+# LabsWill Launcher derivative
+
+Active product: **LabsWill Launcher**, repository `Willyanlz/labswill-launcher`. The applicationId remains `com.willyanlz.matcher` and the existing release certificate is retained for in-place upgrades and Willflix IPC compatibility. Matcher/CleanYourTV names below describe the inherited architecture; retain their license and credits. Public APKs must never contain personal coordinates or keys. Fire TV uses only Home on Fire redirection; do not replace/disable the Amazon system launcher.
+
 # UPDATE.md — Safe Incremental Update Guide (For Users & AI Coding Agents)
 
 Use this document when **Matcher is already installed and working on your TV / box** and you want to apply new updates (or cherry-pick a single feature such as *Sharp Home Blur*, *Glass Material Styles*, *60 FPS Dock Fix*, or *In-App Remote Remapping*) **without re-running initial setup or debloat**.

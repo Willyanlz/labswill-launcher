@@ -1,3 +1,7 @@
+# LabsWill Launcher derivative
+
+Active product: **LabsWill Launcher**, repository `Willyanlz/labswill-launcher`. The applicationId remains `com.willyanlz.matcher` and the existing release certificate is retained for in-place upgrades and Willflix IPC compatibility. Matcher/CleanYourTV names below describe the inherited architecture; retain their license and credits. Public APKs must never contain personal coordinates or keys. Fire TV uses only Home on Fire redirection; do not replace/disable the Amazon system launcher.
+
 # AGENTS.md — Technical Context & Invariants for AI Coding Agents
 
 This repository (**Matcher**) packages a heavily upgraded Apple tvOS 26–inspired **Liquid Glass** launcher, 8 matching frosted-glass modular add-ons, seasonal/mood wallpapers, three-level remote keymaps, and automated cross-platform Python 3 (`*.py`) + Windows PowerShell (`*.ps1`) deployment scripts built on top of [`Gathin23/cleanyourtv`](https://github.com/Gathin23/cleanyourtv).
