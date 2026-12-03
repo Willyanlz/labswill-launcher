@@ -21,7 +21,7 @@ Projeto independente mantido pela LabsWill, baseado em **Matcher** (ryslavy) e *
 
 Temas e wallpapers, seis estilos de vidro, fontes, widgets e relógio, atalhos e remapeamento do controle, pastas, busca e biblioteca de apps. A fileira opcional Continuar assistindo suporta até 20 entradas sem cota por aplicativo. A integração opcional com Willflix lê somente metadados locais autorizados e acompanha o perfil ativo, sem copiar credenciais ou consultar APIs continuamente.
 
-O monograma LW, o banner e os textos desta edição identificam a LabsWill. Configurações de localização pertencem ao dispositivo: o APK público não inclui a cidade pessoal do mantenedor. Defina sua cidade nas configurações do launcher.
+O monograma LW, o banner e os textos desta edição identificam a LabsWill. Veja a [captura real da identidade v1.3.0](docs/GALLERY.md). Configurações de localização pertencem ao dispositivo: o APK público não inclui a cidade pessoal do mantenedor. Defina sua cidade nas configurações do launcher.
 
 ## Desenvolvimento
 

@@ -1,3 +1,13 @@
+# LabsWill Launcher — v1.3.0
+
+Captura real da identidade desta edição na Fire TV AFTKM (Fire OS 8 / Android 11), em 1920×1080. A imagem mostra o novo nome/ícone nas informações do aplicativo, sem histórico de visualização, cidade, conta ou identificadores pessoais.
+
+![LabsWill Launcher na Fire TV](gallery/v1.3.0/app-identity.png)
+
+A navegação da home e os temas aprovados foram preservados. A galeria histórica do Matcher abaixo continua identificada com suas versões e dispositivos originais; ela não é apresentada como captura da versão LabsWill.
+
+---
+
 # Matcher Visual Gallery — Release `v1.2.2`
 
 [![Gallery Release](https://img.shields.io/badge/Gallery_Release-v1.2.2-38BDF8?style=for-the-badge)](https://github.com/ryslavy/matcher/releases/tag/v1.2.2)
