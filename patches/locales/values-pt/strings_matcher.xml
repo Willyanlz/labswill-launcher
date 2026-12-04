@@ -286,4 +286,19 @@
     <string name="fs_home_watch_next">Continuar assistindo na tela inicial</string>
     <string name="fs_willflix_highlights">Destaques do Willflix</string>
     <string name="fs_willflix_open">Assistir no Willflix</string>
+
+    <string name="fs_download_unitv">Baixar UniTV</string>
+    <string name="fs_download_willflix">Baixar Willflix TV</string>
+    <string name="fs_app_download_help">O download come?a aqui. O Android pedir? sua confirma??o para instalar. Voc? pode voltar ? Home enquanto o download continua.</string>
+    <string name="fs_app_download_retry">Tentar download novamente</string>
+    <string name="fs_app_download_running">Baixando?</string>
+    <string name="fs_app_download_percent">Baixando? %1$d%%</string>
+    <string name="fs_app_download_failed">N?o foi poss?vel baixar ou instalar o app. Confira a conex?o e o espa?o dispon?vel.</string>
+    <string name="fs_app_download_permission">Permita que este launcher instale apps e volte para confirmar.</string>
+    <string name="fs_app_download_allow">Permitir instala??o</string>
+    <string name="fs_app_download_checking">Verificando APK?</string>
+    <string name="fs_app_download_install">Abrir instalador</string>
+    <string name="fs_app_download_confirm">Confirme a instala??o na pr?xima tela do Android.</string>
+    <string name="fs_app_install_done">Instala??o conclu?da.</string>
+    <string name="fs_app_install_blocked">O sistema bloqueou a instala??o deste APK. Solicite uma vers?o corrigida ao fornecedor; permitir fontes desconhecidas n?o remove um bloqueio de seguran?a.</string>
 </resources>

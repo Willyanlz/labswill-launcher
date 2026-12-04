@@ -1,3 +1,9 @@
+# LabsWill Launcher 1.3.7
+
+Captura real na Fire TV: banner ampliado e cabe?alho fixo fora da ?rea de rolagem. A fileira Continuar assistindo foi temporariamente ocultada apenas para esta captura p?blica, para n?o expor hist?rico pessoal; a configura??o foi restaurada ap?s a foto.
+
+![Home com destaques maiores e cabe?alho preservado](gallery/v1.3.7/home-featured.png)
+
 # LabsWill Launcher — v1.3.0
 
 Captura real da identidade desta edição na Fire TV AFTKM (Fire OS 8 / Android 11), em 1920×1080. A imagem mostra o novo nome/ícone nas informações do aplicativo, sem histórico de visualização, cidade, conta ou identificadores pessoais.

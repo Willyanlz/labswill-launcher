@@ -736,7 +736,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         if(BuildConfig.WILLFLIX_PRIVATE){
             willflixHighlights=new WillflixHighlights(this,grid,homeWatchNext,reducedMotion);
             LinearLayout.LayoutParams highlightParams = new LinearLayout.LayoutParams(-1,
-                    Math.round(124f * density));
+                    Math.round(Math.max(176f, Math.min(210f, getResources().getDisplayMetrics().heightPixels / density * 0.34f)) * density));
             highlightParams.setMargins(0, Math.round(6f * density), 0, Math.round(10f * density));
             homeLayout.addView(willflixHighlights, contentRowIndex++, highlightParams);
         }
@@ -780,12 +780,22 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                             ViewGroup.LayoutParams.WRAP_CONTENT));
             homeLayout.addView(homeContentScroll, homeLayout.getChildCount(),
                     new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+            // Glass parents intentionally allow overflow. Explicit viewport clipping keeps scrolling
+            // banners/cards below the fixed clock and header on Fire OS HWUI as well as software drawing.
+            FocusRingController.clipScrollContainers(homeContentScroll);
         }
         rtlAppGrid = getResources().getBoolean(R.bool.rtl_app_grid);
         // Mirror only the app grid; the header and other locales keep their own layouts.
         // single_row: one span laid out sideways, so the same adapter, glass and dock band serve a scrolling row.
         grid.setLayoutManager(new GridLayoutManager(this, singleRow ? 1 : COLUMNS,
                 singleRow ? RecyclerView.HORIZONTAL : RecyclerView.VERTICAL, false) {
+            @Override
+            public boolean canScrollVertically() {
+                // One vertical owner for banner, Continue Watching and every app row.
+                // A nested scrolling grid otherwise consumes focus-reveal requests and pins the rails.
+                return homeContentScroll == null && super.canScrollVertically();
+            }
+
             @Override
             protected boolean isLayoutRTL() {
                 return rtlAppGrid;
@@ -804,6 +814,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             public boolean requestChildRectangleOnScreen(@NonNull RecyclerView parent, @NonNull View child,
                                                          @NonNull Rect rect, boolean immediate,
                                                          boolean focusedChildVisible) {
+                if (homeContentScroll != null && !singleRow) {
+                    revealHomeFocus(child, immediate);
+                    return false;
+                }
                 if (singleRow) {
                     // Sideways: scroll just enough to bring the tile's cell inside the padding. Cells are a
                     // column wide, so the row moves a whole tile at a time and the tiles stay on the columns.
@@ -961,6 +975,16 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             int bottomPadding = featuredHome
                     ? Math.min(defaultGridPaddingBottom, Math.round(8f * density))
                     : defaultGridPaddingBottom;
+            if (homeContentScroll != null) {
+                // RecyclerView's UNSPECIFIED wrap-content pass only measured one row on Fire OS.
+                // Give the non-scrolling grid its complete height; the outer viewport owns clipping/scroll.
+                int rows = singleRow ? 1 : (adapter.appCount() + COLUMNS - 1) / COLUMNS;
+                int libraryRoom = adapter.getItemCount() > adapter.appCount() ? Math.round(64f * density) : 0;
+                int height = Math.max(1, rows * itemH + (MainActivity.this.dockRow ? dockRowH - itemH : 0)
+                        + want + bottomPadding + libraryRoom);
+                ViewGroup.LayoutParams params = grid.getLayoutParams();
+                if (params.height != height) { params.height = height; grid.setLayoutParams(params); }
+            }
             if (grid.getPaddingTop() != want || grid.getPaddingBottom() != bottomPadding) {
                 grid.setPadding(grid.getPaddingLeft(), want, grid.getPaddingRight(), bottomPadding);
                 // setPadding inside an active layout pass drops synchronous requestLayout(); post it so both
@@ -982,6 +1006,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             grid.post(this::refitGlass);
         };
         grid.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> syncGridPadding.run());
+        if (homeContentScroll != null) adapter.registerAdapterDataObserver(new RecyclerView.AdapterDataObserver() {
+            @Override public void onChanged() { grid.post(syncGridPadding); }
+            @Override public void onItemRangeInserted(int start, int count) { grid.post(syncGridPadding); }
+            @Override public void onItemRangeRemoved(int start, int count) { grid.post(syncGridPadding); }
+        });
         if (cfg.dockTitle && MainActivity.this.dockRow) {
             hero.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
                 if ((b - t) != (ob - ot)) syncGridPadding.run();
@@ -2044,6 +2073,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
 
     /** Glides the shared living liquid-glass ring onto top-bar pills and footer controls when focus leaves tiles. */
     private final ViewTreeObserver.OnGlobalFocusChangeListener glassFocusListener = (oldF, newF) -> {
+        revealHomeFocus(newF, reducedMotion);
         if((homeWatchNext!=null&&homeWatchNext.hasFocus())||(willflixHighlights!=null&&willflixHighlights.hasFocus())){hideGlass();return;}
         if (newF != null && newF.getId() == R.id.card) return;
         if (newF == null || newF == glass || newF == root || newF == grid
@@ -3606,7 +3636,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             springY.animateToFinalPosition(y - glassScrollShift);
         }
         View item = (View) card.getParent();
-        if (dockRow && (singleRow || position < COLUMNS) && !isFeaturedHomeLayout()) {
+        if (dockRow && (singleRow || position < COLUMNS) && homeContentScroll == null) {
             // Dock: park it at the bottom of the screen and show the top shelf for this app. In a single row
             // every tile is in the dock's row, which never scrolls vertically.
             int decoratedTop = item.getTop() - (int) (6 * density);
@@ -3627,6 +3657,22 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             revealRect.set(0, -(int) glowPad * 2, item.getWidth(), item.getHeight() + (int) glowPad);
             grid.requestChildRectangleOnScreen(item, revealRect, reducedMotion);
         }
+    }
+
+    /** RecyclerView consumes its own focus-reveal event: explicitly reveal it in the home scroll owner. */
+    private void revealHomeFocus(View target, boolean immediate) {
+        if (homeContentScroll == null || target == null || homeContentScroll.getChildCount() == 0
+                || !FocusRingController.isDescendantOf(target, homeContentScroll)) return;
+        if (homeWatchNext != null && FocusRingController.isDescendantOf(target, homeWatchNext)) target = homeWatchNext;
+        View content = homeContentScroll.getChildAt(0);
+        Rect bounds = new Rect(0, 0, target.getWidth(), target.getHeight());
+        ((ViewGroup) content).offsetDescendantRectToMyCoords(target, bounds);
+        int margin = Math.round(12f * density);
+        int next = HomeScrollPolicy.reveal(homeContentScroll.getScrollY(), homeContentScroll.getHeight(),
+                content.getHeight(), bounds.top - margin, bounds.bottom + margin);
+        if (next == homeContentScroll.getScrollY()) return;
+        if (immediate || !animations) homeContentScroll.scrollTo(0, next);
+        else homeContentScroll.smoothScrollTo(0, next);
     }
 
     private boolean isFeaturedHomeLayout() {

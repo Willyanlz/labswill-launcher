@@ -58,17 +58,17 @@ final class WillflixHighlights extends FrameLayout {
         GradientDrawable background=new GradientDrawable();background.setColor(0xff171923);background.setCornerRadius(dp(18));setBackground(background);
         image=new ImageView(activity);image.setScaleType(ImageView.ScaleType.CENTER_CROP);addView(image,new LayoutParams(-1,-1));
         View scrim=new View(activity);scrim.setBackground(new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,new int[]{0xf0080b12,0xdd080b12,0x33080b12}));addView(scrim,new LayoutParams(-1,-1));
-        LinearLayout copy=new LinearLayout(activity);copy.setOrientation(LinearLayout.VERTICAL);copy.setGravity(Gravity.CENTER_VERTICAL);copy.setPadding(dp(22),dp(5),dp(22),dp(5));
+        LinearLayout copy=new LinearLayout(activity);copy.setOrientation(LinearLayout.VERTICAL);copy.setGravity(Gravity.CENTER_VERTICAL);copy.setPadding(dp(24),dp(12),dp(24),dp(12));
         TextView eyebrow=label(10,0xccffffff);eyebrow.setText(R.string.fs_willflix_highlights);eyebrow.setLetterSpacing(0.08f);eyebrow.setSingleLine(true);
-        title=label(23,Color.WHITE);title.setMaxLines(1);title.setEllipsize(TextUtils.TruncateAt.END);
-        description=label(12,0xffeeeeee);description.setMaxLines(2);description.setEllipsize(TextUtils.TruncateAt.END);
+        title=label(30,Color.WHITE);title.setMaxLines(2);title.setEllipsize(TextUtils.TruncateAt.END);
+        description=label(14,0xffeeeeee);description.setMaxLines(2);description.setEllipsize(TextUtils.TruncateAt.END);
         copy.addView(eyebrow);
-        LinearLayout.LayoutParams titleParams=new LinearLayout.LayoutParams(-1,-2);titleParams.topMargin=dp(2);copy.addView(title,titleParams);
-        LinearLayout.LayoutParams descriptionParams=new LinearLayout.LayoutParams(-1,-2);descriptionParams.topMargin=dp(1);copy.addView(description,descriptionParams);
+        LinearLayout.LayoutParams titleParams=new LinearLayout.LayoutParams(-1,-2);titleParams.topMargin=dp(5);copy.addView(title,titleParams);
+        LinearLayout.LayoutParams descriptionParams=new LinearLayout.LayoutParams(-1,-2);descriptionParams.topMargin=dp(5);copy.addView(description,descriptionParams);
         LinearLayout action=new LinearLayout(activity);action.setGravity(Gravity.CENTER_VERTICAL);
         ImageView play=new ImageView(activity);play.setImageResource(R.drawable.ic_media_play);action.addView(play,new LinearLayout.LayoutParams(dp(20),dp(20)));
         TextView actionLabel=label(12,Color.WHITE);actionLabel.setText(R.string.fs_willflix_open);action.addView(actionLabel,new LinearLayout.LayoutParams(-2,-2));
-        LinearLayout.LayoutParams actionParams=new LinearLayout.LayoutParams(-1,dp(24));actionParams.topMargin=dp(3);copy.addView(action,actionParams);addView(copy,new LayoutParams(-1,-1));
+        LinearLayout.LayoutParams actionParams=new LinearLayout.LayoutParams(-1,dp(24));actionParams.topMargin=dp(8);copy.addView(action,actionParams);addView(copy,new LayoutParams(-1,-1));
         Motion.attachPillFocus(this,1.015f,1f,getResources().getDisplayMetrics().density,reducedMotion);FocusRingController.configure(this,1.015f,1f,18f,0);UiClickSound.attachFocusSound(this);
         setOnClickListener(v->open());
     }
@@ -85,7 +85,7 @@ final class WillflixHighlights extends FrameLayout {
     private void load(){
         int request=++revision;
         io.execute(()->{List<Highlight> result=new ArrayList<>();try(Cursor cursor=activity.getContentResolver().query(FEED,new String[]{"title","description","poster","backdrop","intent_uri"},null,null,null)){
-            if(cursor!=null)while(cursor.moveToNext()&&result.size()<10){Highlight item=new Highlight();item.title=cursor.getString(0);item.description=cursor.getString(1);item.fallback=cursor.getString(2);item.image=cursor.getString(3);item.intent=cursor.getString(4);result.add(item);}
+            if(cursor!=null)while(cursor.moveToNext()&&result.size()<10){Highlight item=new Highlight();item.title=cursor.getString(0);item.description=cursor.getString(1);item.fallback=cursor.getString(2);item.image=cursor.getString(3);item.intent=cursor.getString(4);if(item.description!=null&&!item.description.trim().isEmpty())result.add(item);}
         }catch(RuntimeException ignored){}
             main.post(()->{if(active&&request==revision){entries.clear();entries.addAll(result);index=0;bind();updateVisibility();}});
         });

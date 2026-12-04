@@ -288,4 +288,19 @@
     <string name="fs_home_on_fire_installed_toast">Home on Fire installed. Open it to finish its setup.</string>
     <string name="fs_home_on_fire_install_failed">Could not install Home on Fire: %1$s</string>
     <string name="fs_home_on_fire_open_failed">Could not open Home on Fire.</string>
+
+    <string name="fs_download_unitv">Download UniTV</string>
+    <string name="fs_download_willflix">Download Willflix TV</string>
+    <string name="fs_app_download_help">The download starts here. Android will ask you to confirm installation. You can return Home while the download continues.</string>
+    <string name="fs_app_download_retry">Try download again</string>
+    <string name="fs_app_download_running">Downloading?</string>
+    <string name="fs_app_download_percent">Downloading? %1$d%%</string>
+    <string name="fs_app_download_failed">Could not download or install the app. Check your connection and available storage.</string>
+    <string name="fs_app_download_permission">Allow this launcher to install apps, then return to confirm.</string>
+    <string name="fs_app_download_allow">Allow installation</string>
+    <string name="fs_app_download_checking">Checking APK?</string>
+    <string name="fs_app_download_install">Open installer</string>
+    <string name="fs_app_download_confirm">Confirm installation on the next Android screen.</string>
+    <string name="fs_app_install_done">Installation completed.</string>
+    <string name="fs_app_install_blocked">The system blocked this APK. Ask its provider for a corrected version; allowing unknown sources does not remove a security block.</string>
 </resources>

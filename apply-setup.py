@@ -54,16 +54,16 @@ JAVA_FILES = [
     "PointerSupport.java", "LocalAdbClient.java", "CrashWatchdog.java",
     "TvHomeApp.java", "QrBitmap.java", "QrConfigServer.java", "QrSetupDialog.java",
     "HomeAssistantClient.java", "HaCameraOverlay.java", "ImmichSyncManager.java",
-    "WatchNextRepository.java", "HomeWatchNextRow.java", "WillflixHighlights.java", "TraktClient.java", "PlexClient.java",
+    "WatchNextRepository.java", "HomeWatchNextRow.java", "HomeScrollPolicy.java", "WillflixHighlights.java", "TraktClient.java", "PlexClient.java",
     "TrendingPicksRepository.java", "DiscoverDialog.java", "SelfUpdater.java",
-    "LauncherFeatureSettings.java", "HomeOnFireInstaller.java", "UiFont.java",
+    "LauncherFeatureSettings.java", "AppDownloadActivity.java", "HomeOnFireInstaller.java", "UiFont.java",
 ]
 
 TEST_FILES = [
     "ExpressiveGlassTest.java", "FoldersTest.java", "MediaSessionsTest.java",
     "RecentAppsTest.java", "AmbientScreensaverTest.java", "TvOsFeaturesTest.java",
     "WallpaperMoodTest.java", "NewFeaturesTest.java", "RemoteKeysTest.java",
-    "LocaleIntegrityTest.java", "TileFitTest.java", "UiFontTest.java",
+    "LocaleIntegrityTest.java", "HomeScrollPolicyTest.java", "TileFitTest.java", "UiFontTest.java",
 ]
 
 ANIM_FILES = [
@@ -77,6 +77,7 @@ COLOR_FILES = [
 ]
 
 DRAWABLE_FILES = [
+    "ic_install_unitv.xml", "ic_install_willflix.xml",
     "glass_panel.xml", "input_row_bg.xml", "pill_bg.xml", "pill_text_mid.xml",
     "settings_choice_bg.xml", "ic_launcher_bg.xml", "ic_media_play.xml",
     "ic_media_pause.xml", "ic_media_prev.xml", "ic_media_next.xml",

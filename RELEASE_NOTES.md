@@ -1,3 +1,11 @@
+# LabsWill Launcher 1.3.7
+
+- Corrige a home da 1.3.5/1.3.6: medi??o completa da grade, uma ?nica rolagem vertical, foco vis?vel e recorte abaixo do rel?gio/cabe?alho.
+- Destaques maiores, com t?tulo e sinopse mais leg?veis; t?tulos sem descri??o deixam de ser promovidos.
+- Atalhos Baixar UniTV e Baixar Willflix TV no fim da grade. Download Android em segundo plano, retomada da tela, valida??o do APK e confirma??o de instala??o pelo sistema.
+- Guia INSTALAR_COM_IA.md para instala??o pelo IP, Home on Fire na Fire TV e limpeza espec?fica por modelo. Amazon Home e servi?os existentes s?o preservados.
+- Atualiza??o sobre a instala??o existente, mantendo assinatura, temas, prefer?ncias e dados.
+
 LabsWill Launcher 1.3.6
 
 - Corrige a inicialização da Home em aparelhos afetados pela nova área de rolagem.

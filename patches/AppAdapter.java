@@ -79,7 +79,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
     }
 
     static final class Entry {
-        static final int APP = 0, HOME_SETTINGS = 1, CARD = 2, EMPTY = 3, FOLDER = 4;
+        static final int APP = 0, HOME_SETTINGS = 1, CARD = 2, EMPTY = 3, FOLDER = 4, INSTALL = 5;
 
         final int kind;
         final String label;
@@ -441,6 +441,17 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
             fresh.add(docked + i, new Entry(Entry.EMPTY, "", new ComponentName(ctx, "empty-dock-slot-" + i),
                     null, null, null, 0));
         }
+        if (BuildConfig.WILLFLIX_PRIVATE) {
+            // Install shortcuts stay below the apps, never consume the configured dock slots.
+            int end = fresh.size();
+            if (end > 0 && fresh.get(end - 1).kind == Entry.HOME_SETTINGS) end--;
+            fresh.add(end++, new Entry(Entry.INSTALL, ctx.getString(R.string.fs_download_unitv),
+                    new ComponentName(ctx, AppDownloadActivity.UniTv.class), null,
+                    ctx.getDrawable(R.drawable.ic_install_unitv), null, 0xff1aa3c5));
+            fresh.add(end, new Entry(Entry.INSTALL, ctx.getString(R.string.fs_download_willflix),
+                    new ComponentName(ctx, AppDownloadActivity.Willflix.class), null,
+                    ctx.getDrawable(R.drawable.ic_install_willflix), null, 0xffe50914));
+        }
         items.clear();
         items.addAll(fresh);
         notifyDataSetChanged();
@@ -680,7 +691,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         float density = parent.getResources().getDisplayMetrics().density;
         int width = parent.getWidth() > 0 ? parent.getWidth() : parent.getMeasuredWidth();
         int inner = width - parent.getPaddingLeft() - parent.getPaddingRight();
-        int w = tileWidthPx(inner, parent.getHeight(), dockSize, rowsBelowDock, dockTitle, dockRow, density), h = tileHeightPx(w);
+        int w = tileWidthPx(inner, BuildConfig.WILLFLIX_PRIVATE ? 0 : parent.getHeight(), dockSize, rowsBelowDock, dockTitle, dockRow, density), h = tileHeightPx(w);
         View card = v.findViewById(R.id.card);
         ViewGroup.LayoutParams cardLp = card.getLayoutParams();
         cardLp.width = w;
@@ -819,6 +830,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
             }
         });
         h.card.setOnLongClickListener(v -> {
+            if (e.kind == Entry.INSTALL) return true;
             if (tileMenu || e.kind == Entry.FOLDER) {
                 int pos = h.getBindingAdapterPosition();
                 if (pos != RecyclerView.NO_POSITION) listener.onTileLongPress(pos, v);
@@ -837,6 +849,10 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
     /** Opens the tile's activity by explicit component, with no extras: a card can name nothing else. */
     @SuppressWarnings("deprecation")
     void launch(Entry e) {
+        if (e.kind == Entry.INSTALL) {
+            ctx.startActivity(new Intent().setComponent(e.component).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            return;
+        }
         if (e.kind == Entry.HOME_SETTINGS) {
             ctx.startActivity(new Intent(ctx, HomeSettingsActivity.class)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
