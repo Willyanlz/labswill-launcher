@@ -182,6 +182,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
 
     private AppAdapter adapter;
     private RecyclerView grid;
+    private ScrollView homeContentScroll;
     private HomeWatchNextRow homeWatchNext;
     private WillflixHighlights willflixHighlights;
     private FrameLayout root;
@@ -740,6 +741,46 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             homeLayout.addView(willflixHighlights, contentRowIndex++, highlightParams);
         }
         homeLayout.addView(homeWatchNext, contentRowIndex, new LinearLayout.LayoutParams(-1, -2));
+        if (BuildConfig.WILLFLIX_PRIVATE) {
+            ViewGroup.LayoutParams highlightsParams = willflixHighlights == null
+                    ? null : willflixHighlights.getLayoutParams();
+            ViewGroup.LayoutParams watchNextParams = homeWatchNext.getLayoutParams();
+            LinearLayout.LayoutParams gridWrapperParams =
+                    (LinearLayout.LayoutParams) gridWrapper.getLayoutParams();
+            FrameLayout.LayoutParams gridParams = (FrameLayout.LayoutParams) grid.getLayoutParams();
+
+            homeLayout.removeView(willflixHighlights);
+            homeLayout.removeView(homeWatchNext);
+            homeLayout.removeView(gridWrapper);
+
+            LinearLayout scrollContent = new LinearLayout(this);
+            scrollContent.setOrientation(LinearLayout.VERTICAL);
+            scrollContent.setClipChildren(false);
+            scrollContent.setClipToPadding(false);
+            if (willflixHighlights != null) {
+                scrollContent.addView(willflixHighlights, highlightsParams);
+            }
+            scrollContent.addView(homeWatchNext, watchNextParams);
+
+            gridWrapperParams.height = ViewGroup.LayoutParams.WRAP_CONTENT;
+            gridWrapperParams.weight = 0f;
+            gridWrapper.setLayoutParams(gridWrapperParams);
+            gridParams.height = ViewGroup.LayoutParams.WRAP_CONTENT;
+            grid.setLayoutParams(gridParams);
+            grid.setNestedScrollingEnabled(false);
+            scrollContent.addView(gridWrapper, gridWrapperParams);
+
+            homeContentScroll = new ScrollView(this);
+            homeContentScroll.setFillViewport(true);
+            homeContentScroll.setVerticalScrollBarEnabled(false);
+            homeContentScroll.setOverScrollMode(View.OVER_SCROLL_NEVER);
+            homeContentScroll.setFocusable(false);
+            homeContentScroll.addView(scrollContent,
+                    new ScrollView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                            ViewGroup.LayoutParams.WRAP_CONTENT));
+            homeLayout.addView(homeContentScroll, contentRowIndex,
+                    new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+        }
         rtlAppGrid = getResources().getBoolean(R.bool.rtl_app_grid);
         // Mirror only the app grid; the header and other locales keep their own layouts.
         // single_row: one span laid out sideways, so the same adapter, glass and dock band serve a scrolling row.
@@ -798,7 +839,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         ((GridLayoutManager) grid.getLayoutManager()).setSpanSizeLookup(new GridLayoutManager.SpanSizeLookup() {
             @Override public int getSpanSize(int position) { return !singleRow && adapter != null && adapter.isLibraryAt(position) ? COLUMNS : 1; }
         });
-        grid.setHasFixedSize(true);
+        // The private home's outer ScrollView needs the wrap-content grid to remeasure after app changes.
+        grid.setHasFixedSize(!BuildConfig.WILLFLIX_PRIVATE);
         grid.setItemAnimator(null);
         // Tiles that scroll out while reordering come back from the view cache without a rebind; set their
         // dimming again whenever one attaches, so alpha matches the current mode.
@@ -897,9 +939,15 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             int shelfClearance = (!featuredHome && cfg.dockTitle && MainActivity.this.dockRow)
                     ? hero.getMeasuredHeight() + heroGapPx : 0;
             int bottomRoom = Math.round(AppAdapter.bottomRoomDp(cfg.dockRow, rowsBelowDock) * density);
-            int want = featuredHome ? 0 : Math.max(shelfClearance, h - dockRowH - gridRows - bottomRoom);
+            int want;
+            if (homeContentScroll != null) {
+                want = featuredHome ? 0 : shelfClearance;
+            } else {
+                want = featuredHome ? 0 : Math.max(shelfClearance, h - dockRowH - gridRows - bottomRoom);
+            }
             // Keep the hero clear of the header clock when rows_below_dock > 0.
-            if (MainActivity.this.dockRow && cfg.dockTitle && rowsBelowDock > 0) {
+            if (!featuredHome && homeContentScroll == null
+                    && MainActivity.this.dockRow && cfg.dockTitle && rowsBelowDock > 0) {
                 int minTitleRoom = rowsBelowDock >= 2
                         ? shelfClearance
                         : Math.max(shelfClearance, Math.round(AppAdapter.TITLE_ROOM_DP * density));
@@ -981,6 +1029,18 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                     racePanel.setTranslationY(-shift);
                     int room = Math.max(1, racePanel.getTop() - clockBlock.getBottom());
                     racePanel.setAlpha(Math.max(0f, 1f - shift / (float) room));
+                }
+            });
+        }
+        if (homeContentScroll != null) {
+            View clockBlock = gameDay == null ? null : findViewById(R.id.leftBlock);
+            homeContentScroll.setOnScrollChangeListener((v, scrollX, scrollY, oldScrollX, oldScrollY) -> {
+                if (glassShown && !glassOnTopBar && grid.hasFocus()) refitGlass();
+                if (wallpaperPlayer != null) wallpaperPlayer.scrolledAway(scrollY > captionScrollSlop);
+                if (gameDay != null && clockBlock != null) {
+                    racePanel.setTranslationY(-scrollY);
+                    int room = Math.max(1, racePanel.getTop() - clockBlock.getBottom());
+                    racePanel.setAlpha(Math.max(0f, 1f - scrollY / (float) room));
                 }
             });
         }
@@ -1391,6 +1451,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         if (mediaMiniPlayer != null) mediaMiniPlayer.close();
         if (openFolder != null) openFolder.close();
         if (gameDay != null && !stopped) gameDay.read();
+        if (homeContentScroll != null) homeContentScroll.scrollTo(0, 0);
         grid.scrollToPosition(0);
         lastFocused = 0;
         lastFocusedKey = adapter.getItemCount() > 0 ? adapter.keyAt(0) : null;
@@ -2463,6 +2524,12 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
      * afterwards if the moved tile itself ends up off screen.
      */
     private void keepScroll(Runnable change) {
+        if (homeContentScroll != null) {
+            int scrollY = homeContentScroll.getScrollY();
+            change.run();
+            homeContentScroll.post(() -> homeContentScroll.scrollTo(0, scrollY));
+            return;
+        }
         GridLayoutManager lm = (GridLayoutManager) grid.getLayoutManager();
         int first = lm.findFirstVisibleItemPosition();
         View firstView = first != RecyclerView.NO_POSITION ? lm.findViewByPosition(first) : null;
@@ -3553,8 +3620,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             }
             showHero(position, scroll ? r.top - dy : r.top);
         } else {
-            // Below the dock (or in a plain grid) the glow follows the tile without the big name; letting it
-            // fade out left the grid on plain black.
+            // Below the dock, or in a scrolling featured home, the glow follows the tile without the big name.
             showGlowOnly(position);
             // Scroll just enough so the whole glass (not only the tile) is visible.
             float glowPad = 6f * density;
@@ -3564,7 +3630,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     }
 
     private boolean isFeaturedHomeLayout() {
-        return rowsBelowDock == 0
+        return homeContentScroll != null
                 && ((willflixHighlights != null && willflixHighlights.getVisibility() == View.VISIBLE)
                 || (homeWatchNext != null && homeWatchNext.getVisibility() == View.VISIBLE));
     }
