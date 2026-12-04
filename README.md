@@ -15,7 +15,7 @@ Projeto independente mantido pela LabsWill, baseado em **Matcher** (ryslavy) e *
 - A verificação semanal fica ativa por padrão, respeitando quem a desligou explicitamente. O Android pode solicitar confirmação para instalar uma atualização.
 - Cada release inclui APK assinado, `manifest.json` e SHA-256. Atualizações validam domínio, tamanho, certificado, pacote e código de versão; não se publica APK assinado com chave temporária.
 
-**Fire TV:** use a opção integrada **Home button redirect (Accessibility)** nas configurações do LabsWill Launcher. Ela usa o serviço de Acessibilidade do próprio launcher para redirecionar o botão Home e iniciar após a TV voltar à tela inicial da Amazon; não instala outro app nem substitui o HOME do sistema. Mantenha o launcher Amazon ativado e não execute debloat. Consulte o [guia Fire TV](docs/amazon-fire-tv.md).
+**Fire TV:** use a opção integrada **Home button redirect (Accessibility)** nas configurações do LabsWill Launcher. Se o Fire OS ocultar o serviço, o launcher pode ativá-lo via ADB local no próprio aparelho: habilite **ADB Debugging** e aprove o aviso na TV; não é necessário um PC para essa ativação. O launcher preserva os outros serviços, não instala outro app e não substitui o HOME da Amazon. Consulte o [guia Fire TV](docs/amazon-fire-tv.md).
 
 ## Recursos preservados
 
@@ -34,6 +34,6 @@ python tools/test_release.py
 
 As chaves ficam fora do Git. O build local gera o mesmo contrato de atualização em `dist/`. Não use parâmetros de cidade pessoal para um APK público. O histórico anterior permanece disponível; mudanças nesta edição não dependem de revisão dos projetos originais.
 
-Para publicar, atualize `release-config.json` e `RELEASE_NOTES.md`, valide e envie uma tag correspondente (por exemplo `v1.3.1`). O workflow testa, executa lint, compila, verifica o certificado esperado e publica os três artefatos no nosso repositório. A assinatura usa as quatro secrets `RELEASE_KEYSTORE_*` / `RELEASE_KEY_ALIAS` / `RELEASE_KEY_PASSWORD`, nunca valores no código.
+Para publicar, atualize `release-config.json` e `RELEASE_NOTES.md`, valide e envie uma tag correspondente (por exemplo `v1.3.2`). O workflow testa, executa lint, compila, verifica o certificado esperado e publica os três artefatos no nosso repositório. A assinatura usa as quatro secrets `RELEASE_KEYSTORE_*` / `RELEASE_KEY_ALIAS` / `RELEASE_KEY_PASSWORD`, nunca valores no código.
 
 A versão inicial foi validada em Fire TV AFTKM/Fire OS 8. Outros modelos precisam de validação própria. A disponibilidade dos títulos e das miniaturas continua dependendo do app/provedor responsável; o launcher não fornece fontes de vídeo.

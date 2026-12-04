@@ -15,8 +15,10 @@ This guide uses LabsWill Launcher's built-in **Home button redirect (Accessibili
 - Install or update LabsWill Launcher with `update.py <FIRE_TV_IP> --launcher-only`. This updates the launcher only and skips add-ons; it does not run the full deployment or debloat the device.
 - Do **not** disable or uninstall `com.amazon.tv.launcher`. Do not use `pm set-home-activity` or system-user workarounds to try to replace it.
 - The steps below do not uninstall or disable existing apps. Keep `com.amazon.tv.launcher` enabled.
-- The internal redirect uses LabsWill Launcher's `HomeKeyService` Accessibility service. Enable it from the launcher's Settings; do not enable a second Home-button redirect at the same time.
-- Keep unrelated Accessibility services enabled. Do not overwrite the full `enabled_accessibility_services` setting or use `pm set-home-activity`.
+- The internal redirect uses LabsWill Launcher's `HomeKeyService`. If Fire OS hides it from its Accessibility screen, LabsWill can enable it through on-device loopback ADB. This requires **ADB Debugging** to be enabled and the ADB authorization prompt to be approved on the TV; no computer is used for this in-app step.
+- LabsWill grants only `WRITE_SECURE_SETTINGS` and adds its own service while preserving the existing Accessibility-service list. It does not disable another service or change the Amazon HOME activity.
+- If the Home on Fire Accessibility service is already enabled, LabsWill refuses to activate its own redirect to avoid competing Home-button handlers. Turn off Home on Fire's redirect first; LabsWill will not disable it automatically.
+- Do not overwrite the full `enabled_accessibility_services` setting or use `pm set-home-activity`.
 
 ## Compatibility
 
@@ -28,7 +30,7 @@ Amazon may briefly show its own home screen before the accessibility redirect ru
 
 ### 1. Enable ADB and identify the device
 
-On Fire TV, enable **ADB Debugging** under **Settings → My Fire TV → Developer Options**. If Developer Options is hidden, open **About** and select the device name seven times. Connect the TV and computer to the same network, then accept the ADB authorization prompt on the TV.
+On Fire TV, enable **ADB Debugging** under **Settings → My Fire TV → Developer Options**. If Developer Options is hidden, open **About** and select the device name seven times. The in-app activation below uses ADB locally on the TV, so it does not require a computer. The optional commands below are only for PC-based installation or diagnostics.
 
 Record the device and Fire OS version before proceeding:
 
@@ -54,10 +56,11 @@ On Windows, `py -3 update.py <FIRE_TV_IP> --launcher-only` can be used if `pytho
 ### 3. Enable the built-in redirect
 
 1. Open **LabsWill Launcher → Settings → Safety & Recovery → Home button redirect (Accessibility)**.
-2. Confirm the setting. When prompted, open Fire OS Accessibility settings and enable **LabsWill Launcher / HomeKeyService**. This changes only the launcher's own Accessibility service; keep other services enabled.
-3. Return to LabsWill Launcher. Its internal service recognizes Amazon's HOME activity and opens LabsWill Launcher without disabling or replacing Amazon's launcher.
+2. Select the setting. LabsWill connects to the TV's local ADB service and may show an authorization prompt; approve it on the TV. The launcher grants itself `WRITE_SECURE_SETTINGS`, adds only its own `HomeKeyService`, and verifies that Fire OS saved the setting.
+3. Keep all existing Accessibility services enabled. If Home on Fire is active, turn off its Home redirect in that app and retry; LabsWill reports the conflict rather than disabling another service.
+4. The internal service recognizes Amazon's HOME activity and opens LabsWill Launcher without disabling or replacing Amazon's launcher.
 
-If Fire OS does not allow enabling the service from its Accessibility screen, stop rather than changing the full accessibility-service list or running launcher-replacement commands. The internal redirect needs this user-enabled Accessibility service.
+If ADB Debugging is off or Fire OS does not expose a compatible local ADB service, LabsWill reports an error and does not change the service list. Do not run launcher-replacement commands or overwrite the full Accessibility-service list. Local ADB activation has not been validated on every Fire TV model/firmware.
 
 ## Prompt for an AI assistant
 
@@ -73,7 +76,7 @@ Safety requirements:
 - Install/update LabsWill Launcher only with update.py <TV_IP> --launcher-only, or use the signed APK from https://github.com/Willyanlz/labswill-launcher/releases. Do not install add-ons as part of this setup.
 - Use only LabsWill Launcher's built-in Home button redirect (Accessibility); do not install Home on Fire or another redirect helper.
 - Preserve every unrelated Accessibility service. Never overwrite the entire enabled_accessibility_services setting. If an external Home redirect is active, explain the conflict and ask before changing it.
-- Ask before enabling or changing any Accessibility service. Preserve every unrelated service.
+- The in-app Fire TV activation uses local ADB, requires ADB Debugging, and prompts for authorization on the TV. Ask before enabling it. Preserve every unrelated service; do not disable Home on Fire automatically.
 - Test the physical Home button and recovery to Amazon Home. If I approve a reboot test, wait for Fire OS to finish starting and report whether LabsWill Launcher appears.
 - Clearly state that this redirects Home; it does not make Matcher the system HOME activity, and Fire OS may briefly show Amazon Home.
 - Give me the rollback steps. Do not publish my IP address, device identifiers, logs, tokens, or other private data.
@@ -92,7 +95,7 @@ Safety requirements:
 To return to normal Amazon Home behavior:
 
 1. Open LabsWill Launcher settings and turn off **Home button redirect (Accessibility)**.
-2. If you also want to stop the internal service, disable **LabsWill Launcher / HomeKeyService** in Fire OS Accessibility settings.
+2. The service may remain enabled because LabsWill also uses `HomeKeyService` for other launcher functions. The redirect itself is disabled by the launcher setting; do not remove the service or change other Accessibility entries.
 
 The Amazon launcher is never disabled by this method, so it remains available. No external helper is installed.
 

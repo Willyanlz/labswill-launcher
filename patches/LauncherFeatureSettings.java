@@ -997,22 +997,51 @@ final class LauncherFeatureSettings {
 
     private void handleHomeRedirectClick() {
         boolean currentlyOn = FeaturePrefs.isHomeRedirectEnabled(activity);
+        boolean serviceRunning = HomeKeyService.isServiceRunning();
+        boolean amazonFireTv = FeaturePrefs.isAmazonFireTv(activity);
+        if (amazonFireTv && !serviceRunning) {
+            enableFireTvHomeRedirect();
+            return;
+        }
         if (!currentlyOn) {
             FeaturePrefs.setHomeRedirectEnabled(activity, true);
             HomeKeyService.reloadConfig();
             refresh();
-            if (!HomeKeyService.isServiceRunning()) {
+            if (!serviceRunning) {
                 showHomeRedirectAccessibilityPrompt();
             }
             return;
         }
-        if (!HomeKeyService.isServiceRunning()) {
+        if (!serviceRunning) {
             showHomeRedirectAccessibilityPrompt();
             return;
         }
         FeaturePrefs.setHomeRedirectEnabled(activity, false);
         HomeKeyService.reloadConfig();
         refresh();
+    }
+
+    private void enableFireTvHomeRedirect() {
+        Toast.makeText(activity, R.string.adb_connecting, Toast.LENGTH_SHORT).show();
+        new Thread(() -> {
+            String err = null;
+            try {
+                LocalAdbClient.enableHomeRedirectAccessibility(activity.getApplicationContext(), () -> main.post(() ->
+                        Toast.makeText(activity, R.string.adb_accept_prompt, Toast.LENGTH_LONG).show()));
+            } catch (Exception e) {
+                err = e.getMessage() == null ? e.toString() : e.getMessage();
+            }
+            final String fErr = err;
+            main.post(() -> {
+                if (fErr != null) {
+                    Toast.makeText(activity, fErr, Toast.LENGTH_LONG).show();
+                    return;
+                }
+                FeaturePrefs.setHomeRedirectEnabled(activity, true);
+                HomeKeyService.reloadConfig();
+                refresh();
+            });
+        }, "adb-enable-home-redirect").start();
     }
 
     private void showHomeRedirectAccessibilityPrompt() {

@@ -399,6 +399,25 @@ public class NewFeaturesTest {
                 LocalAdbClient.mergeAccessibilityService(
                         "com.gathin.tvhome/.HomeKeyService:io.github.luyzfernando08.sleeptimer/.SleepService",
                         "com.gathin.tvhome/.HomeKeyService"));
+        String fullHomeService = "com.willyanlz.matcher/com.gathin.tvhome.HomeKeyService";
+        String existingServices = "io.github.luyzfernando08.sleeptimer/.SleepService";
+        assertEquals(existingServices + ":" + fullHomeService,
+                LocalAdbClient.mergeAccessibilityService(existingServices, fullHomeService));
+        assertEquals(existingServices + ":" + fullHomeService,
+                LocalAdbClient.mergeAccessibilityService(existingServices + ":" + fullHomeService, fullHomeService));
+        assertEquals("io.other.launcher/.HomeKeyService:" + fullHomeService,
+                LocalAdbClient.mergeAccessibilityService("io.other.launcher/.HomeKeyService", fullHomeService));
+        assertTrue(LocalAdbClient.containsAccessibilityService(
+                existingServices + ":" + fullHomeService, fullHomeService));
+        assertTrue(LocalAdbClient.containsAccessibilityService(
+                existingServices + ":com.willyanlz.matcher/.HomeKeyService", fullHomeService));
+        assertFalse(LocalAdbClient.containsAccessibilityService(
+                "io.other.launcher/.HomeKeyService", fullHomeService));
+        assertFalse(LocalAdbClient.containsAccessibilityService(existingServices, fullHomeService));
+        assertTrue(LocalAdbClient.hasAccessibilityServicePackage(
+                "io.github.toolicious.homeonfire/.HijackService:" + existingServices,
+                "io.github.toolicious.homeonfire"));
+        assertFalse(LocalAdbClient.hasAccessibilityServicePackage(existingServices, "io.github.toolicious.homeonfire"));
 
         assertEquals("com.google.android.apps.tv.launcherx",
                 FeaturePrefs.pickStockLauncherCandidate(

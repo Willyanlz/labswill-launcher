@@ -1,6 +1,9 @@
 package com.gathin.tvhome;
 
+import android.Manifest;
+import android.content.ComponentName;
 import android.content.Context;
+import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.SystemClock;
 import android.util.Base64;
@@ -40,8 +43,8 @@ import javax.crypto.Cipher;
 /**
  * Pure-Java loopback ADB client talking strictly to {@code 127.0.0.1:5555} with a locally generated
  * RSA-2048 keypair stored in private app files. Only executes strictly whitelisted maintenance
- * commands (grant {@code READ_TV_LISTINGS}, safe force-stop of non-protected apps, and safe MiTV
- * stock-launcher restore following {@code launcherx} -> {@code setupwraith} -> {@code sync} order).
+ * commands (permission grants, enabling this app's Accessibility service, safe force-stop of
+ * non-protected apps, and safe MiTV stock-launcher restore).
  */
 final class LocalAdbClient implements Closeable {
 
@@ -119,6 +122,35 @@ final class LocalAdbClient implements Closeable {
             out.append(adb.shell("appops set " + pkg + " GET_USAGE_STATS allow"));
             adb.shell("sync");
             return out.toString().trim();
+        }
+    }
+
+    static void enableHomeRedirectAccessibility(Context ctx, @Nullable ApprovalListener approval) throws IOException {
+        String pkg = ctx.getPackageName();
+        if (!SAFE_PACKAGE.matcher(pkg).matches()) throw new IOException("Invalid launcher package name");
+        String component = new ComponentName(ctx, HomeKeyService.class).flattenToString();
+        try (LocalAdbClient adb = connect(ctx, 45_000, approval)) {
+            String enabledServices = adb.shell("settings get secure enabled_accessibility_services").trim();
+            if (hasAccessibilityServicePackage(enabledServices, "io.github.toolicious.homeonfire")) {
+                throw new IOException("Home on Fire is active. Turn off its Home redirect before enabling LabsWill.");
+            }
+
+            adb.shell("pm grant " + pkg + " " + Manifest.permission.WRITE_SECURE_SETTINGS);
+            if (ctx.checkSelfPermission(Manifest.permission.WRITE_SECURE_SETTINGS)
+                    != PackageManager.PERMISSION_GRANTED) {
+                throw new IOException("Fire OS did not grant WRITE_SECURE_SETTINGS to LabsWill Launcher");
+            }
+
+            String merged = mergeAccessibilityService(enabledServices, component);
+            adb.shell("settings put secure enabled_accessibility_services " + shellQuote(merged)
+                    + " && settings put secure accessibility_enabled 1 && sync");
+            String actualServices = adb.shell("settings get secure enabled_accessibility_services").trim();
+            if (!containsAccessibilityService(actualServices, component)) {
+                throw new IOException("Fire OS did not enable the LabsWill Home accessibility service");
+            }
+            if (!"1".equals(adb.shell("settings get secure accessibility_enabled").trim())) {
+                throw new IOException("Fire OS did not enable Accessibility");
+            }
         }
     }
 
@@ -316,14 +348,40 @@ final class LocalAdbClient implements Closeable {
     static String mergeAccessibilityService(@Nullable String existing, String component) {
         String raw = existing == null ? "" : existing.trim();
         if (raw.isEmpty() || "null".equals(raw)) return component;
-        String simpleClass = component.contains(".") ? component.substring(component.lastIndexOf('.') + 1) : component;
-        for (String entry : raw.split(":")) {
-            String e = entry.trim();
-            if (e.equals(component) || (!simpleClass.isEmpty() && e.endsWith("." + simpleClass))) {
-                return raw;
-            }
-        }
+        if (containsAccessibilityService(raw, component)) return raw;
         return raw + ":" + component;
+    }
+
+    static boolean containsAccessibilityService(@Nullable String services, String component) {
+        if (services == null || services.trim().isEmpty() || component == null || component.isEmpty()) return false;
+        int targetSlash = component.indexOf('/');
+        if (targetSlash <= 0) return false;
+        String targetPackage = component.substring(0, targetSlash);
+        String targetClass = component.substring(targetSlash + 1);
+        int targetClassDot = targetClass.lastIndexOf('.');
+        String shortClass = targetClassDot < 0 ? targetClass : targetClass.substring(targetClassDot + 1);
+        for (String raw : services.split(":")) {
+            String entry = raw.trim();
+            int slash = entry.indexOf('/');
+            if (slash <= 0 || !targetPackage.equals(entry.substring(0, slash))) continue;
+            String serviceClass = entry.substring(slash + 1);
+            if (targetClass.equals(serviceClass) || ("." + shortClass).equals(serviceClass)) return true;
+        }
+        return false;
+    }
+
+    static boolean hasAccessibilityServicePackage(@Nullable String services, String packageName) {
+        if (services == null || packageName == null || packageName.isEmpty()) return false;
+        for (String raw : services.split(":")) {
+            String entry = raw.trim();
+            int slash = entry.indexOf('/');
+            if (slash > 0 && packageName.equals(entry.substring(0, slash))) return true;
+        }
+        return false;
+    }
+
+    private static String shellQuote(String value) {
+        return "'" + value.replace("'", "'\\''") + "'";
     }
 
     static boolean isSafeForceStopPackage(Context ctx, @Nullable String pkg) {

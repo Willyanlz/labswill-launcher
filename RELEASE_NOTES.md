@@ -1,3 +1,10 @@
+LabsWill Launcher 1.3.2
+
+- Ativação do `HomeKeyService` via ADB local quando o Fire OS não lista o serviço em Acessibilidade; requer ADB Debugging e autorização na TV, sem PC.
+- Preserva os serviços de Acessibilidade já ativos e não altera o HOME da Amazon.
+- Recusa ativar o redirecionamento se o serviço do Home on Fire estiver ativo, evitando dois interceptadores.
+- Compatibilidade ainda precisa ser confirmada por modelo e versão do Fire OS.
+
 LabsWill Launcher 1.3.1
 
 - Redirecionamento do botão Home integrado ao launcher para Fire TV, sem app auxiliar.

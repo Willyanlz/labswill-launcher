@@ -10,7 +10,7 @@ updater=importlib.util.module_from_spec(update_spec);update_spec.loader.exec_mod
 class ReleaseTests(unittest.TestCase):
     def test_versions_increase_from_the_previous_private_build(self):
         self.assertGreater(module.version_code('1.3.0'),10203)
-        self.assertEqual(module.version_code('1.3.1'),10301)
+        self.assertEqual(module.version_code('1.3.2'),10302)
         for value in ['1.3.0;echo x','1.3','1.300.0','-1.0.0','01.3.0']:
             with self.assertRaises(ValueError):module.version_code(value)
     def test_manifest_uses_the_exact_file_and_current_package(self):
