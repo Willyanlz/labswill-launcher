@@ -12,6 +12,7 @@ from pathlib import Path
 import shutil
 import subprocess
 
+from fetch_home_on_fire import fetch as fetch_home_on_fire
 from release_manifest import version_code, generate
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -56,7 +57,9 @@ def main():
     shutil.copy2(launcher / 'app/build/outputs/apk/release/app-release.apk', output)
     output.with_suffix('.apk.sha256').write_text(hashlib.sha256(output.read_bytes()).hexdigest() + '  ' + output.name + '\n', encoding='ascii')
     if args.city is None and args.latitude is None and args.longitude is None:
-        generate(output,args.version,'Willyanlz/labswill-launcher',output.parent)
+        fetch_home_on_fire(output.parent)
+        generate(output,args.version,'Willyanlz/labswill-launcher',output.parent,
+                 output.parent/'home-on-fire.apk')
     print('LabsWill APK ready:', output)
 
 

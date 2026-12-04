@@ -1,9 +1,24 @@
 {
   "name": "LabsWill Launcher",
-  "version": "1.3.2",
-  "versionCode": 10302,
+  "version": "1.3.3",
+  "versionCode": 10303,
   "applicationId": "com.willyanlz.matcher",
   "repository": "Willyanlz/labswill-launcher",
   "upstreamRef": "b3ba652f81ef752d45ac93a950dd9256a09b3ada",
-  "certificateSha256": "eecb1ae550093d06da24d4424bff88656650f3953e5b2e284bb6628add2a8594"
+  "certificateSha256": "eecb1ae550093d06da24d4424bff88656650f3953e5b2e284bb6628add2a8594",
+  "homeOnFire": {
+    "repository": "toolicious/home-on-fire",
+    "tag": "v1.5.2",
+    "version": "1.5.2",
+    "versionCode": 140,
+    "packageName": "io.github.toolicious.homeonfire",
+    "apk": "home-on-fire.apk",
+    "sha256": "87403c961264cc2e36e53cf571777ec20705eb87f46794cb0ac667135a98d9fe",
+    "signerSha256": "ed50072a63376ba7c7f6ffc6dc566c569044d9982d5b3fa97fe534cd96610d4f",
+    "sourceArchive": "home-on-fire-v1.5.2-source.zip",
+    "sourceUrl": "https://github.com/toolicious/home-on-fire/archive/refs/tags/v1.5.2.zip",
+    "license": "GPL-3.0-or-later",
+    "licenseFile": "home-on-fire-GPL-3.0.txt",
+    "licenseUrl": "https://raw.githubusercontent.com/toolicious/home-on-fire/v1.5.2/LICENSE"
+  }
 }

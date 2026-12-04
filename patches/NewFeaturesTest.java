@@ -206,6 +206,12 @@ public class NewFeaturesTest {
                 "https://evil.example.com/ryslavy/mitv-box-s-3rd-gen-setup/releases/download/v2.0/tvhome.apk"));
         assertFalse(SelfUpdater.isValidReleaseDownloadUrl(repo,
                 "https://github.com/ryslavy/mitv-box-s-3rd-gen-setup/releases/download/v2.0/readme.txt"));
+        assertTrue(SelfUpdater.isValidHomeOnFireReleaseAsset("v1.3.3",
+                "https://github.com/Willyanlz/labswill-launcher/releases/download/v1.3.3/home-on-fire.apk"));
+        assertFalse(SelfUpdater.isValidHomeOnFireReleaseAsset("v1.3.3",
+                "https://github.com/toolicious/home-on-fire/releases/download/v1.3.3/home-on-fire.apk"));
+        assertFalse(SelfUpdater.isValidHomeOnFireReleaseAsset("v1.3.3",
+                "https://github.com/Willyanlz/labswill-launcher/releases/download/v1.3.2/home-on-fire.apk"));
 
         // SHA-256 of empty byte array
         assertEquals("e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",

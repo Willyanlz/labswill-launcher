@@ -204,6 +204,19 @@
     <string name="fs_immich_album">Álbum do Immich</string>
     <string name="fs_immich_all_albums">Todas as fotos</string>
 
+    <string name="fs_sec_fire_tv">Fire TV</string>
+    <string name="fs_home_on_fire">App complementar Home on Fire</string>
+    <string name="fs_home_on_fire_install">Instalar</string>
+    <string name="fs_home_on_fire_installed">Instalado</string>
+    <string name="fs_home_on_fire_title">Instalar Home on Fire?</string>
+    <string name="fs_home_on_fire_message">Instala o app oficial Home on Fire separadamente. O Android pedirá confirmação. Algumas versões do Fire OS ocultam os serviços de Acessibilidade de terceiros e exigem ADB de outro aparelho uma vez para conceder WRITE_SECURE_SETTINGS. A instalação não concede essa permissão nem ativa o redirecionamento. Mantenha apenas um redirecionador Home ativo. O APK, a licença GPLv3 ou posterior e o código-fonte estão incluídos nesta versão.</string>
+    <string name="fs_home_on_fire_allow_title">Permitir instalação do app</string>
+    <string name="fs_home_on_fire_allow_message">Nas Configurações da TV, permita instalar apps desconhecidos para o LabsWill e volte para selecionar Instalar novamente.</string>
+    <string name="fs_home_on_fire_allow_button">Abrir configuração</string>
+    <string name="fs_home_on_fire_install_started">Abrindo o instalador do sistema para Home on Fire.</string>
+    <string name="fs_home_on_fire_installed_toast">Home on Fire instalado. Abra-o para concluir a configuração.</string>
+    <string name="fs_home_on_fire_install_failed">Não foi possível instalar Home on Fire: %1$s</string>
+    <string name="fs_home_on_fire_open_failed">Não foi possível abrir Home on Fire.</string>
     <string name="fs_sec_system">Segurança &amp; Recuperação</string>
     <string name="fs_watchdog">Proteção contra loop de falhas</string>
     <string name="fs_check_updates">Atualizações (GitHub Releases)</string>
@@ -264,8 +277,8 @@
     <string name="fs_set_default_done">LabsWill Launcher agora é o launcher padrão ✓</string>
     <string name="fs_set_default_already">LabsWill Launcher já é o launcher padrão ✓</string>
     <string name="fs_set_default_wifi_trap">PARE: Primeiro esqueça e reconecte seu Wi-Fi nas Configurações da TV (o SetupWraith controla seu perfil Wi-Fi no Android 14).</string>
-    <string name="fs_set_default_blocked">O firmware da TV bloqueou a desativação do launcher padrão. Ative “Redirecionar botão Home (Acessibilidade)” em vez disso.</string>
-    <string name="fs_home_redirect_a11y">Redirecionar botão Home (Acessibilidade)</string>
+    <string name="fs_set_default_blocked">O firmware da TV bloqueou a desativação do launcher padrão. Ative “Redirecionar botão Home” nas configurações do LabsWill.</string>
+    <string name="fs_home_redirect_a11y">Fire TV: abrir LabsWill com o botão Home</string>
     <string name="fs_home_redirect_enable">Ativar</string>
     <string name="fs_home_redirect_dialog_title">Ativar Acessibilidade do botão Home</string>
     <string name="fs_home_redirect_dialog_msg">Para TV boxes que bloqueiam a troca do launcher padrão: ative Acessibilidade → Botão Home nas Configurações da TV para que o botão Home abra o LabsWill Launcher automaticamente.</string>

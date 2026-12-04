@@ -94,6 +94,7 @@ final class FeaturePrefs {
     static final String KEY_WEATHER_LON = "weather_lon_override";
     static final String KEY_JUST_UPDATED_VER = "just_updated_version";
     static final String KEY_HOME_REDIRECT_A11Y = "home_redirect_a11y";
+    static final String KEY_HOME_ON_FIRE_OFFER_SHOWN = "home_on_fire_offer_shown";
     static final String KEY_LAST_STOCK_LAUNCHER = "last_stock_launcher";
     static final String KEY_REVISION = "feature_prefs_rev";
 
@@ -1001,6 +1002,14 @@ final class FeaturePrefs {
     static void setHomeRedirectEnabled(Context ctx, boolean on) {
         prefs(ctx).edit().putBoolean(KEY_HOME_REDIRECT_A11Y, on).apply();
         bumpRevision(ctx);
+    }
+
+    static boolean hasShownHomeOnFireOffer(Context ctx) {
+        return prefs(ctx).getBoolean(KEY_HOME_ON_FIRE_OFFER_SHOWN, false);
+    }
+
+    static void setHomeOnFireOfferShown(Context ctx, boolean shown) {
+        prefs(ctx).edit().putBoolean(KEY_HOME_ON_FIRE_OFFER_SHOWN, shown).apply();
     }
 
     static String lastStockLauncher(Context ctx) {

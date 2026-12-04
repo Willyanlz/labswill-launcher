@@ -1,6 +1,16 @@
+LabsWill Launcher 1.3.3
+
+- Destaques Willflix agora aparecem em um carrossel próprio antes de Continuar assistindo.
+- Separação visual e hierarquia reforçadas entre destaque, retomada e dock de apps; navegação por controle remoto acompanha essa ordem.
+- Segue o padrão de featured carousel para TV: imagem com scrim, título, sinopse curta e ação clara.
+- Configuração do botão Home mais fácil de encontrar: seção Fire TV no topo; a ativação local depende do suporte a loopback ADB no firmware.
+- Primeira abertura em Fire TV oferece instalar o Home on Fire oficial como app separado, com confirmação do instalador do Android.
+- O APK do complemento é verificado por SHA-256 e certificado; o release inclui o código-fonte e a licença GPL-3.0-or-later.
+- Instalar não concede `WRITE_SECURE_SETTINGS` nem ativa o serviço. Alguns Fire OS exigem ADB externo uma vez; mantenha apenas um redirecionador Home ativo.
+
 LabsWill Launcher 1.3.2
 
-- Ativação do `HomeKeyService` via ADB local quando o Fire OS não lista o serviço em Acessibilidade; requer ADB Debugging e autorização na TV, sem PC.
+- Ativação do `HomeKeyService` via ADB local quando o Fire OS não lista o serviço em Acessibilidade; funciona sem PC apenas em firmwares que aceitam ADB iniciado pela própria TV.
 - Preserva os serviços de Acessibilidade já ativos e não altera o HOME da Amazon.
 - Recusa ativar o redirecionamento se o serviço do Home on Fire estiver ativo, evitando dois interceptadores.
 - Compatibilidade ainda precisa ser confirmada por modelo e versão do Fire OS.

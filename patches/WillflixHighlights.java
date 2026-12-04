@@ -55,26 +55,27 @@ final class WillflixHighlights extends FrameLayout {
     WillflixHighlights(Activity activity,RecyclerView grid,View continueRow,boolean reducedMotion){
         super(activity);this.activity=activity;this.grid=grid;this.continueRow=continueRow;
         setVisibility(GONE);setFocusable(true);setClickable(true);setId(R.id.willflix_highlights);setClipToOutline(true);
-        GradientDrawable background=new GradientDrawable();background.setColor(0xff171923);background.setCornerRadius(dp(14));setBackground(background);
+        GradientDrawable background=new GradientDrawable();background.setColor(0xff171923);background.setCornerRadius(dp(18));setBackground(background);
         image=new ImageView(activity);image.setScaleType(ImageView.ScaleType.CENTER_CROP);addView(image,new LayoutParams(-1,-1));
         View scrim=new View(activity);scrim.setBackground(new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,new int[]{0xf0080b12,0xdd080b12,0x33080b12}));addView(scrim,new LayoutParams(-1,-1));
-        LinearLayout copy=new LinearLayout(activity);copy.setOrientation(LinearLayout.VERTICAL);copy.setGravity(Gravity.CENTER_VERTICAL);copy.setPadding(dp(18),dp(5),dp(18),dp(5));
-        title=label(22,Color.WHITE);title.setMaxLines(1);title.setEllipsize(TextUtils.TruncateAt.END);
+        LinearLayout copy=new LinearLayout(activity);copy.setOrientation(LinearLayout.VERTICAL);copy.setGravity(Gravity.CENTER_VERTICAL);copy.setPadding(dp(22),dp(5),dp(22),dp(5));
+        TextView eyebrow=label(10,0xccffffff);eyebrow.setText(R.string.fs_willflix_highlights);eyebrow.setLetterSpacing(0.08f);eyebrow.setSingleLine(true);
+        title=label(23,Color.WHITE);title.setMaxLines(1);title.setEllipsize(TextUtils.TruncateAt.END);
         description=label(12,0xffeeeeee);description.setMaxLines(2);description.setEllipsize(TextUtils.TruncateAt.END);
-        copy.addView(title);copy.addView(description);
+        copy.addView(eyebrow);
+        LinearLayout.LayoutParams titleParams=new LinearLayout.LayoutParams(-1,-2);titleParams.topMargin=dp(2);copy.addView(title,titleParams);
+        LinearLayout.LayoutParams descriptionParams=new LinearLayout.LayoutParams(-1,-2);descriptionParams.topMargin=dp(1);copy.addView(description,descriptionParams);
         LinearLayout action=new LinearLayout(activity);action.setGravity(Gravity.CENTER_VERTICAL);
         ImageView play=new ImageView(activity);play.setImageResource(R.drawable.ic_media_play);action.addView(play,new LinearLayout.LayoutParams(dp(20),dp(20)));
         TextView actionLabel=label(12,Color.WHITE);actionLabel.setText(R.string.fs_willflix_open);action.addView(actionLabel,new LinearLayout.LayoutParams(-2,-2));
-        copy.addView(action,new LinearLayout.LayoutParams(-1,dp(24)));addView(copy,new LayoutParams(-1,-1));
-        Motion.attachPillFocus(this,1.015f,1f,getResources().getDisplayMetrics().density,reducedMotion);FocusRingController.configure(this,1.015f,1f,14f,0);UiClickSound.attachFocusSound(this);
+        LinearLayout.LayoutParams actionParams=new LinearLayout.LayoutParams(-1,dp(24));actionParams.topMargin=dp(3);copy.addView(action,actionParams);addView(copy,new LayoutParams(-1,-1));
+        Motion.attachPillFocus(this,1.015f,1f,getResources().getDisplayMetrics().density,reducedMotion);FocusRingController.configure(this,1.015f,1f,18f,0);UiClickSound.attachFocusSound(this);
         setOnClickListener(v->open());
-        grid.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob)->geometry());
-        grid.addOnScrollListener(new RecyclerView.OnScrollListener(){public void onScrolled(RecyclerView view,int x,int y){geometry();}});
     }
     private int dp(int value){return Math.round(value*getResources().getDisplayMetrics().density);}
     private TextView label(int size,int color){TextView view=new TextView(activity);view.setTextSize(size);view.setTextColor(color);view.setTypeface(UiFont.family(activity,"sans-serif-medium",R.string.font_medium));return view;}
     void start(){
-        stop();if(!FeaturePrefs.isWillflixHighlightsEnabled(activity)){entries.clear();geometry();return;}
+        stop();if(!FeaturePrefs.isWillflixHighlightsEnabled(activity)){entries.clear();updateVisibility();return;}
         active=true;
         try{activity.getContentResolver().registerContentObserver(FEED,true,observer);}catch(SecurityException ignored){}
         load();main.postDelayed(rotate,12000);
@@ -86,7 +87,7 @@ final class WillflixHighlights extends FrameLayout {
         io.execute(()->{List<Highlight> result=new ArrayList<>();try(Cursor cursor=activity.getContentResolver().query(FEED,new String[]{"title","description","poster","backdrop","intent_uri"},null,null,null)){
             if(cursor!=null)while(cursor.moveToNext()&&result.size()<10){Highlight item=new Highlight();item.title=cursor.getString(0);item.description=cursor.getString(1);item.fallback=cursor.getString(2);item.image=cursor.getString(3);item.intent=cursor.getString(4);result.add(item);}
         }catch(RuntimeException ignored){}
-            main.post(()->{if(active&&request==revision){entries.clear();entries.addAll(result);index=0;bind();geometry();}});
+            main.post(()->{if(active&&request==revision){entries.clear();entries.addAll(result);index=0;bind();updateVisibility();}});
         });
     }
     private void bind(){
@@ -107,11 +108,8 @@ final class WillflixHighlights extends FrameLayout {
         if(nextUrl!=null&&artwork.get(nextUrl)==null)artIo.execute(()->{if(active&&request==revision){Bitmap bitmap=loadArt(nextUrl);if(bitmap!=null)artwork.put(nextUrl,bitmap);}});
     }
     private Bitmap loadArt(String url){if(url==null||!url.startsWith("https://"))return null;return TrendingPicksRepository.loadCachedBitmap(activity,url,Math.min(1280,getResources().getDisplayMetrics().widthPixels));}
-    private void geometry(){
-        int available=grid.getPaddingTop()-dp(12);
-        boolean show=active&&!entries.isEmpty()&&available>=dp(84)&&!grid.canScrollVertically(-1);
-        FrameLayout.LayoutParams params=(FrameLayout.LayoutParams)getLayoutParams();
-        if(params!=null){int height=Math.min(dp(140),available);if(params.height!=height||params.topMargin!=dp(5)){params.height=Math.max(0,height);params.setMargins(dp(8),dp(5),dp(8),0);setLayoutParams(params);}}
+    private void updateVisibility(){
+        boolean show=active&&!entries.isEmpty();
         setVisibility(show?VISIBLE:GONE);
         View shelf=activity.findViewById(R.id.hero);
         if(shelf!=null){if(show){if(!hiddenShelf)previousShelfVisibility=shelf.getVisibility();shelf.setVisibility(INVISIBLE);hiddenShelf=true;}else if(hiddenShelf){shelf.setVisibility(previousShelfVisibility);hiddenShelf=false;}}
@@ -125,14 +123,18 @@ final class WillflixHighlights extends FrameLayout {
         if(!isShown()||event.getAction()!=KeyEvent.ACTION_DOWN)return false;
         int key=event.getKeyCode();View focus=activity.getCurrentFocus();
         if(hasFocus()){
-            if(key==KeyEvent.KEYCODE_DPAD_DOWN){grid.scrollToPosition(0);grid.post(()->{View first=grid.getLayoutManager().findViewByPosition(0);if(first!=null)first.requestFocus();});return true;}
-            if(key==KeyEvent.KEYCODE_DPAD_UP){if(continueRow!=null&&continueRow.isShown())return continueRow.requestFocus(View.FOCUS_UP);if(topButtons!=null)return topButtons.requestFocus(View.FOCUS_UP);return true;}
+            if(key==KeyEvent.KEYCODE_DPAD_DOWN){
+                if(continueRow!=null&&continueRow.isShown())return continueRow.requestFocus(View.FOCUS_DOWN);
+                grid.scrollToPosition(0);grid.post(()->{View first=grid.getLayoutManager().findViewByPosition(0);if(first!=null)first.requestFocus();});return true;
+            }
+            if(key==KeyEvent.KEYCODE_DPAD_UP){if(topButtons!=null)return topButtons.requestFocus(View.FOCUS_UP);return true;}
             if(key==KeyEvent.KEYCODE_DPAD_LEFT||key==KeyEvent.KEYCODE_DPAD_RIGHT){index=(index+(key==KeyEvent.KEYCODE_DPAD_RIGHT?1:entries.size()-1))%entries.size();bind();return true;}
         }
-        if(continueRow!=null&&continueRow.hasFocus()&&key==KeyEvent.KEYCODE_DPAD_DOWN)return requestFocus();
+        if(continueRow!=null&&continueRow.hasFocus()&&key==KeyEvent.KEYCODE_DPAD_UP)return requestFocus();
         RecyclerView.ViewHolder holder=focus==null?null:grid.findContainingViewHolder(focus);
-        if(holder!=null&&holder.getBindingAdapterPosition()>=0&&holder.getBindingAdapterPosition()<columns&&key==KeyEvent.KEYCODE_DPAD_UP)return requestFocus();
-        if((continueRow==null||!continueRow.isShown())&&topButtons!=null&&focus!=null&&FocusRingController.isDescendantOf(focus,topButtons)&&key==KeyEvent.KEYCODE_DPAD_DOWN)return requestFocus();
+        if(holder!=null&&holder.getBindingAdapterPosition()>=0&&holder.getBindingAdapterPosition()<columns&&key==KeyEvent.KEYCODE_DPAD_UP
+                &&(continueRow==null||!continueRow.isShown()))return requestFocus();
+        if(topButtons!=null&&focus!=null&&FocusRingController.isDescendantOf(focus,topButtons)&&key==KeyEvent.KEYCODE_DPAD_DOWN)return requestFocus();
         return false;
     }
 }

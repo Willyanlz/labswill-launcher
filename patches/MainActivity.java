@@ -731,11 +731,15 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         homeWatchNext = new HomeWatchNextRow(this, reducedMotion);
         View gridWrapper=(View)grid.getParent();
         LinearLayout homeLayout=(LinearLayout)gridWrapper.getParent();
-        homeLayout.addView(homeWatchNext,homeLayout.indexOfChild(gridWrapper),new LinearLayout.LayoutParams(-1,-2));
+        int contentRowIndex = homeLayout.indexOfChild(gridWrapper);
         if(BuildConfig.WILLFLIX_PRIVATE){
             willflixHighlights=new WillflixHighlights(this,grid,homeWatchNext,reducedMotion);
-            ((FrameLayout)gridWrapper).addView(willflixHighlights,new FrameLayout.LayoutParams(-1,0));
+            LinearLayout.LayoutParams highlightParams = new LinearLayout.LayoutParams(-1,
+                    Math.round(124f * density));
+            highlightParams.setMargins(0, Math.round(6f * density), 0, Math.round(10f * density));
+            homeLayout.addView(willflixHighlights, contentRowIndex++, highlightParams);
         }
+        homeLayout.addView(homeWatchNext, contentRowIndex, new LinearLayout.LayoutParams(-1, -2));
         rtlAppGrid = getResources().getBoolean(R.bool.rtl_app_grid);
         // Mirror only the app grid; the header and other locales keep their own layouts.
         // single_row: one span laid out sideways, so the same adapter, glass and dock band serve a scrolling row.
@@ -1510,6 +1514,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                 handler.postDelayed(petalShowerTask, 450);
             }
         }
+        HomeOnFireInstaller.maybeOfferFirstRun(this);
     }
 
     /** Launcher settings' change count (Config.SETTINGS_REVISION_KEY); onResume rebuilds Home when it moved. */

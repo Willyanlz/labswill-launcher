@@ -87,6 +87,22 @@ final class LauncherFeatureSettings {
     }
 
     private void buildAll() {
+        boolean amazonFireTv = FeaturePrefs.isAmazonFireTv(activity);
+        if (amazonFireTv) {
+            addSectionHeader(R.string.fs_sec_fire_tv);
+            addActionRow(R.string.fs_home_on_fire,
+                    () -> activity.getString(SelfUpdater.isHomeOnFireInstalled(activity)
+                            ? R.string.fs_home_on_fire_installed : R.string.fs_home_on_fire_install),
+                    () -> {
+                        if (SelfUpdater.isHomeOnFireInstalled(activity)) {
+                            HomeOnFireInstaller.openInstalled(activity);
+                        } else {
+                            HomeOnFireInstaller.showOffer(activity);
+                        }
+                    });
+            addHomeRedirectRow(true);
+        }
+
         // ---- Section 1: Liquid Glass & Experience ----
         addSectionHeader(R.string.fs_sec_glass);
         addToggleRow(R.string.fs_liquid_clock,
@@ -284,23 +300,29 @@ final class LauncherFeatureSettings {
             MainActivity.requestGracefulReload(activity.getApplicationContext(), true);
             activity.finish();
         });
-        boolean amazonFireTv = FeaturePrefs.isAmazonFireTv(activity);
         if (!amazonFireTv) {
             addActionRow(R.string.fs_set_default_home,
                     () -> FeaturePrefs.isMatcherDefaultHome(activity)
                             ? activity.getString(R.string.fs_default_home_active)
                             : "ADB",
                     this::confirmSetDefaultLauncher);
+            addHomeRedirectRow(false);
         }
+        if (!amazonFireTv) {
+            addActionRow(R.string.fs_restore_stock, () -> "ADB", this::confirmRestoreStockLauncher);
+        }
+    }
+
+    private void addHomeRedirectRow(boolean amazonFireTv) {
         addActionRow(R.string.fs_home_redirect_a11y, () -> {
-            if (!FeaturePrefs.isHomeRedirectEnabled(activity)) return activity.getString(R.string.cc_off);
+            if (!FeaturePrefs.isHomeRedirectEnabled(activity)) {
+                return activity.getString(amazonFireTv
+                        ? R.string.fs_home_redirect_enable : R.string.cc_off);
+            }
             return HomeKeyService.isServiceRunning()
                     ? activity.getString(R.string.cc_on)
                     : activity.getString(R.string.fs_home_redirect_enable);
         }, this::handleHomeRedirectClick);
-        if (!amazonFireTv) {
-            addActionRow(R.string.fs_restore_stock, () -> "ADB", this::confirmRestoreStockLauncher);
-        }
     }
 
     private void addSectionHeader(int titleRes) {

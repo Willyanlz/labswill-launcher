@@ -419,10 +419,15 @@ final class LocalAdbClient implements Closeable {
                 Message m;
                 try {
                     m = adb.read();
-                } catch (EOFException | SocketTimeoutException e) {
+                } catch (EOFException e) {
+                    throw new IOException(offeredKey
+                            ? "ADB authorization connection closed before approval"
+                            : "ADB port 5555 closed the local handshake before any command was sent", e);
+                } catch (SocketTimeoutException e) {
                     throw new IOException(offeredKey
                             ? "ADB authorization was not accepted on TV"
-                            : "TV ADB daemon did not respond");
+                            : "ADB port 5555 accepted the connection but did not answer the in-app ADB handshake. "
+                                    + "Some Fire OS builds allow ADB only from an external host; no command was sent.", e);
                 }
                 if (m.command == CNXN) {
                     s.setSoTimeout(20_000);

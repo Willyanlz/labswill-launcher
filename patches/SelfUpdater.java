@@ -59,6 +59,10 @@ final class SelfUpdater {
     private static final long MAX_APK_BYTES = 50L << 20;
     private static final int MAX_MANIFEST_BYTES = 256 * 1024;
     private static final String ACTION_INSTALL_RESULT = "com.gathin.tvhome.UPDATE_INSTALL_RESULT";
+    private static final String HOME_ON_FIRE_PACKAGE = HomeOnFireInstaller.PACKAGE_NAME;
+    private static final String HOME_ON_FIRE_SIGNER_SHA256 =
+            "ed50072a63376ba7c7f6ffc6dc566c569044d9982d5b3fa97fe534cd96610d4f";
+    private static final String EXTRA_HOME_ON_FIRE_INSTALL = "home_on_fire_install";
 
     private static final ExecutorService IO = Executors.newSingleThreadExecutor(r -> {
         Thread t = new Thread(r, "tvhome-updater");
@@ -186,6 +190,150 @@ final class SelfUpdater {
         downloadAndInstallTarget(activity, addon.packageName, addon.apkUrl, addon.expectedSha256, cb);
     }
 
+    static boolean isHomeOnFireInstalled(Context ctx) {
+        try {
+            ctx.getPackageManager().getPackageInfo(HOME_ON_FIRE_PACKAGE, 0);
+            return true;
+        } catch (PackageManager.NameNotFoundException e) {
+            return false;
+        }
+    }
+
+    static void installHomeOnFire(Activity activity, InstallCallback cb) {
+        final Context app = activity.getApplicationContext();
+        IO.execute(() -> {
+            File apk = new File(app.getCacheDir(), "home-on-fire-install.apk");
+            try {
+                HomeOnFireRelease release = fetchHomeOnFireRelease();
+                String actualSha = downloadAndHash(release.apkUrl, apk, MAX_APK_BYTES);
+                if (!release.sha256.equalsIgnoreCase(actualSha) || apk.length() != release.apkSize) {
+                    throw new IOException("Home on Fire APK checksum or size mismatch");
+                }
+                verifyHomeOnFireApk(app, apk, release.versionCode);
+                streamToPackageInstaller(app, HOME_ON_FIRE_PACKAGE, apk, true);
+                //noinspection ResultOfMethodCallIgnored
+                apk.delete();
+                postMain(() -> cb.onResult(true, null));
+            } catch (Exception e) {
+                //noinspection ResultOfMethodCallIgnored
+                apk.delete();
+                //noinspection ResultOfMethodCallIgnored
+                new File(apk.getPath() + ".tmp").delete();
+                Log.w(TAG, "Home on Fire installation failed", e);
+                String message = e.getMessage() == null ? "Home on Fire installation failed" : e.getMessage();
+                postMain(() -> cb.onResult(false, message));
+            }
+        });
+    }
+
+    static boolean isValidHomeOnFireReleaseAsset(String releaseTag, String url) {
+        if (releaseTag == null || !releaseTag.matches("v(?:0|[1-9]\\d*)\\.(?:0|[1-9]\\d*)\\.(?:0|[1-9]\\d*)")) {
+            return false;
+        }
+        String expected = "https://github.com/" + FeaturePrefs.DEFAULT_UPDATER_REPO
+                + "/releases/download/" + releaseTag + "/home-on-fire.apk";
+        return expected.equals(url);
+    }
+
+    private static HomeOnFireRelease fetchHomeOnFireRelease() throws Exception {
+        String repo = FeaturePrefs.DEFAULT_UPDATER_REPO;
+        String releaseRaw = httpGetString(
+                "https://api.github.com/repos/" + repo + "/releases/latest",
+                "application/vnd.github+json", 512 * 1024);
+        if (releaseRaw == null) throw new IOException("No LabsWill release is available");
+        JSONObject release = new JSONObject(releaseRaw);
+        String tag = release.optString("tag_name", "").trim();
+        if (!tag.matches("v(?:0|[1-9]\\d*)\\.(?:0|[1-9]\\d*)\\.(?:0|[1-9]\\d*)")) {
+            throw new IOException("Invalid LabsWill release tag");
+        }
+        String manifestUrl = null;
+        JSONArray assets = release.optJSONArray("assets");
+        if (assets != null) {
+            for (int i = 0; i < assets.length(); i++) {
+                JSONObject asset = assets.optJSONObject(i);
+                if (asset == null || !"manifest.json".equals(asset.optString("name", ""))) continue;
+                String candidate = asset.optString("browser_download_url", "");
+                if (isValidReleaseAssetUrl(repo, candidate, ".json")
+                        && candidate.endsWith("/" + tag + "/manifest.json")) {
+                    manifestUrl = candidate;
+                    break;
+                }
+            }
+        }
+        if (manifestUrl == null) throw new IOException("LabsWill release has no verified manifest");
+
+        String manifestRaw = httpGetString(manifestUrl, "application/json", MAX_MANIFEST_BYTES);
+        if (manifestRaw == null) throw new IOException("Unable to read LabsWill release manifest");
+        JSONObject manifest = new JSONObject(manifestRaw);
+        if (!repo.equals(manifest.optString("repo", "")) || !tag.equals(manifest.optString("tag", ""))) {
+            throw new IOException("LabsWill manifest does not match the release");
+        }
+        JSONObject companion = manifest.optJSONObject("homeOnFire");
+        if (companion == null
+                || !HOME_ON_FIRE_PACKAGE.equals(companion.optString("packageName", ""))
+                || !"home-on-fire.apk".equals(companion.optString("apk", ""))
+                || !"GPL-3.0-or-later".equals(companion.optString("license", ""))
+                || !HOME_ON_FIRE_SIGNER_SHA256.equalsIgnoreCase(companion.optString("signerSha256", ""))) {
+            throw new IOException("Invalid Home on Fire release metadata");
+        }
+        String url = companion.optString("url", "").trim();
+        if (!isValidHomeOnFireReleaseAsset(tag, url)) {
+            throw new IOException("Home on Fire APK URL is outside the LabsWill release");
+        }
+        String version = companion.optString("version", "").trim();
+        if (!version.matches("(?:0|[1-9]\\d*)\\.(?:0|[1-9]\\d*)\\.(?:0|[1-9]\\d*)")) {
+            throw new IOException("Invalid Home on Fire version metadata");
+        }
+        long versionCode = companion.optLong("versionCode", 0L);
+        long size = companion.optLong("size", 0L);
+        String sha256 = companion.optString("sha256", "").trim();
+        if (versionCode <= 0L || size <= 0L || size > MAX_APK_BYTES
+                || !sha256.matches("[a-fA-F0-9]{64}")) {
+            throw new IOException("Invalid Home on Fire APK metadata");
+        }
+        return new HomeOnFireRelease(url, sha256, size, versionCode);
+    }
+
+    private static void verifyHomeOnFireApk(Context app, File apk, long expectedVersionCode) throws Exception {
+        PackageManager pm = app.getPackageManager();
+        int flags = Build.VERSION.SDK_INT >= 28
+                ? PackageManager.GET_SIGNING_CERTIFICATES
+                : PackageManager.GET_SIGNATURES;
+        PackageInfo archive = pm.getPackageArchiveInfo(apk.getPath(), flags);
+        if (archive == null || !HOME_ON_FIRE_PACKAGE.equals(archive.packageName)) {
+            throw new IOException("Downloaded APK is not Home on Fire");
+        }
+        long archiveCode = Build.VERSION.SDK_INT >= 28 ? archive.getLongVersionCode() : archive.versionCode;
+        if (archiveCode != expectedVersionCode) throw new IOException("Home on Fire versionCode mismatch");
+        if (!HOME_ON_FIRE_SIGNER_SHA256.equalsIgnoreCase(certSha256(archive))) {
+            throw new IOException("Home on Fire signing certificate mismatch");
+        }
+        try {
+            PackageInfo installed = pm.getPackageInfo(HOME_ON_FIRE_PACKAGE, flags);
+            long installedCode = Build.VERSION.SDK_INT >= 28
+                    ? installed.getLongVersionCode() : installed.versionCode;
+            if (installedCode > archiveCode) throw new IOException("Refusing to downgrade Home on Fire");
+            if (!HOME_ON_FIRE_SIGNER_SHA256.equalsIgnoreCase(certSha256(installed))) {
+                throw new IOException("Installed Home on Fire has a different signing certificate");
+            }
+        } catch (PackageManager.NameNotFoundException ignored) {
+        }
+    }
+
+    private static final class HomeOnFireRelease {
+        final String apkUrl;
+        final String sha256;
+        final long apkSize;
+        final long versionCode;
+
+        HomeOnFireRelease(String apkUrl, String sha256, long apkSize, long versionCode) {
+            this.apkUrl = apkUrl;
+            this.sha256 = sha256;
+            this.apkSize = apkSize;
+            this.versionCode = versionCode;
+        }
+    }
+
     private static void downloadAndInstallTarget(Activity activity, String targetPackage,
                                                  @Nullable String apkUrl, @Nullable String expectedSha256,
                                                  InstallCallback cb) {
@@ -211,7 +359,7 @@ final class SelfUpdater {
                     throw new IOException("SHA-256 mismatch");
                 }
                 verifyApkSignatureAndVersion(app, targetPackage, apk);
-                streamToPackageInstaller(app, targetPackage, apk);
+                streamToPackageInstaller(app, targetPackage, apk, false);
                 postMain(() -> cb.onResult(true, null));
             } catch (Exception e) {
                 //noinspection ResultOfMethodCallIgnored
@@ -505,7 +653,8 @@ final class SelfUpdater {
         return sha256Hex(sigs[0].toByteArray());
     }
 
-    private static void streamToPackageInstaller(Context app, String targetPackage, File apk) throws IOException {
+    private static void streamToPackageInstaller(Context app, String targetPackage, File apk,
+                                                 boolean homeOnFireInstall) throws IOException {
         PackageInstaller installer = app.getPackageManager().getPackageInstaller();
         PackageInstaller.SessionParams params = new PackageInstaller.SessionParams(
                 PackageInstaller.SessionParams.MODE_FULL_INSTALL);
@@ -520,6 +669,7 @@ final class SelfUpdater {
                 session.fsync(out);
             }
             Intent cbIntent = new Intent(app, InstallReceiver.class).setAction(ACTION_INSTALL_RESULT);
+            cbIntent.putExtra(EXTRA_HOME_ON_FIRE_INSTALL, homeOnFireInstall);
             int piFlags = PendingIntent.FLAG_UPDATE_CURRENT
                     | (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0);
             PendingIntent pi = PendingIntent.getBroadcast(app, sessionId, cbIntent, piFlags);
@@ -594,12 +744,23 @@ final class SelfUpdater {
                     context.startActivity(confirm);
                 }
             } else if (status == PackageInstaller.STATUS_SUCCESS) {
+                if (intent.getBooleanExtra(EXTRA_HOME_ON_FIRE_INSTALL, false)) {
+                    Toast.makeText(context, R.string.fs_home_on_fire_installed_toast, Toast.LENGTH_LONG).show();
+                    return;
+                }
                 Context app = context.getApplicationContext();
                 ServiceRepair.forceRebindAfterUpdate(app);
                 MainActivity.requestGracefulReload(app, true);
                 Toast.makeText(context, R.string.updater_installed, Toast.LENGTH_LONG).show();
             } else {
                 String msg = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE);
+                if (intent.getBooleanExtra(EXTRA_HOME_ON_FIRE_INSTALL, false)) {
+                    Toast.makeText(context,
+                            context.getString(R.string.fs_home_on_fire_install_failed,
+                                    msg != null ? msg : context.getString(R.string.updater_failed)),
+                            Toast.LENGTH_LONG).show();
+                    return;
+                }
                 Toast.makeText(context, msg != null ? msg : context.getString(R.string.updater_failed), Toast.LENGTH_LONG).show();
             }
         }

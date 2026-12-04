@@ -97,8 +97,18 @@ jobs:
           output=pathlib.Path('dist');output.mkdir(exist_ok=True)
           target=output/('labswill-launcher-v'+os.environ['VERSION']+'.apk');shutil.copy2(apk,target)
           sys.path.insert(0,'tools')
+          from fetch_home_on_fire import fetch
           from release_manifest import generate
-          generate(target,os.environ['VERSION'],config['repository'],output)
+          fetch(output)
+          companion=config['homeOnFire']
+          hof_apk=output/companion['apk']
+          hof_cert=subprocess.check_output([str(tools/'apksigner'),'verify','--print-certs',str(hof_apk)],text=True)
+          hof_digest=re.search(r'certificate SHA-256 digest: ([a-f0-9]+)',hof_cert).group(1)
+          if hof_digest!=companion['signerSha256']:raise ValueError('Unexpected Home on Fire signing certificate')
+          hof_info=subprocess.check_output([str(tools/'aapt'),'dump','badging',str(hof_apk)],text=True)
+          if "package: name='"+companion['packageName']+"'" not in hof_info:raise ValueError('Wrong Home on Fire package')
+          if "versionCode='"+str(companion['versionCode'])+"'" not in hof_info:raise ValueError('Wrong Home on Fire versionCode')
+          generate(target,os.environ['VERSION'],config['repository'],output,hof_apk)
           PY
       - uses: actions/upload-artifact@v4
         with:

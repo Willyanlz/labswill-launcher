@@ -273,4 +273,17 @@
     <string name="fs_home_watch_next">Continuar a ver no ecrã inicial</string>
     <string name="fs_willflix_highlights">Destaques do Willflix</string>
     <string name="fs_willflix_open">Ver no Willflix</string>
+    <string name="fs_sec_fire_tv">Fire TV</string>
+    <string name="fs_home_on_fire">App complementar Home on Fire</string>
+    <string name="fs_home_on_fire_install">Instalar</string>
+    <string name="fs_home_on_fire_installed">Instalado</string>
+    <string name="fs_home_on_fire_title">Instalar o Home on Fire?</string>
+    <string name="fs_home_on_fire_message">Instala a aplicação oficial Home on Fire separadamente. O Android pedirá confirmação. Algumas versões do Fire OS ocultam os serviços de Acessibilidade de terceiros e exigem ADB de outro dispositivo uma vez para conceder WRITE_SECURE_SETTINGS. A instalação não concede essa permissão nem ativa o redirecionamento. Mantenha apenas um redirecionador Home ativo. O APK, a licença GPLv3 ou posterior e o código-fonte estão incluídos nesta versão.</string>
+    <string name="fs_home_on_fire_allow_title">Permitir a instalação da aplicação</string>
+    <string name="fs_home_on_fire_allow_message">Nas Definições da TV, permita instalar aplicações desconhecidas para o LabsWill e volte para selecionar Instalar novamente.</string>
+    <string name="fs_home_on_fire_allow_button">Abrir definição</string>
+    <string name="fs_home_on_fire_install_started">A abrir o instalador do sistema para Home on Fire.</string>
+    <string name="fs_home_on_fire_installed_toast">Home on Fire instalado. Abra-o para concluir a configuração.</string>
+    <string name="fs_home_on_fire_install_failed">Não foi possível instalar Home on Fire: %1$s</string>
+    <string name="fs_home_on_fire_open_failed">Não foi possível abrir Home on Fire.</string>
 </resources>
