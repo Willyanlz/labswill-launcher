@@ -778,7 +778,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             homeContentScroll.addView(scrollContent,
                     new ScrollView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                             ViewGroup.LayoutParams.WRAP_CONTENT));
-            homeLayout.addView(homeContentScroll, contentRowIndex,
+            homeLayout.addView(homeContentScroll, homeLayout.getChildCount(),
                     new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
         }
         rtlAppGrid = getResources().getBoolean(R.bool.rtl_app_grid);

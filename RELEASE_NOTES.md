@@ -1,3 +1,7 @@
+LabsWill Launcher 1.3.6
+
+- Corrige a inicialização da Home em aparelhos afetados pela nova área de rolagem.
+
 LabsWill Launcher 1.3.5
 
 - Destaques, Continuar assistindo e a grade de apps agora rolam juntos na Home; o cabeçalho permanece fixo e o controle remoto navega entre as seções.
