@@ -877,10 +877,12 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         // tvOS layout: push the dock row towards the bottom of the screen, leaving room for
         // rows_below_dock grid rows under it; the rest of the grid stays below until you press Down.
         final boolean compactMultiDock = MainActivity.this.dockRow && !singleRow && rowsBelowDock >= 2 && !cfg.alwaysShowNames;
+        final int defaultGridPaddingBottom = grid.getPaddingBottom();
         Runnable syncGridPadding = () -> {
             int h = grid.getHeight();
             int w = grid.getWidth();
             if (h <= 0 || w <= 0) return;
+            boolean featuredHome = isFeaturedHomeLayout();
             // Item height follows the tile size, which follows the columns and the rows that must fit (AppAdapter.tileWidthPx).
             int inner = w - grid.getPaddingLeft() - grid.getPaddingRight();
             int tileW = AppAdapter.tileWidthPx(inner, h, COLUMNS, rowsBelowDock, cfg.dockTitle, cfg.dockRow, density);
@@ -892,10 +894,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                     : itemH + Math.round(AppAdapter.DOCK_EXTRA_DP * density);
             int gridRows = itemH * rowsBelowDock;
             int heroGapPx = Math.round(heroGapDp() * density);
-            int shelfClearance = (cfg.dockTitle && MainActivity.this.dockRow)
+            int shelfClearance = (!featuredHome && cfg.dockTitle && MainActivity.this.dockRow)
                     ? hero.getMeasuredHeight() + heroGapPx : 0;
             int bottomRoom = Math.round(AppAdapter.bottomRoomDp(cfg.dockRow, rowsBelowDock) * density);
-            int want = Math.max(shelfClearance, h - dockRowH - gridRows - bottomRoom);
+            int want = featuredHome ? 0 : Math.max(shelfClearance, h - dockRowH - gridRows - bottomRoom);
             // Keep the hero clear of the header clock when rows_below_dock > 0.
             if (MainActivity.this.dockRow && cfg.dockTitle && rowsBelowDock > 0) {
                 int minTitleRoom = rowsBelowDock >= 2
@@ -904,12 +906,15 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                 want = Math.max(want, minTitleRoom);
             }
             // No dock to push down: the grid starts at the top, with room for the first row's zoom and glass.
-            if (!MainActivity.this.dockRow) want = (int) (AppAdapter.TOP_ROOM_DP * density);
+            if (!MainActivity.this.dockRow && !featuredHome) want = (int) (AppAdapter.TOP_ROOM_DP * density);
             // A single row never shows the names under its tiles (the title above the row names the app), so the
             // 7dp gap and 22dp label item_app.xml keeps for them would only lift the row: sit it that much lower.
-            if (singleRow && !cfg.alwaysShowNames) want += (int) (29 * density);
-            if (grid.getPaddingTop() != want) {
-                grid.setPadding(grid.getPaddingLeft(), want, grid.getPaddingRight(), grid.getPaddingBottom());
+            if (singleRow && !cfg.alwaysShowNames && !featuredHome) want += (int) (29 * density);
+            int bottomPadding = featuredHome
+                    ? Math.min(defaultGridPaddingBottom, Math.round(8f * density))
+                    : defaultGridPaddingBottom;
+            if (grid.getPaddingTop() != want || grid.getPaddingBottom() != bottomPadding) {
+                grid.setPadding(grid.getPaddingLeft(), want, grid.getPaddingRight(), bottomPadding);
                 // setPadding inside an active layout pass drops synchronous requestLayout(); post it so both
                 // single-row AND vertical grids immediately re-park the dock on the new top padding line.
                 grid.post(() -> {
@@ -3534,7 +3539,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             springY.animateToFinalPosition(y - glassScrollShift);
         }
         View item = (View) card.getParent();
-        if (dockRow && (singleRow || position < COLUMNS)) {
+        if (dockRow && (singleRow || position < COLUMNS) && !isFeaturedHomeLayout()) {
             // Dock: park it at the bottom of the screen and show the top shelf for this app. In a single row
             // every tile is in the dock's row, which never scrolls vertically.
             int decoratedTop = item.getTop() - (int) (6 * density);
@@ -3556,6 +3561,12 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             revealRect.set(0, -(int) glowPad * 2, item.getWidth(), item.getHeight() + (int) glowPad);
             grid.requestChildRectangleOnScreen(item, revealRect, reducedMotion);
         }
+    }
+
+    private boolean isFeaturedHomeLayout() {
+        return rowsBelowDock == 0
+                && ((willflixHighlights != null && willflixHighlights.getVisibility() == View.VISIBLE)
+                || (homeWatchNext != null && homeWatchNext.getVisibility() == View.VISIBLE));
     }
 
     /** Refits the glass to the focused holder once the grid layout and tile dimensions settle. */

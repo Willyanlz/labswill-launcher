@@ -1,3 +1,7 @@
+LabsWill Launcher 1.3.4
+
+- Corrige a grade de apps que ficava fora da área visível quando Destaques do Willflix e Continuar assistindo estavam ativos; a fileira do dock agora aparece logo abaixo das faixas.
+
 LabsWill Launcher 1.3.3
 
 - Destaques Willflix agora aparecem em um carrossel próprio antes de Continuar assistindo.
