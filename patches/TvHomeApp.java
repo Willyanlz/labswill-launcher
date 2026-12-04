@@ -14,6 +14,10 @@ public final class TvHomeApp extends Application {
     public void onCreate() {
         super.onCreate();
         FeaturePrefs.migrateLabsWill(this);
+        // Restore critical toggles if Fire TV wiped app data after update/reboot.
+        FeaturePrefs.restoreCriticalPrefsIfMissing(this);
+        // Back up current explicit user choices so they survive future wipes.
+        FeaturePrefs.backupCriticalPrefsIfVersionChanged(this);
         CrashWatchdog.install(this);
         UiClickSound.init(this);
         ExpressiveGlass.setHomeLiquidOpticsEnabled(FeaturePrefs.isHomeLiquidOpticsEnabled(this));
