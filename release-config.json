@@ -1,7 +1,7 @@
 {
   "name": "LabsWill Launcher",
-  "version": "1.3.9",
-  "versionCode": 10309,
+  "version": "1.3.11",
+  "versionCode": 10311,
   "applicationId": "com.willyanlz.matcher",
   "repository": "Willyanlz/labswill-launcher",
   "upstreamRef": "b3ba652f81ef752d45ac93a950dd9256a09b3ada",
