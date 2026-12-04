@@ -637,6 +637,19 @@ def main(argv: list[str] | None = None) -> int:
                     "otherwise disabling setupwraith on Android 14 will delete your Wi-Fi connection."
                 )
 
+    # Obrigatório em Fire TV: Private DNS NextDNS (aplicado pelo instalador, não apenas informado)
+    pkg_proc = run([adb, "-s", dev, "shell", "pm", "list", "packages", "com.amazon.tv.launcher"], check=False, capture=True)
+    is_fire_tv = "package:com.amazon.tv.launcher" in (pkg_proc.stdout or "")
+    if is_fire_tv:
+        print("Applying mandatory Private DNS (NextDNS) on Fire TV...")
+        run([adb, "-s", dev, "shell", "settings", "put", "global", "private_dns_mode", "hostname"])
+        run([adb, "-s", dev, "shell", "settings", "put", "global", "private_dns_specifier", "d41b32.dns.nextdns.io"])
+        dns_mode = run([adb, "-s", dev, "shell", "settings", "get", "global", "private_dns_mode"], capture=True).stdout.strip()
+        dns_spec = run([adb, "-s", dev, "shell", "settings", "get", "global", "private_dns_specifier"], capture=True).stdout.strip()
+        if dns_mode != "hostname" or dns_spec != "d41b32.dns.nextdns.io":
+            raise RuntimeError(f"Private DNS not applied correctly: mode={dns_mode} specifier={dns_spec}")
+        print(f"Private DNS OK: mode={dns_mode} specifier={dns_spec}")
+
     # 4. JDK 17 & Android SDK 34 licenses
     tc = root / "toolchain"
     jdk_root = tc / "jdk"

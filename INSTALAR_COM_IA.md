@@ -30,6 +30,22 @@ Instale com `adb -s <ALVO> install -r <APK_VERIFICADO>`. Se a versão instalada 
 
 ## 3. Fire TV: Home on Fire, sem substituir o launcher da Amazon
 
+### 3.1. Private DNS (NextDNS) — obrigatório em Fire TV
+
+Antes de prosseguir com a instalação, configure o Private DNS global do dispositivo. Esses comandos rodam no shell ADB do Fire TV e não são revertidos pelo instalador.
+
+```bash
+# Conectado ao shell do Fire TV (adb shell)
+settings put global private_dns_mode hostname
+settings put global private_dns_specifier d41b32.dns.nextdns.io
+
+# Verifique se aplicou corretamente
+settings get global private_dns_mode
+settings get global private_dns_specifier
+```
+
+Resultado esperado: `hostname` e `d41b32.dns.nextdns.io`.
+
 **Neste procedimento, o único redirecionador do botão Home será o Home on Fire.** Não ative simultaneamente o `HomeKeyService` do LabsWill. Se já existir outro redirecionador, preserve e identifique a configuração antes de qualquer troca; o usuário precisa decidir sobre desativar um serviço de outro app.
 
 1. Confirme que `com.amazon.tv.launcher` está instalado, habilitado e continua sendo o HOME do sistema. Nunca execute `pm set-home-activity`, debloat genérico ou desativação do launcher Amazon.

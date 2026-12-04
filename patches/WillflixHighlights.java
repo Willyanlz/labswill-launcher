@@ -110,9 +110,20 @@ final class WillflixHighlights extends FrameLayout {
     private Bitmap loadArt(String url){if(url==null||!url.startsWith("https://"))return null;return TrendingPicksRepository.loadCachedBitmap(activity,url,Math.min(1280,getResources().getDisplayMetrics().widthPixels));}
     private void updateVisibility(){
         boolean show=active&&!entries.isEmpty();
+        boolean wasShown=getVisibility()==VISIBLE;
         setVisibility(show?VISIBLE:GONE);
         View shelf=activity.findViewById(R.id.hero);
         if(shelf!=null){if(show){if(!hiddenShelf)previousShelfVisibility=shelf.getVisibility();shelf.setVisibility(INVISIBLE);hiddenShelf=true;}else if(hiddenShelf){shelf.setVisibility(previousShelfVisibility);hiddenShelf=false;}}
+        // First-boot fix: when highlights become visible after async load,
+        // scroll Home to top so they are visible immediately instead of
+        // requiring the user to scroll up to see them.
+        if(show&&!wasShown){
+            main.post(()->{
+                if(activity instanceof MainActivity){
+                    ((MainActivity)activity).scrollHomeToTop();
+                }
+            });
+        }
     }
     private void open(){
         if(entries.isEmpty())return;

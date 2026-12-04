@@ -361,14 +361,14 @@ final class FeaturePrefs {
     // ---- Continue Watching (TvContract) --------------------------------------------------------
 
     static boolean isWatchNextEnabled(Context ctx) {
-        return prefs(ctx).getBoolean(KEY_WATCH_NEXT, true);
+        return prefs(ctx).getBoolean(KEY_WATCH_NEXT, false);
     }
 
     static boolean isHomeWatchNextEnabled(Context ctx) {
-        return prefs(ctx).getBoolean(KEY_HOME_WATCH_NEXT, BuildConfig.WILLFLIX_PRIVATE);
+        return prefs(ctx).getBoolean(KEY_HOME_WATCH_NEXT, false);
     }
     static boolean isWillflixHighlightsEnabled(Context ctx) {
-        return BuildConfig.WILLFLIX_PRIVATE && prefs(ctx).getBoolean(KEY_WILLFLIX_HIGHLIGHTS, true);
+        return BuildConfig.WILLFLIX_PRIVATE && prefs(ctx).getBoolean(KEY_WILLFLIX_HIGHLIGHTS, false);
     }
     static void setWillflixHighlightsEnabled(Context ctx, boolean enabled) {
         prefs(ctx).edit().putBoolean(KEY_WILLFLIX_HIGHLIGHTS, enabled).apply();bumpRevision(ctx);

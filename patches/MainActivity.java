@@ -3675,6 +3675,14 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         else homeContentScroll.smoothScrollTo(0, next);
     }
 
+    /**
+     * Scrolls Home content to the top so Willflix highlights / Continue Watching are visible
+     * immediately after async load on first boot, instead of requiring the user to scroll up.
+     */
+    public void scrollHomeToTop() {
+        if (homeContentScroll != null) homeContentScroll.scrollTo(0, 0);
+    }
+
     private boolean isFeaturedHomeLayout() {
         return homeContentScroll != null
                 && ((willflixHighlights != null && willflixHighlights.getVisibility() == View.VISIBLE)

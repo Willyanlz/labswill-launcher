@@ -57,6 +57,20 @@ if (-not $SkipDebloat) {
     }
 }
 
+# Obrigatório em Fire TV: Private DNS NextDNS (aplicado pelo instalador, não apenas informado)
+$isFireTv = (& $adb -s $dev shell pm list packages com.amazon.tv.launcher) -match 'package:com.amazon.tv.launcher'
+if ($isFireTv) {
+    Write-Host 'Applying mandatory Private DNS (NextDNS) on Fire TV...'
+    & $adb -s $dev shell settings put global private_dns_mode hostname
+    & $adb -s $dev shell settings put global private_dns_specifier d41b32.dns.nextdns.io
+    $dnsMode = (& $adb -s $dev shell settings get global private_dns_mode).Trim()
+    $dnsSpec = (& $adb -s $dev shell settings get global private_dns_specifier).Trim()
+    if ($dnsMode -ne 'hostname' -or $dnsSpec -ne 'd41b32.dns.nextdns.io') {
+        throw "Private DNS not applied correctly: mode=$dnsMode specifier=$dnsSpec"
+    }
+    Write-Host "Private DNS OK: mode=$dnsMode specifier=$dnsSpec"
+}
+
 # 4. Portable Microsoft OpenJDK 17 and Android SDK 34 licenses
 $tc = Join-Path $root 'toolchain'
 $jdkRoot = Join-Path $tc 'jdk'
