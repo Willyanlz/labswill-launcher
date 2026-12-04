@@ -1020,6 +1020,62 @@ final class FeaturePrefs {
     static String lastStockLauncher(Context ctx) {
         String v = prefs(ctx).getString(KEY_LAST_STOCK_LAUNCHER, "");
         return v == null ? "" : v.trim();
+    }
+
+    // ---- Backup / restore of critical prefs across Fire TV data wipes ---------------------------
+
+    /** App version string read from PackageManager (used to detect updates/reinstalls). */
+    static String appVersionName(Context ctx) {
+        try {
+            return ctx.getPackageManager()
+                    .getPackageInfo(ctx.getPackageName(), 0).versionName;
+        } catch (PackageManager.NameNotFoundException e) {
+            return "";
+        }
+    }
+
+    /**
+     * On first launch after an update/reinstall, back up the user's current critical toggles so they
+     * can be restored if Fire TV wipes the app's data on reboot.
+     */
+    static void backupCriticalPrefsIfVersionChanged(Context ctx) {
+        SharedPreferences p = prefs(ctx);
+        String last = p.getString(KEY_BACKUP_LAST_VERSION, "");
+        String cur = appVersionName(ctx);
+        if (!cur.isEmpty() && !cur.equals(last)) {
+            boolean wn = p.contains(KEY_WATCH_NEXT);
+            boolean hwn = p.contains(KEY_HOME_WATCH_NEXT);
+            boolean wh = p.contains(KEY_WILLFLIX_HIGHLIGHTS);
+            SharedPreferences.Editor ed = p.edit();
+            if (wn) ed.putBoolean(KEY_BACKUP_WATCH_NEXT, p.getBoolean(KEY_WATCH_NEXT, true));
+            if (hwn) ed.putBoolean(KEY_BACKUP_HOME_WATCH_NEXT, p.getBoolean(KEY_HOME_WATCH_NEXT, false));
+            if (wh) ed.putBoolean(KEY_BACKUP_WILLFLIX_HIGHLIGHTS, p.getBoolean(KEY_WILLFLIX_HIGHLIGHTS, false));
+            ed.putString(KEY_BACKUP_LAST_VERSION, cur).apply();
+        }
+    }
+
+    /**
+     * If critical toggles are missing (data wiped) but we have a backup from a previous version,
+     * restore them so the user doesn't lose their Continue Watching / Willflix choices.
+     */
+    static void restoreCriticalPrefsIfMissing(Context ctx) {
+        SharedPreferences p = prefs(ctx);
+        boolean changed = false;
+        SharedPreferences.Editor ed = p.edit();
+        if (!p.contains(KEY_WATCH_NEXT) && p.contains(KEY_BACKUP_WATCH_NEXT)) {
+            ed.putBoolean(KEY_WATCH_NEXT, p.getBoolean(KEY_BACKUP_WATCH_NEXT, true));
+            changed = true;
+        }
+        if (!p.contains(KEY_HOME_WATCH_NEXT) && p.contains(KEY_BACKUP_HOME_WATCH_NEXT)) {
+            ed.putBoolean(KEY_HOME_WATCH_NEXT, p.getBoolean(KEY_BACKUP_HOME_WATCH_NEXT, false));
+            changed = true;
+        }
+        if (!p.contains(KEY_WILLFLIX_HIGHLIGHTS) && p.contains(KEY_BACKUP_WILLFLIX_HIGHLIGHTS)) {
+            ed.putBoolean(KEY_WILLFLIX_HIGHLIGHTS, p.getBoolean(KEY_BACKUP_WILLFLIX_HIGHLIGHTS, false));
+            changed = true;
+        }
+        if (changed) ed.apply();
+    }
 
     // ---- Backup / restore of critical prefs across Fire TV data wipes ---------------------------
 
