@@ -1,3 +1,9 @@
+# LabsWill Launcher 1.3.14
+
+- Corrige a compilação Java de FeaturePrefs, removendo definições duplicadas e fechamentos indevidos da classe.
+- Preserva os métodos de backup e restauração de preferências e os recursos existentes.
+- Mantém a identidade de assinatura e as verificações do APK e do manifesto OTA.
+
 # LabsWill Launcher 1.3.7
 
 - Corrige a home da 1.3.5/1.3.6: medi??o completa da grade, uma ?nica rolagem vertical, foco vis?vel e recorte abaixo do rel?gio/cabe?alho.
