@@ -12,7 +12,7 @@ Leia também `AGENTS.md`, `UPDATE.md` e, se for Amazon, `docs/amazon-fire-tv.md`
 
 - Descubra o ADB instalado no computador; use `adb -s <ALVO>` em **todos** os comandos, inclusive quando houver um único aparelho. Se existir conflito entre versões de ADB, use um servidor em porta separada com `adb -P <PORTA_DO_SERVIDOR>`.
 - Conecte apenas ao endereço indicado. Leia fabricante, modelo, dispositivo, `ro.build.display.id`, versão Android e SDK. Confirme `get-state`. Vega OS não executa APK Android: pare com uma explicação nesse caso.
-- Salve em `backup/` ignorado pelo Git: pacotes habilitados/desabilitados, serviço HOME atual, serviços de acessibilidade, estado do launcher/companion e versão instalada. Guarde cópia do APK atual quando acessível. Não publique IP, cidade, serial, histórico ou credenciais.
+- Salve em `backup/` ignorado pelo Git: pacotes habilitados/desabilitados, serviço HOME atual, serviços de acessibilidade, estado do launcher e versão instalada. Guarde cópia do APK atual quando acessível. Não publique IP, cidade, serial, histórico ou credenciais.
 - Não desinstale nem limpe dados de uma instalação existente. Preserve temas, atalhos, ordem dos apps, cidade e integrações.
 
 ## 2. Baixe a release oficial e verifique antes de instalar
@@ -58,7 +58,7 @@ Faça primeiro um diagnóstico de espaço livre, apps instalados/habilitados e p
 
 - Exclua apenas arquivos temporários de download/instalação criados por este procedimento após verificar o sucesso. Preserve o APK final solicitado pelo usuário, dados dos apps e backups de recuperação.
 - Se houver pouco espaço e o usuário tiver autorizado limpeza de caches, use o gerenciamento de armazenamento do Android ou `pm trim-caches <ESPAÇO_LIVRE_DESEJADO>` documentado pelo aparelho; depois meça o espaço recuperado. Isso pode remover conteúdo em cache: não execute sem necessidade nem em loop.
-- **Fire TV: não rode `apply-setup`, `my-debloat.txt` nem listas de debloat.** Preserve os componentes Amazon e os serviços do companion. Relate apps opcionais candidatos sem desativá-los automaticamente.
+- **Fire TV: não rode `apply-setup`, `my-debloat.txt` nem listas de debloat.** Preserve os componentes Amazon e os serviços de acessibilidade já configurados. Relate apps opcionais candidatos sem desativá-los automaticamente.
 - Em outros modelos, execute somente uma lista de componentes confirmada na documentação específica e autorizada pelo usuário. Use `disable-user --user 0` reversível; nunca `pm uninstall` em pacotes de sistema. Registre como reabilitar cada pacote.
 - Nunca use `pm clear`, apague `/data`, force-stop de apps em reprodução, nem limpe armazenamento compartilhado indiscriminadamente.
 
@@ -67,6 +67,7 @@ Faça primeiro um diagnóstico de espaço livre, apps instalados/habilitados e p
 Antes de declarar concluído, teste na própria TV:
 
 - Abertura normal e pelo botão Home, sem crash nem ciclo de redirecionamento.
+- Com Destaques ativados, Home e a inicialização abrem no topo. Abra um app pelo dock e saia com Voltar para conferir se o cartão recupera o foco e se o dock aparece inteiro, sem precisar navegar de novo.
 - Home mantém apenas um redirecionador ativo e o sistema original permanece habilitado.
 - D-pad: cabeçalho → destaques → Continuar assistindo → todas as fileiras de apps → retorno; foco sempre visível e conteúdo sem cobrir o cabeçalho.
 - Atalho **Loja LabsWill** no final da grade, com UniTV, Willflix TV, Everycine e VeloPlay. Escolher um app inicia seu download. A instalação requer confirmação Android e pode pedir permissão de fontes desconhecidas.
