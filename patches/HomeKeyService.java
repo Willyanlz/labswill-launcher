@@ -429,6 +429,7 @@ public class HomeKeyService extends AccessibilityService {
         if (event.getKeyCode() == KeyEvent.KEYCODE_BACK) {
             if (event.getAction() == KeyEvent.ACTION_DOWN) {
                 if (event.getRepeatCount() == 0) {
+                    backRedirectUntil = 0;
                     backHoldFired = false;
                     backDownAtMs = event.getEventTime();
                     handler.removeCallbacks(backHoldRecents);
@@ -447,7 +448,10 @@ public class HomeKeyService extends AccessibilityService {
                     if (isBackHold(downAt, event.getEventTime())) {
                         openRecents();
                     } else {
-                        performGlobalAction(GLOBAL_ACTION_BACK);
+                        if ("com.amazon.tv.launcher".equals(stockHomePackage)) {
+                            backRedirectUntil = SystemClock.uptimeMillis() + BACK_REDIRECT_WINDOW_MS;
+                        }
+                        if (!performGlobalAction(GLOBAL_ACTION_BACK)) backRedirectUntil = 0;
                     }
                 }
                 return true;
@@ -457,6 +461,7 @@ public class HomeKeyService extends AccessibilityService {
         // Long-press Home (>= 550 ms) opens Control Center over any app; short tap opens Home cleanly.
         // Consuming both DOWN and UP avoids racing PhoneWindowManager's 500 ms long-press timer or leaving mHomePressed stuck.
         if (event.getKeyCode() == KeyEvent.KEYCODE_HOME) {
+            backRedirectUntil = 0;
             if (homeLongPressHome) {
                 if (event.getAction() == KeyEvent.ACTION_UP && !event.isCanceled()) openHome();
                 return true;
@@ -487,6 +492,7 @@ public class HomeKeyService extends AccessibilityService {
             return true;
         }
         if (event.getKeyCode() != KeyEvent.KEYCODE_ALL_APPS) return false;
+        backRedirectUntil = 0;
         if (event.getAction() == KeyEvent.ACTION_UP && !event.isCanceled()) openHome();
         return true;
     }
@@ -575,6 +581,9 @@ public class HomeKeyService extends AccessibilityService {
     /** stock_home_redirect: how long after a redirect the helper looks again, and how many times at most. */
     static final long REDIRECT_RECHECK_MS = 1200L;
     static final int REDIRECT_RECHECKS = 2;
+    private static final long BACK_REDIRECT_WINDOW_MS = 5000L;
+    private long backRedirectUntil;
+    private boolean redirectReturnsFromBack;
     private int rechecksLeft;
     private boolean otherWindowSinceRedirect;
     private final Runnable recheckRedirect = this::recheckRedirect;
@@ -584,7 +593,8 @@ public class HomeKeyService extends AccessibilityService {
         if (running != this) return;
         otherWindowSinceRedirect = false;
         rechecksLeft = REDIRECT_RECHECKS;
-        openHome();
+        redirectReturnsFromBack = SystemClock.uptimeMillis() < backRedirectUntil;
+        openHome(redirectReturnsFromBack);
         handler.removeCallbacks(recheckRedirect);
         handler.postDelayed(recheckRedirect, REDIRECT_RECHECK_MS);
     }
@@ -592,7 +602,7 @@ public class HomeKeyService extends AccessibilityService {
     private void recheckRedirect() {
         if (!redirectAgain(MainActivity.inFront, otherWindowSinceRedirect, rechecksLeft)) return;
         rechecksLeft--;
-        openHome();
+        openHome(redirectReturnsFromBack);
         handler.postDelayed(recheckRedirect, REDIRECT_RECHECK_MS);
     }
 
@@ -740,8 +750,13 @@ public class HomeKeyService extends AccessibilityService {
     }
 
     private void openHome() {
+        openHome(false);
+    }
+
+    private void openHome(boolean returningFromBack) {
         Intent open = stockHomeStays() ? new Intent(this, MainActivity.class)
                 : new Intent(Intent.ACTION_MAIN).setPackage(getPackageName());
+        if (returningFromBack) open.putExtra(MainActivity.EXTRA_RETURN_FROM_BACK, true);
         startActivity(open.addCategory(Intent.CATEGORY_HOME)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED));
     }

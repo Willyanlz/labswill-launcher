@@ -1,3 +1,7 @@
+# LabsWill Launcher 1.3.21
+
+- Distingue Voltar de Home no redirecionamento da tela da Amazon.
+
 # LabsWill Launcher 1.3.20
 
 - Restaura a posição e o cartão focado ao voltar de um app, inclusive quando o Fire OS devolve o foco ao cabeçalho.

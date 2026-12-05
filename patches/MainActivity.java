@@ -124,6 +124,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     static final String ACTION_RELOAD = "com.gathin.tvhome.ACTION_RELOAD";
     private static final String EXTRA_GRACEFUL_RELOAD = "com.gathin.tvhome.extra.GRACEFUL_RELOAD";
     private static final String EXTRA_RELOAD_TILES = "com.gathin.tvhome.extra.RELOAD_TILES";
+    static final String EXTRA_RETURN_FROM_BACK = "com.gathin.tvhome.extra.RETURN_FROM_BACK";
     private static final String EXTRA_POST_UPDATE_RELOAD = "com.gathin.tvhome.extra.POST_UPDATE_RELOAD";
     /** One-shot focus & scroll handoff across Tier 2 seamless crossfade rebuilds (expires after 5s). */
     private static final class PendingReloadState {
@@ -1494,6 +1495,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         if (openControlCenterIfAsked(intent)) return;
         if (openInputsIfAsked(intent)) return;
         if (intent == null || !intent.hasCategory(Intent.CATEGORY_HOME)) return;
+        if (intent.getBooleanExtra(EXTRA_RETURN_FROM_BACK, false)) return;
         if (mediaMiniPlayer != null) mediaMiniPlayer.close();
         if (openFolder != null) openFolder.close();
         if (gameDay != null && !stopped) gameDay.read();
