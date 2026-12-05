@@ -773,7 +773,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             grid.setNestedScrollingEnabled(false);
             scrollContent.addView(gridWrapper, gridWrapperParams);
 
-            homeContentScroll = new ScrollView(this);
+            homeContentScroll = new HomeViewportScrollView(this);
             homeContentScroll.setFillViewport(true);
             homeContentScroll.setVerticalScrollBarEnabled(false);
             homeContentScroll.setOverScrollMode(View.OVER_SCROLL_NEVER);
@@ -783,9 +783,6 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                             ViewGroup.LayoutParams.WRAP_CONTENT));
             homeLayout.addView(homeContentScroll, homeLayout.getChildCount(),
                     new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
-            // Glass parents intentionally allow overflow. Explicit viewport clipping keeps scrolling
-            // banners/cards below the fixed clock and header on Fire OS HWUI as well as software drawing.
-            FocusRingController.clipScrollContainers(homeContentScroll);
         }
         rtlAppGrid = getResources().getBoolean(R.bool.rtl_app_grid);
         // Mirror only the app grid; the header and other locales keep their own layouts.
@@ -1627,7 +1624,6 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                 handler.postDelayed(petalShowerTask, 450);
             }
         }
-        HomeOnFireInstaller.maybeOfferFirstRun(this);
     }
 
     /** Launcher settings' change count (Config.SETTINGS_REVISION_KEY); onResume rebuilds Home when it moved. */
@@ -2082,6 +2078,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
         if (hasFocus) {
+            restoreHomeViewport();
             startPendingSettingsReorder();
             if (libraryFocusPending && !overlayOpen) focusLibrary();
             showCardPrompt();
@@ -3707,10 +3704,29 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     /** Reconcile the focused row with the measured viewport after a return to Home or a row shift. */
     private void restoreHomeViewport() {
         if (homeContentScroll == null || !homeHasPaused || !resumed) return;
-        homeContentScroll.invalidateOutline();
+        homeContentScroll.invalidate();
         OneShotPreDrawListener.add(homeContentScroll, () -> {
             if (resumed) revealHomeFocus(homeContentScroll.findFocus(), true);
         });
+    }
+
+    /** Clip at draw time so a cached Fire OS outline cannot cut the dock after switching tasks. */
+    private static final class HomeViewportScrollView extends ScrollView {
+        HomeViewportScrollView(Context context) {
+            super(context);
+            setClipChildren(false);
+            setClipToPadding(false);
+        }
+
+        @Override
+        protected void dispatchDraw(Canvas canvas) {
+            int save = canvas.save();
+            int left = getScrollX();
+            int top = getScrollY();
+            canvas.clipRect(left, top, left + getWidth(), top + getHeight());
+            super.dispatchDraw(canvas);
+            canvas.restoreToCount(save);
+        }
     }
 
     private boolean isFeaturedHomeLayout() {

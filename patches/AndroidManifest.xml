@@ -43,7 +43,6 @@
     <queries>
         <provider android:authorities="com.willyanlz.willflixtv.featured" />
         <package android:name="com.willyanlz.willflixtv" />
-        <package android:name="io.github.toolicious.homeonfire" />
         <!-- The standard settings handlers, so package visibility doesn't hide them and send the pills to a vendor fallback by mistake. -->
         <intent>
             <action android:name="android.settings.SETTINGS" />

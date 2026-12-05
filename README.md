@@ -8,7 +8,7 @@ Projeto independente mantido pela LabsWill, baseado em **Matcher** (ryslavy) e *
 
 ## Instalar com uma IA pelo IP
 
-Copie: **?Leia [INSTALAR_COM_IA.md](INSTALAR_COM_IA.md) e configure o LabsWill Launcher na minha TV em `<IP>:<PORTA>`.?** O guia identifica o modelo, valida o APK oficial, preserva configura??es, configura Home on Fire na Fire TV e aplica apenas limpezas seguras para aquele aparelho. A Amazon Home permanece instalada e habilitada.
+Copie: **Leia [INSTALAR_COM_IA.md](INSTALAR_COM_IA.md) e configure o LabsWill Launcher na minha TV em `<IP>:<PORTA>`.** O guia identifica o modelo, valida o APK, preserva as preferências e testa Home e a inicialização automática na Fire TV.
 
 ## Instalar e atualizar
 
@@ -17,9 +17,9 @@ Copie: **?Leia [INSTALAR_COM_IA.md](INSTALAR_COM_IA.md) e configure o LabsWill L
 - O identificador Android continua `com.willyanlz.matcher` por compatibilidade; o nome exibido é **LabsWill Launcher**.
 - Em Configurações → Atualizações (GitHub), o repositório padrão é **`Willyanlz/labswill-launcher`**. A migração troca apenas os repositórios antigos da nossa edição; outros repositórios escolhidos explicitamente são preservados.
 - A verificação semanal fica ativa por padrão, respeitando quem a desligou explicitamente. O Android pode solicitar confirmação para instalar uma atualização.
-- Cada release inclui o APK assinado do launcher, o APK oficial separado do Home on Fire, `manifest.json`, SHA-256, fonte do complemento e licença GPL. O instalador do Android pede confirmação para o app separado.
+- Cada release inclui o APK assinado do launcher, `manifest.json` e o checksum SHA-256.
 
-**Fire TV:** na primeira abertura, o launcher oferece instalar o Home on Fire oficial como app separado; também é possível fazê-lo em **Configurações → Fire TV**. É necessário confirmar a instalação no sistema. O app não concede permissões nem ativa o redirecionamento sozinho: alguns Fire OS exigem ADB externo uma vez para conceder `WRITE_SECURE_SETTINGS`. Escolha apenas um redirecionador Home ativo. Consulte o [guia Fire TV](docs/amazon-fire-tv.md).
+**Fire TV:** ative o redirecionamento nativo em **Configurações do launcher → Fire TV**. Se o ADB local falhar, use o ADB externo autorizado. Confira Home físico e a abertura após reiniciar pelo [guia Fire TV](docs/amazon-fire-tv.md).
 
 ## Home e downloads
 
@@ -44,6 +44,6 @@ python tools/test_release.py
 
 As chaves ficam fora do Git. O build local gera o mesmo contrato de atualização em `dist/`. Não use parâmetros de cidade pessoal para um APK público. O histórico anterior permanece disponível; mudanças nesta edição não dependem de revisão dos projetos originais.
 
-Para publicar, atualize `release-config.json` e `RELEASE_NOTES.md`, valide e envie uma tag correspondente (por exemplo `v1.3.6`). O workflow testa, executa lint, compila, verifica os certificados esperados e publica o launcher, o complemento Home on Fire, o manifesto, os checksums, a licença e o arquivo-fonte. A assinatura usa as quatro secrets `RELEASE_KEYSTORE_*` / `RELEASE_KEY_ALIAS` / `RELEASE_KEY_PASSWORD`, nunca valores no código.
+Para publicar, atualize `release-config.json` e `RELEASE_NOTES.md`, valide e envie a tag correspondente ou um commit de release `Release LabsWill vX.Y.Z` à `main`. O workflow executa testes e lint, compila, verifica o certificado e publica o APK assinado, o manifesto e o checksum. A assinatura usa as secrets da release.
 
 A versão inicial foi validada em Fire TV AFTKM/Fire OS 8. Outros modelos precisam de validação própria. A disponibilidade dos títulos e das miniaturas continua dependendo do app/provedor responsável; o launcher não fornece fontes de vídeo.

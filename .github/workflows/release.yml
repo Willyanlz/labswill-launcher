@@ -105,18 +105,8 @@ jobs:
           output=pathlib.Path('dist');output.mkdir(exist_ok=True)
           target=output/('labswill-launcher-v'+os.environ['VERSION']+'.apk');shutil.copy2(apk,target)
           sys.path.insert(0,'tools')
-          from fetch_home_on_fire import fetch
           from release_manifest import generate
-          fetch(output)
-          companion=config['homeOnFire']
-          hof_apk=output/companion['apk']
-          hof_cert=subprocess.check_output([str(tools/'apksigner'),'verify','--print-certs',str(hof_apk)],text=True)
-          hof_digest=re.search(r'certificate SHA-256 digest: ([a-f0-9]+)',hof_cert).group(1)
-          if hof_digest!=companion['signerSha256']:raise ValueError('Unexpected Home on Fire signing certificate')
-          hof_info=subprocess.check_output([str(tools/'aapt'),'dump','badging',str(hof_apk)],text=True)
-          if "package: name='"+companion['packageName']+"'" not in hof_info:raise ValueError('Wrong Home on Fire package')
-          if "versionCode='"+str(companion['versionCode'])+"'" not in hof_info:raise ValueError('Wrong Home on Fire versionCode')
-          generate(target,os.environ['VERSION'],config['repository'],output,hof_apk)
+          generate(target,os.environ['VERSION'],config['repository'],output)
           PY
       - uses: actions/upload-artifact@v4
         with:
@@ -128,12 +118,13 @@ jobs:
           RELEASE_TAG: ${{ steps.version.outputs.tag }}
         run: |
           if [ "$GITHUB_EVENT_NAME" = push ] && [ "$GITHUB_REF" = refs/heads/main ]; then
-            tag_sha="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$RELEASE_TAG" --jq .object.sha 2>/dev/null || true)"
-            if [ -z "$tag_sha" ]; then
+            if tag_sha="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$RELEASE_TAG" --jq .object.sha 2>/dev/null)"; then
+              if [ "$tag_sha" != "$GITHUB_SHA" ]; then
+                printf '%s\n' "Release tag points to a different commit" >&2
+                exit 1
+              fi
+            else
               gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" -f "ref=refs/tags/$RELEASE_TAG" -f "sha=$GITHUB_SHA"
-            elif [ "$tag_sha" != "$GITHUB_SHA" ]; then
-              printf '%s\n' "Release tag points to a different commit" >&2
-              exit 1
             fi
           fi
           gh release create "$RELEASE_TAG" dist/* --title "LabsWill Launcher $RELEASE_TAG" --notes-file RELEASE_NOTES.md --verify-tag --draft

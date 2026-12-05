@@ -18,83 +18,6 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Persistent preferences & private local secrets for opt-in launcher features:
- * Liquid Glass typography, synthesized UI click sounds, OLED screensaver drift,
- * Continue Watching (TvContract), Trending Picks (TMDB / Trakt / Plex / Watchmode / Nuvio),
- * Home Assistant quick controls, Immich photo sync, Crash Watchdog, and GitHub Self-Updater.
- * Stored separately from {@link Config#SETTINGS_NAME} so "Follow theme" never wipes keys or toggles.
- */
-final class FeaturePrefs {
-
-    static final String PREFS_NAME = "feature_prefs";
-
-    static final String KEY_LIQUID_CLOCK = "liquid_glass_clock";
-    static final String KEY_HOME_LIQUID_OPTICS = "home_liquid_optics";
-    static final String KEY_HOME_BACKDROP_BLUR = "home_backdrop_blur";
-    static final String KEY_NESTED_MENU_BLUR = "nested_menu_blur";
-    static final String KEY_DOCK_AMBIENT_GLOW = "dock_ambient_glow";
-    static final String KEY_DOCK_AMBIENT_GLOW_MODE = "dock_ambient_glow_mode";
-    static final String KEY_GLASS_MATERIAL = "glass_material";
-    static final String KEY_RECENTS_ADDONS = "recents_addons_mode";
-    static final String KEY_UI_SOUNDS = "ui_click_sounds";
-
-    static final String DOCK_GLOW_FULL = "full";
-    static final String DOCK_GLOW_SOFT = "glow";
-    static final String DOCK_GLOW_OFF = "off";
-
-    static final String RECENTS_ADDONS_HIDE = "hide";
-    static final String RECENTS_ADDONS_CARDS = "cards";
-    static final String RECENTS_ADDONS_ALL = "all";
-
-    static final String GLASS_TONAL = "tonal";
-    static final String GLASS_OBSIDIAN = "obsidian";
-    static final String GLASS_FROST = "frost";
-    static final String GLASS_CLEAR = "clear";
-    static final String GLASS_LIQUID = "liquid";
-    static final String GLASS_CHROMATIC = "chromatic";
-    static final String GLASS_AUTO = "auto";
-    static final String KEY_OLED_DRIFT = "oled_screensaver_drift";
-    static final String KEY_AERIAL_4K = "aerial_4k_enabled";
-    static final String KEY_AERIAL_FAVORITES = "aerial_favorite_urls";
-    static final String KEY_AERIAL_FAVORITES_ONLY = "aerial_favorites_only";
-    static final String KEY_CRASH_WATCHDOG = "crash_watchdog_enabled";
-    static final String KEY_WATCH_NEXT = "watch_next_enabled";
-    static final String KEY_HOME_WATCH_NEXT = "home_watch_next";
-    static final String KEY_WILLFLIX_HIGHLIGHTS = "willflix_highlights";
-    static final String KEY_WATCH_NEXT_OFF_PKGS = "watch_next_off_pkgs";
-    static final String KEY_WATCH_NEXT_HIDDEN = "watch_next_hidden";
-    static final String KEY_TMDB_KEY = "tmdb_api_key";
-    static final String KEY_TMDB_REGION = "tmdb_region";
-    static final String KEY_WATCHMODE_KEY = "watchmode_api_key";
-    static final String KEY_HIDE_ANIMATION = "hide_animation_picks";
-    static final String KEY_OPEN_IN_NUVIO = "open_picks_in_nuvio";
-    static final String KEY_WATCH_FROM_SCREENSAVER = "watch_from_screensaver";
-    static final String KEY_TRAKT_CLIENT_ID = "trakt_client_id";
-    static final String KEY_TRAKT_ACCESS_TOKEN = "trakt_access_token";
-    static final String KEY_TRAKT_REFRESH_TOKEN = "trakt_refresh_token";
-    static final String KEY_TRAKT_EXPIRES_AT = "trakt_expires_at";
-    static final String KEY_PLEX_URL = "plex_url";
-    static final String KEY_PLEX_TOKEN = "plex_token";
-    static final String KEY_HA_ENABLED = "ha_enabled";
-    static final String KEY_HA_URL = "ha_url";
-    static final String KEY_HA_TOKEN = "ha_token";
-    static final String KEY_HA_ENTITIES = "ha_entities";
-    static final String KEY_IMMICH_ENABLED = "immich_enabled";
-    static final String KEY_IMMICH_URL = "immich_url";
-    static final String KEY_IMMICH_KEY = "immich_api_key";
-    static final String KEY_IMMICH_ALBUM_ID = "immich_album_id";
-    static final String KEY_IMMICH_ALBUM_NAME = "immich_album_name";
-    static final String KEY_UPDATER_AUTO = "updater_auto_check";
-    static final String KEY_UPDATER_REPO = "updater_github_repo";
-    static final String KEY_CUSTOM_REMOTE_KEYS = "custom_remote_keys_v1";
-    static final String KEY_CUSTOM_APP_LABELS = "custom_app_labels_v1";
-    static final String KEY_CUSTOM_HIDDEN_APPS = "custom_hidden_apps_v1";
-    static final String KEY_WEATHER_CITY = "weather_city_override";
-    static final String KEY_WEATHER_LAT = "weather_lat_override";
-    static final String KEY_WEATHER_LON = "weather_lon_override";
-    static final String KEY_JUST_UPDATED_VER = "just_updated_version";
-    static final String KEY_HOME_REDIRECT_A11Y = "home_redirect_a11y";
-    static final String KEY_HOME_ON_FIRE_OFFER_SHOWN = "home_on_fire_offer_shown";
     static final String KEY_LAST_STOCK_LAUNCHER = "last_stock_launcher";
     static final String KEY_REVISION = "feature_prefs_rev";
     static final String KEY_BACKUP_WATCH_NEXT = "backup_watch_next";
@@ -1007,14 +930,6 @@ final class FeaturePrefs {
     static void setHomeRedirectEnabled(Context ctx, boolean on) {
         prefs(ctx).edit().putBoolean(KEY_HOME_REDIRECT_A11Y, on).apply();
         bumpRevision(ctx);
-    }
-
-    static boolean hasShownHomeOnFireOffer(Context ctx) {
-        return prefs(ctx).getBoolean(KEY_HOME_ON_FIRE_OFFER_SHOWN, false);
-    }
-
-    static void setHomeOnFireOfferShown(Context ctx, boolean shown) {
-        prefs(ctx).edit().putBoolean(KEY_HOME_ON_FIRE_OFFER_SHOWN, shown).apply();
     }
 
     static String lastStockLauncher(Context ctx) {

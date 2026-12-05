@@ -274,18 +274,6 @@
     <string name="fs_willflix_highlights">Destacats de Willflix</string>
     <string name="fs_willflix_open">Mira a Willflix</string>
     <string name="fs_sec_fire_tv">Fire TV</string>
-    <string name="fs_home_on_fire">Home on Fire companion</string>
-    <string name="fs_home_on_fire_install">Install</string>
-    <string name="fs_home_on_fire_installed">Installed</string>
-    <string name="fs_home_on_fire_title">Install Home on Fire?</string>
-    <string name="fs_home_on_fire_message">This installs the official Home on Fire as a separate app. Android will ask you to confirm. Some Fire OS versions hide third-party Accessibility services and require ADB from another device once to grant WRITE_SECURE_SETTINGS. Installing does not grant that permission or enable the redirect. Keep only one Home redirect active. The APK, GPLv3-or-later license and source are included in this release.</string>
-    <string name="fs_home_on_fire_allow_title">Allow app installation</string>
-    <string name="fs_home_on_fire_allow_message">Enable Install unknown apps for LabsWill in TV Settings, then return and select Install again.</string>
-    <string name="fs_home_on_fire_allow_button">Open setting</string>
-    <string name="fs_home_on_fire_install_started">Opening the system installer for Home on Fire.</string>
-    <string name="fs_home_on_fire_installed_toast">Home on Fire installed. Open it to finish its setup.</string>
-    <string name="fs_home_on_fire_install_failed">Could not install Home on Fire: %1$s</string>
-    <string name="fs_home_on_fire_open_failed">Could not open Home on Fire.</string>
 
     <string name="fs_download_unitv">Download UniTV</string>
     <string name="fs_download_willflix">Download Willflix TV</string>

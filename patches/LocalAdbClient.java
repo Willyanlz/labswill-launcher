@@ -131,10 +131,6 @@ final class LocalAdbClient implements Closeable {
         String component = new ComponentName(ctx, HomeKeyService.class).flattenToString();
         try (LocalAdbClient adb = connect(ctx, 45_000, approval)) {
             String enabledServices = adb.shell("settings get secure enabled_accessibility_services").trim();
-            if (hasAccessibilityServicePackage(enabledServices, "io.github.toolicious.homeonfire")) {
-                throw new IOException("Home on Fire is active. Turn off its Home redirect before enabling LabsWill.");
-            }
-
             adb.shell("pm grant " + pkg + " " + Manifest.permission.WRITE_SECURE_SETTINGS);
             if (ctx.checkSelfPermission(Manifest.permission.WRITE_SECURE_SETTINGS)
                     != PackageManager.PERMISSION_GRANTED) {
@@ -366,16 +362,6 @@ final class LocalAdbClient implements Closeable {
             if (slash <= 0 || !targetPackage.equals(entry.substring(0, slash))) continue;
             String serviceClass = entry.substring(slash + 1);
             if (targetClass.equals(serviceClass) || ("." + shortClass).equals(serviceClass)) return true;
-        }
-        return false;
-    }
-
-    static boolean hasAccessibilityServicePackage(@Nullable String services, String packageName) {
-        if (services == null || packageName == null || packageName.isEmpty()) return false;
-        for (String raw : services.split(":")) {
-            String entry = raw.trim();
-            int slash = entry.indexOf('/');
-            if (slash > 0 && packageName.equals(entry.substring(0, slash))) return true;
         }
         return false;
     }

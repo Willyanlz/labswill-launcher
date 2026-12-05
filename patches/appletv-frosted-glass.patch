@@ -2,8 +2,7 @@ diff --git a/launcher/app/src/main/java/com/gathin/tvhome/FeaturePrefs.java b/la
 index e535fef8..830da706 100644
 --- a/launcher/app/src/main/java/com/gathin/tvhome/FeaturePrefs.java
 +++ b/launcher/app/src/main/java/com/gathin/tvhome/FeaturePrefs.java
-@@ -97,6 +97,11 @@ final class FeaturePrefs {
-     static final String KEY_HOME_ON_FIRE_OFFER_SHOWN = "home_on_fire_offer_shown";
+@@ -98,5 +98,10 @@ final class FeaturePrefs {
      static final String KEY_LAST_STOCK_LAUNCHER = "last_stock_launcher";
      static final String KEY_REVISION = "feature_prefs_rev";
 +    static final String KEY_BACKUP_WATCH_NEXT = "backup_watch_next";

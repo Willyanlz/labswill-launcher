@@ -90,16 +90,6 @@ final class LauncherFeatureSettings {
         boolean amazonFireTv = FeaturePrefs.isAmazonFireTv(activity);
         if (amazonFireTv) {
             addSectionHeader(R.string.fs_sec_fire_tv);
-            addActionRow(R.string.fs_home_on_fire,
-                    () -> activity.getString(SelfUpdater.isHomeOnFireInstalled(activity)
-                            ? R.string.fs_home_on_fire_installed : R.string.fs_home_on_fire_install),
-                    () -> {
-                        if (SelfUpdater.isHomeOnFireInstalled(activity)) {
-                            HomeOnFireInstaller.openInstalled(activity);
-                        } else {
-                            HomeOnFireInstaller.showOffer(activity);
-                        }
-                    });
             addHomeRedirectRow(true);
         }
 

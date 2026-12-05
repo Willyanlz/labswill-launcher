@@ -156,7 +156,7 @@ Before running any debloat or replacing your stock launcher:
 
 ### Amazon Fire TV (Experimental)
 
-Fire OS protects Amazon's launcher as the system HOME activity. This LabsWill edition includes a built-in Accessibility redirect that brings the launcher forward when Amazon Home appears; it does not replace the protected system HOME activity or require a separate Home on Fire app. Keep `com.amazon.tv.launcher` installed and enabled, and follow the [Fire TV guide](docs/amazon-fire-tv.md).
+Fire OS protects Amazon's launcher as the system HOME activity. This LabsWill edition includes a built-in Accessibility redirect that brings the launcher forward when Amazon Home appears; it does not replace the protected system HOME activity. Keep `com.amazon.tv.launcher` installed and enabled, and follow the [Fire TV guide](docs/amazon-fire-tv.md).
 
 Do not run the full `apply-setup.py` / `apply-setup.ps1` deployment or any debloat list on Fire TV. Use the launcher-only update path and follow the [Fire TV guide](docs/amazon-fire-tv.md), which documents the tested device, setup, limitations, and rollback.
 

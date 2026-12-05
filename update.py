@@ -115,11 +115,6 @@ def validate_manifest(manifest: dict, repository: str) -> None:
     launcher=manifest.get('launcher',{})
     if launcher.get('packageName')!='com.willyanlz.matcher':raise ValueError('Unexpected launcher package')
     items=[launcher,*manifest.get('addons',[])]
-    companion=manifest.get('homeOnFire')
-    if companion is not None:
-        if companion.get('packageName')!='io.github.toolicious.homeonfire':raise ValueError('Unexpected Home on Fire package')
-        if not re.fullmatch(r'[a-fA-F0-9]{64}',companion.get('signerSha256','')):raise ValueError('Invalid Home on Fire signer')
-        items.append(companion)
     for item in items:
         if not re.fullmatch(r'[a-z][a-z0-9_]*(?:\.[a-z][a-z0-9_]*)+',item.get('packageName','')):raise ValueError('Invalid package')
         filename=item.get('apk','')

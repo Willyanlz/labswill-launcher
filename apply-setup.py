@@ -56,7 +56,7 @@ JAVA_FILES = [
     "HomeAssistantClient.java", "HaCameraOverlay.java", "ImmichSyncManager.java",
     "WatchNextRepository.java", "HomeWatchNextRow.java", "HomeScrollPolicy.java", "WillflixHighlights.java", "TraktClient.java", "PlexClient.java",
     "TrendingPicksRepository.java", "DiscoverDialog.java", "SelfUpdater.java",
-    "LauncherFeatureSettings.java", "AppDownloadActivity.java", "HomeOnFireInstaller.java", "UiFont.java",
+    "LauncherFeatureSettings.java", "AppDownloadActivity.java", "UiFont.java",
 ]
 
 TEST_FILES = [
