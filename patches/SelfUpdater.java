@@ -14,7 +14,6 @@ import android.content.pm.PackageInfo;
 import android.content.pm.PackageInstaller;
 import android.content.pm.PackageManager;
 import android.content.pm.Signature;
-import android.content.pm.SigningInfo;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
@@ -37,7 +36,9 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.security.MessageDigest;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.ExecutorService;
@@ -483,25 +484,33 @@ final class SelfUpdater {
         if (archiveCode < currentCode) {
             throw new IOException("Downloaded APK has an older versionCode");
         }
-        String installedCert = certSha256(current);
-        String archiveCert = certSha256(archive);
-        if (installedCert.isEmpty() || !installedCert.equals(archiveCert)) {
+        Signature[] installedSigners = apkSigners(current);
+        Signature[] archiveSigners = apkSigners(archive);
+        // Some Android 9 builds only populate an archive's certificates with GET_SIGNATURES.
+        if (flags == PackageManager.GET_SIGNING_CERTIFICATES) {
+            if (installedSigners.length == 0) {
+                installedSigners = apkSigners(pm.getPackageInfo(expectedPackage, PackageManager.GET_SIGNATURES));
+            }
+            if (archiveSigners.length == 0) {
+                archiveSigners = apkSigners(pm.getPackageArchiveInfo(apk.getPath(), PackageManager.GET_SIGNATURES));
+            }
+        }
+        if (installedSigners.length == 0 || archiveSigners.length == 0) {
+            throw new IOException("Could not read the installed and downloaded APK signing certificates");
+        }
+        if (!new HashSet<>(Arrays.asList(installedSigners)).equals(new HashSet<>(Arrays.asList(archiveSigners)))) {
             throw new IOException("Signing certificate mismatch — installed build uses a different signing key");
         }
     }
 
     @SuppressWarnings("deprecation")
-    private static String certSha256(PackageInfo info) {
-        Signature[] sigs = null;
+    private static Signature[] apkSigners(@Nullable PackageInfo info) {
+        if (info == null) return new Signature[0];
         if (Build.VERSION.SDK_INT >= 28 && info.signingInfo != null) {
-            SigningInfo si = info.signingInfo;
-            sigs = si.hasMultipleSigners() ? si.getApkContentsSigners() : si.getSigningCertificateHistory();
+            Signature[] sigs = info.signingInfo.getApkContentsSigners();
+            if (sigs != null && sigs.length > 0) return sigs;
         }
-        if ((sigs == null || sigs.length == 0) && info.signatures != null) {
-            sigs = info.signatures;
-        }
-        if (sigs == null || sigs.length == 0) return "";
-        return sha256Hex(sigs[0].toByteArray());
+        return info.signatures != null ? info.signatures : new Signature[0];
     }
 
     private static void streamToPackageInstaller(Context app, String targetPackage, File apk) throws IOException {
