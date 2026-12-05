@@ -1,3 +1,7 @@
+# LabsWill Launcher 1.3.19
+
+- Consolida a abertura nos Destaques, o redesenho do dock no retorno e a compatibilidade do atualizador com o Fire OS 7.
+
 # LabsWill Launcher 1.3.18
 
 - Corrige a leitura dos certificados durante a atualização no Fire OS 7. O atualizador continua verificando o SHA-256 e os certificados do APK.
