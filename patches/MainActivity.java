@@ -185,6 +185,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private RecyclerView grid;
     private ScrollView homeContentScroll;
     private boolean featuredLandingPending;
+    private HomeReturnPosition homeReturnPosition;
     private boolean homeHasPaused;
     private HomeWatchNextRow homeWatchNext;
     private WillflixHighlights willflixHighlights;
@@ -1496,6 +1497,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         if (mediaMiniPlayer != null) mediaMiniPlayer.close();
         if (openFolder != null) openFolder.close();
         if (gameDay != null && !stopped) gameDay.read();
+        homeReturnPosition = null;
         featuredLandingPending = homeContentScroll != null;
         grid.scrollToPosition(0);
         lastFocused = 0;
@@ -1946,6 +1948,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
 
     @Override
     protected void onPause() {
+        if (homeReturnPosition == null) rememberHomePosition();
         super.onPause();
         if (homeWatchNext != null) homeWatchNext.stop();
         if (willflixHighlights != null) willflixHighlights.stop();
@@ -3114,6 +3117,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         if (inst == null || inst.isDestroyed()) return;
         Runnable freeze = () -> {
             if (inst.isDestroyed()) return;
+            inst.rememberHomePosition();
             if (inst.dockDecoration != null) inst.dockDecoration.cancelRipple();
             inst.stopAmbientAnimation();
             if (inst.springX != null) inst.springX.cancel();
@@ -3726,8 +3730,44 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         if (homeContentScroll == null || !homeHasPaused || !resumed) return;
         homeContentScroll.invalidate();
         OneShotPreDrawListener.add(homeContentScroll, () -> {
-            if (resumed) revealHomeFocus(homeContentScroll.findFocus(), true);
+            if (!resumed || !hasWindowFocus()) return;
+            HomeReturnPosition saved = homeReturnPosition;
+            homeReturnPosition = null;
+            if (saved != null && !featuredLandingPending) {
+                homeContentScroll.scrollTo(0, saved.scrollY);
+                if (saved.tileSlot != RecyclerView.NO_POSITION) {
+                    int position = adapter.positionOf(saved.tileKey);
+                    focusTile(position >= 0 ? position : saved.tileSlot);
+                } else if (saved.focus.isShown()) {
+                    saved.focus.requestFocus();
+                }
+            }
+            revealHomeFocus(homeContentScroll.findFocus(), true);
         });
+    }
+
+    private void rememberHomePosition() {
+        if (!resumed || homeContentScroll == null) return;
+        View focus = getCurrentFocus();
+        if (focus == null) return;
+        int slot = focusedTilePosition();
+        String key = slot >= 0 && slot < adapter.appCount() ? adapter.keyAt(slot) : null;
+        homeReturnPosition = new HomeReturnPosition(homeContentScroll.getScrollY(), focus,
+                key == null ? RecyclerView.NO_POSITION : slot, key);
+    }
+
+    private static final class HomeReturnPosition {
+        final int scrollY;
+        final View focus;
+        final int tileSlot;
+        final String tileKey;
+
+        HomeReturnPosition(int scrollY, View focus, int tileSlot, String tileKey) {
+            this.scrollY = scrollY;
+            this.focus = focus;
+            this.tileSlot = tileSlot;
+            this.tileKey = tileKey;
+        }
     }
 
     /** Clip at draw time so a cached Fire OS outline cannot cut the dock after switching tasks. */

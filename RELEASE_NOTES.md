@@ -1,3 +1,7 @@
+# LabsWill Launcher 1.3.20
+
+- Restaura a posição e o cartão focado ao voltar de um app, inclusive quando o Fire OS devolve o foco ao cabeçalho.
+
 # LabsWill Launcher 1.3.19
 
 - Consolida a abertura nos Destaques, o redesenho do dock no retorno e a compatibilidade do atualizador com o Fire OS 7.
