@@ -1,3 +1,9 @@
+# LabsWill Launcher 1.3.17
+
+- Abre no topo da tela inicial ao ligar ou apertar Home, com foco nos Destaques quando disponíveis.
+- Preserva a posição ao voltar de outro app com Voltar.
+- Recalcula a área do dock quando a janela volta ao primeiro plano e mantém um único recorte vertical para a home com Destaques.
+
 # LabsWill Launcher 1.3.16
 
 - Usa o serviço nativo do LabsWill para Home e abertura após reiniciar a Fire TV.

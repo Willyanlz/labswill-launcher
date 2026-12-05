@@ -184,7 +184,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private AppAdapter adapter;
     private RecyclerView grid;
     private ScrollView homeContentScroll;
-    private boolean initialFeaturedRevealDone;
+    private boolean featuredLandingPending;
     private boolean homeHasPaused;
     private HomeWatchNextRow homeWatchNext;
     private WillflixHighlights willflixHighlights;
@@ -768,12 +768,14 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             gridWrapperParams.height = ViewGroup.LayoutParams.WRAP_CONTENT;
             gridWrapperParams.weight = 0f;
             gridWrapper.setLayoutParams(gridWrapperParams);
+            ((ViewGroup) gridWrapper).setClipChildren(false);
             gridParams.height = ViewGroup.LayoutParams.WRAP_CONTENT;
             grid.setLayoutParams(gridParams);
             grid.setNestedScrollingEnabled(false);
             scrollContent.addView(gridWrapper, gridWrapperParams);
 
             homeContentScroll = new HomeViewportScrollView(this);
+            featuredLandingPending = savedInstanceState == null && !fromSmoothReload;
             homeContentScroll.setFillViewport(true);
             homeContentScroll.setVerticalScrollBarEnabled(false);
             homeContentScroll.setOverScrollMode(View.OVER_SCROLL_NEVER);
@@ -913,7 +915,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                 });
             }
         });
-        if (cfg.fadeRows) TopFade.attach(grid, 48 * density);
+        if (cfg.fadeRows && homeContentScroll == null) TopFade.attach(grid, 48 * density);
         // Reduced motion or seamless Tier 2 reload: skip cold-boot tile bounce so layout changes glide cleanly.
         if (animations && !reducedMotion && !fromSmoothReload) {
             grid.setLayoutAnimation(new LayoutAnimationController(
@@ -1467,7 +1469,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
 
     /**
      * Home pressed while Home is already in front: singleTask delivers it here, then onResume runs.
-     * Back to the top with the first dock tile focused, like the stock launcher. Back from an app
+     * Back to the top with the featured content focused on the scrolling Home. Back from an app
      * never comes this way, so returning to the app you left from is unchanged (#118).
      */
     @Override
@@ -1494,7 +1496,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         if (mediaMiniPlayer != null) mediaMiniPlayer.close();
         if (openFolder != null) openFolder.close();
         if (gameDay != null && !stopped) gameDay.read();
-        if (homeContentScroll != null) homeContentScroll.scrollTo(0, 0);
+        featuredLandingPending = homeContentScroll != null;
         grid.scrollToPosition(0);
         lastFocused = 0;
         lastFocusedKey = adapter.getItemCount() > 0 ? adapter.keyAt(0) : null;
@@ -1503,7 +1505,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         } else {
             // Still on screen (the quick panel was over it, or Home was already in front): the tiles are current,
             // so only go back to the first one; rebuilding would replay the entrance animation for nothing.
-            grid.post(() -> focusTile(0));
+            grid.post(() -> {
+                if (homeContentScroll == null) focusTile(0);
+                else landAtFeaturedTop();
+            });
         }
     }
 
@@ -1539,6 +1544,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         }
         if (homeWatchNext != null) homeWatchNext.start();
         if (willflixHighlights != null) willflixHighlights.start();
+        landAtFeaturedTop();
         restoreHomeViewport();
         String justUpdated = FeaturePrefs.consumeJustUpdatedVersion(this);
         if (justUpdated != null) {
@@ -1830,7 +1836,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         final int returnSlot = lastFocused;
         final boolean restoreFocus = !overlayOpen && !controlCenterOpen && !settingsOpen && !addonModalOpen
                 && openFolder == null && folderPrompt == null
-                && mediaMiniPlayer == null && (animate || grid.hasFocus());
+                && mediaMiniPlayer == null && (animate || grid.hasFocus())
+                && (homeContentScroll == null || getCurrentFocus() == null || grid.hasFocus());
         if (restoreFocus) {
             glassShown = false;
             glass.setAlpha(0f);
@@ -1916,7 +1923,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         final int returnSlot = lastFocused;
         grid.post(() -> {
             int pos = adapter.positionOf(returnKey);
-            if (returnToLibrary || libraryFocusPending) focusLibrary();
+            if (featuredLandingPending) landAtFeaturedTop();
+            else if (returnToLibrary || libraryFocusPending) focusLibrary();
             else focusTile(pos >= 0 ? pos : returnSlot);
             tilesReady = true;
             startPendingSettingsReorder();
@@ -1942,6 +1950,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         if (homeWatchNext != null) homeWatchNext.stop();
         if (willflixHighlights != null) willflixHighlights.stop();
         resumed = false;
+        featuredLandingPending = false;
         homeHasPaused = true;
         inFront = false;
         // No UP reaches a paused Home, so a vendor-key hold it saw go down would still open its app later.
@@ -2078,6 +2087,14 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
         if (hasFocus) {
+            landAtFeaturedTop();
+            if (homeContentScroll != null && homeHasPaused) {
+                // Rebuild the dock's cached geometry after Fire OS brings this window forward.
+                // The outer viewport is the sole vertical clip on the featured Home.
+                grid.invalidateItemDecorations();
+                grid.invalidate();
+                homeContentScroll.requestLayout();
+            }
             restoreHomeViewport();
             startPendingSettingsReorder();
             if (libraryFocusPending && !overlayOpen) focusLibrary();
@@ -2257,6 +2274,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
      */
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
+        if (event.getAction() == KeyEvent.ACTION_DOWN) featuredLandingPending = false;
         UiClickSound.onKeyEvent(this, event);
         if(!reordering&&openPopup==null&&openFolder==null&&willflixHighlights!=null&&willflixHighlights.navigate(event,findViewById(R.id.topButtons),COLUMNS))return true;
         if(!reordering&&openPopup==null&&openFolder==null&&homeWatchNext!=null&&homeWatchNext.navigate(event,grid,COLUMNS,findViewById(R.id.topButtons)))return true;
@@ -3691,13 +3709,15 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         else homeContentScroll.smoothScrollTo(0, next);
     }
 
-    /**
-     * Scrolls Home content to the top so Willflix highlights / Continue Watching are visible
-     * immediately after async load on first boot, instead of requiring the user to scroll up.
-     */
-    void revealFeaturedHomeOnFirstLoad() {
-        if (homeContentScroll == null || initialFeaturedRevealDone || homeHasPaused || !resumed) return;
-        initialFeaturedRevealDone = true;
+    /** A cold start or explicit Home can pick up the featured row when its data arrives. */
+    void landAtFeaturedTop() {
+        if (!featuredLandingPending || !resumed || homeContentScroll == null) return;
+        if (willflixHighlights != null && willflixHighlights.isShown()
+                && willflixHighlights.requestFocus()) {
+            featuredLandingPending = false;
+        } else {
+            firstTopButton().requestFocus();
+        }
         homeContentScroll.scrollTo(0, 0);
     }
 

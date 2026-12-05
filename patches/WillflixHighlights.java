@@ -114,13 +114,11 @@ final class WillflixHighlights extends FrameLayout {
         setVisibility(show?VISIBLE:GONE);
         View shelf=activity.findViewById(R.id.hero);
         if(shelf!=null){if(show){if(!hiddenShelf)previousShelfVisibility=shelf.getVisibility();shelf.setVisibility(INVISIBLE);hiddenShelf=true;}else if(hiddenShelf){shelf.setVisibility(previousShelfVisibility);hiddenShelf=false;}}
-        // First-boot fix: when highlights become visible after async load,
-        // scroll Home to top so they are visible immediately instead of
-        // requiring the user to scroll up to see them.
+        // Complete an explicit Home landing if the user has not started navigating.
         if(show&&!wasShown){
             main.post(()->{
                 if(activity instanceof MainActivity){
-                    ((MainActivity)activity).revealFeaturedHomeOnFirstLoad();
+                    ((MainActivity)activity).landAtFeaturedTop();
                 }
             });
         }
