@@ -1,3 +1,7 @@
+# LabsWill Launcher 1.3.22
+
+- Consulta o manifesto público da release se a API do GitHub limitar a consulta de atualização.
+
 # LabsWill Launcher 1.3.21
 
 - Distingue Voltar de Home no redirecionamento da tela da Amazon.

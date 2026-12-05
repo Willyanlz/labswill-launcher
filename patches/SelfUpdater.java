@@ -297,8 +297,14 @@ final class SelfUpdater {
             if (!repo.matches("^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$")) {
                 return new CheckResult(false, "", null, null, 0, "Invalid repository name");
             }
-            String body = httpGetString("https://api.github.com/repos/" + repo + "/releases/latest",
-                    "application/vnd.github+json", 512 * 1024);
+            String body;
+            try {
+                body = httpGetString("https://api.github.com/repos/" + repo + "/releases/latest",
+                        "application/vnd.github+json", 512 * 1024);
+            } catch (GitHubHttpException e) {
+                if (e.status != 403 && e.status != 429) throw e;
+                return checkPublishedManifest(app, repo);
+            }
             if (body == null) {
                 return new CheckResult(false, installedVersionName(app), null, null, 0, null);
             }
@@ -404,6 +410,43 @@ final class SelfUpdater {
         }
     }
 
+    private static CheckResult checkPublishedManifest(Context app, String repo) throws Exception {
+        String prefix = "https://github.com/" + repo + "/releases/";
+        String body = httpGetString(prefix + "latest/download/manifest.json", "application/json",
+                MAX_MANIFEST_BYTES);
+        if (body == null) throw new IOException("Latest release manifest unavailable");
+        JSONObject manifest = new JSONObject(body);
+        JSONObject launcher = manifest.getJSONObject("launcher");
+        String tag = manifest.optString("tag");
+        String fileName = launcher.optString("apk");
+        String url = launcher.optString("url");
+        String sha = launcher.optString("sha256");
+        String packageName = app.getPackageName();
+        long size = launcher.optLong("size");
+        long versionCode = launcher.optLong("versionCode");
+        if (manifest.optInt("schema") != 1 || !repo.equalsIgnoreCase(manifest.optString("repo"))
+                || !packageName.equals(launcher.optString("packageName"))
+                || !tag.matches("[A-Za-z0-9][A-Za-z0-9._-]*")
+                || !fileName.matches("[A-Za-z0-9][A-Za-z0-9._-]*\\.apk")
+                || !url.equals(prefix + "download/" + tag + "/" + fileName)
+                || !sha.matches("[a-fA-F0-9]{64}") || size <= 0 || size > MAX_APK_BYTES
+                || versionCode <= 0) {
+            throw new IOException("Invalid latest release manifest");
+        }
+        boolean newer = versionCode > installedVersionCode(app, packageName);
+        String notes = truncateNotes(manifest.optString("notes"), 420);
+        return new CheckResult(newer, tag, url, sha, size, notes, Collections.emptyList(), null);
+    }
+
+    private static final class GitHubHttpException extends IOException {
+        final int status;
+
+        GitHubHttpException(int status) {
+            super("GitHub HTTP " + status);
+            this.status = status;
+        }
+    }
+
     @Nullable
     private static String httpGetString(String url, String accept, int maxBytes) throws IOException {
         HttpURLConnection conn = (HttpURLConnection) new URL(url).openConnection();
@@ -415,7 +458,7 @@ final class SelfUpdater {
         try {
             int code = conn.getResponseCode();
             if (code == 404) return null;
-            if (code < 200 || code >= 300) throw new IOException("GitHub HTTP " + code);
+            if (code < 200 || code >= 300) throw new GitHubHttpException(code);
             try (InputStream in = conn.getInputStream()) {
                 ByteArrayOutputStream buf = new ByteArrayOutputStream();
                 byte[] chunk = new byte[4096];
