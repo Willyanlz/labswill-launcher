@@ -120,7 +120,7 @@ final class WillflixHighlights extends FrameLayout {
         if(show&&!wasShown){
             main.post(()->{
                 if(activity instanceof MainActivity){
-                    ((MainActivity)activity).scrollHomeToTop();
+                    ((MainActivity)activity).revealFeaturedHomeOnFirstLoad();
                 }
             });
         }

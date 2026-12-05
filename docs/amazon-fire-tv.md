@@ -111,6 +111,7 @@ Configure Home on Fire:
 - Open the app with:
   adb -s <TV_IP>:5555 shell monkey -p io.github.toolicious.homeonfire 1
 - Follow the app's own setup screen to select LabsWill Launcher as the target and enable its redirect. Do not guess UI labels or write Accessibility settings directly.
+- In **Loading screen**, select **Off/None** if the installed version offers it. Reopen the setup screen to confirm. Home on Fire 1.5.2 offers **Animation** and **Black screen**, which both show a loading screen while Fire OS 7 delays the redirect. Keep the current choice in that version, report the limitation, and check what appears when the physical Home button is pressed.
 - If the app says the permission is missing, verify the grant and reopen it. Some Fire OS builds hide third-party Accessibility toggles; on those builds, one external ADB grant is required. ADB Debugging or the launcher installer cannot grant this protected permission by itself.
 - Do not enable LabsWill Launcher's built-in Home redirect at the same time. If it is active, ask me to turn it off in LabsWill settings before enabling Home on Fire. Do not switch or disable redirectors silently.
 

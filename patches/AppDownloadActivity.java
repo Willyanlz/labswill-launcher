@@ -23,6 +23,7 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
+import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 import java.io.File;
@@ -31,9 +32,10 @@ import java.io.OutputStream;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-/** Explicit home install shortcuts. Android owns downloads and always confirms installation. */
+/** TV app catalog and downloads. Android confirms each installation. */
 public class AppDownloadActivity extends Activity {
     private static final long MAX_APK = 160L * 1024 * 1024;
+    private static final String EXTRA_APP_KEY = "download_key";
     private static final String USER_AGENT = "Mozilla/5.0 (Linux; Android 11) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36";
     private static final ExecutorService IO = Executors.newSingleThreadExecutor();
     private final Handler main = new Handler(Looper.getMainLooper());
@@ -47,15 +49,45 @@ public class AppDownloadActivity extends Activity {
     private String key, name;
     private final Runnable poll = this::refresh;
 
-    public static final class UniTv extends AppDownloadActivity { }
-    public static final class Willflix extends AppDownloadActivity { }
+    private enum StoreApp {
+        UNITV("unitv", "UniTV", "https://abreai.me/unitvfire", "com.global.unitviptv"),
+        WILLFLIX("willflix", "Willflix TV", "https://willflix.labswill.com/apptv", "com.willyanlz.willflixtv"),
+        EVERYCINE("everycine", "Everycine",
+                "https://ota.fsdffv.com/channel-packages/app-9/ec-ows/EC_TV_ec-ows.apk", "com.android.everycine.tv"),
+        VELOPLAY("veloplay", "VeloPlay", "https://abre.bio/TYVBL", "com.global.veloplaytv");
+
+        final String key;
+        final String name;
+        final String url;
+        final String packageName;
+
+        StoreApp(String key, String name, String url, String packageName) {
+            this.key = key;
+            this.name = name;
+            this.url = url;
+            this.packageName = packageName;
+        }
+
+        static StoreApp forKey(String key) {
+            for (StoreApp app : values()) {
+                if (app.key.equals(key)) return app;
+            }
+            return null;
+        }
+    }
+
+    private StoreApp selectedApp;
 
     private int dp(int value) { return Math.round(value * getResources().getDisplayMetrics().density); }
     @Override public void onCreate(Bundle saved) {
         super.onCreate(saved);
-        boolean willflix = this instanceof Willflix;
-        key = willflix ? "willflix" : "unitv";
-        name = willflix ? "Willflix TV" : "UniTV";
+        selectedApp = StoreApp.forKey(getIntent().getStringExtra(EXTRA_APP_KEY));
+        if (selectedApp == null) {
+            showCatalog();
+            return;
+        }
+        key = selectedApp.key;
+        name = selectedApp.name;
         downloads = (DownloadManager) getSystemService(DOWNLOAD_SERVICE);
         File directory = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
         if (directory == null) { Toast.makeText(this, R.string.updater_failed, Toast.LENGTH_LONG).show(); finish(); return; }
@@ -75,6 +107,31 @@ public class AppDownloadActivity extends Activity {
         Button back = button(getString(android.R.string.cancel), v -> finish()); page.addView(back, buttonParams());
         setContentView(page); PointerSupport.install(page); UiClickSound.attachFocusSound(page); back.requestFocus();
         if (downloadId < 0) begin();
+    }
+
+    private void showCatalog() {
+        LinearLayout page = new LinearLayout(this);
+        page.setOrientation(LinearLayout.VERTICAL);
+        page.setGravity(Gravity.CENTER_VERTICAL);
+        page.setPadding(dp(64), dp(24), dp(64), dp(24));
+        page.setBackgroundColor(0xff090b11);
+        page.addView(text(getString(R.string.fs_labswill_store), 32));
+
+        Button first = null;
+        for (StoreApp app : StoreApp.values()) {
+            Button entry = button(app.name, v -> startActivity(new Intent(this, AppDownloadActivity.class)
+                    .putExtra(EXTRA_APP_KEY, app.key)));
+            page.addView(entry, buttonParams());
+            if (first == null) first = entry;
+        }
+        ScrollView scroll = new ScrollView(this);
+        scroll.setFillViewport(true);
+        scroll.setBackgroundColor(0xff090b11);
+        scroll.addView(page);
+        setContentView(scroll);
+        PointerSupport.install(page);
+        UiClickSound.attachFocusSound(page);
+        if (first != null) first.requestFocus();
     }
     private TextView text(String value, int size) {
         TextView view = new TextView(this); view.setText(value); view.setTextColor(Color.WHITE); view.setTextSize(size);
@@ -101,8 +158,7 @@ public class AppDownloadActivity extends Activity {
             getSharedPreferences("app_downloads", MODE_PRIVATE).edit().remove("result_" + key).apply();
             if (downloadId >= 0) downloads.remove(downloadId);
             if (apk.exists() && !apk.delete()) throw new java.io.IOException();
-            String url = this instanceof Willflix ? "https://willflix.labswill.com/apptv" : "https://baixa.app/unitvbox";
-            DownloadManager.Request request = new DownloadManager.Request(Uri.parse(url));
+            DownloadManager.Request request = new DownloadManager.Request(Uri.parse(selectedApp.url));
             request.addRequestHeader("User-Agent", USER_AGENT); request.setTitle(name);
             request.setMimeType("application/vnd.android.package-archive");
             request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
@@ -155,7 +211,7 @@ public class AppDownloadActivity extends Activity {
             try {
                 PackageInfo info = getPackageManager().getPackageArchiveInfo(apk.getAbsolutePath(), 0);
                 if (info == null || apk.length() < 1024 || apk.length() > MAX_APK
-                        || !(this instanceof Willflix ? "com.willyanlz.willflixtv" : "com.global.unitviptv").equals(info.packageName)) throw new java.io.IOException();
+                        || !selectedApp.packageName.equals(info.packageName)) throw new java.io.IOException();
                 // Returning to this screen resumes the OS-managed download; no background installer launch.
                 main.post(() -> { checking = false; if (!visible || isFinishing()) return; install(info.packageName); });
             } catch (Exception invalid) { main.post(() -> { checking = false; if (visible) fail(); }); }
@@ -175,7 +231,7 @@ public class AppDownloadActivity extends Activity {
                          OutputStream output = session.openWrite("download.apk", 0, apk.length())) {
                         byte[] buffer = new byte[32768]; int count; while ((count = input.read(buffer)) != -1) output.write(buffer, 0, count); session.fsync(output);
                     }
-                    Intent callback = new Intent(this, InstallResult.class).putExtra("download_key", key);
+                    Intent callback = new Intent(this, InstallResult.class).putExtra(EXTRA_APP_KEY, key);
                     int flags = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0);
                     session.commit(PendingIntent.getBroadcast(this, id, callback, flags).getIntentSender());
                 }
@@ -192,8 +248,8 @@ public class AppDownloadActivity extends Activity {
                 Intent confirm = intent.getParcelableExtra(Intent.EXTRA_INTENT);
                 if (confirm != null) try { context.startActivity(confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (RuntimeException ignored) { }
             } else {
-                String key = intent.getStringExtra("download_key");
-                if (!"unitv".equals(key) && !"willflix".equals(key)) return;
+                String key = intent.getStringExtra(EXTRA_APP_KEY);
+                if (StoreApp.forKey(key) == null) return;
                 if (status == PackageInstaller.STATUS_FAILURE_ABORTED) return;
                 android.content.SharedPreferences prefs = context.getSharedPreferences("app_downloads", Context.MODE_PRIVATE);
                 prefs.edit().putInt("result_" + key, status).apply();

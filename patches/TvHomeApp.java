@@ -2,17 +2,54 @@ package com.gathin.tvhome;
 
 import android.app.Activity;
 import android.app.Application;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
+import android.os.Build;
 import android.os.Bundle;
+import android.os.UserManager;
 
 /**
  * Application entry point for installing the crash-loop watchdog and priming lightweight
  * background services (synthesized UI click sounds, periodic Immich sync, weekly update check).
  */
 public final class TvHomeApp extends Application {
+    private BroadcastReceiver unlockReceiver;
+    private boolean initialized;
 
     @Override
     public void onCreate() {
         super.onCreate();
+        registerActivityLifecycleCallbacks(new FontHook());
+        // The Home accessibility service can start this process during Direct Boot.
+        UserManager users = getSystemService(UserManager.class);
+        if (users == null || users.isUserUnlocked()) {
+            initializeAfterUnlock();
+            return;
+        }
+        unlockReceiver = new BroadcastReceiver() {
+            @Override
+            public void onReceive(Context context, Intent intent) {
+                initializeAfterUnlock();
+            }
+        };
+        IntentFilter unlock = new IntentFilter(Intent.ACTION_USER_UNLOCKED);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            registerReceiver(unlockReceiver, unlock, Context.RECEIVER_NOT_EXPORTED);
+        } else {
+            registerReceiver(unlockReceiver, unlock);
+        }
+        if (users.isUserUnlocked()) initializeAfterUnlock();
+    }
+
+    void initializeAfterUnlock() {
+        if (initialized) return;
+        initialized = true;
+        if (unlockReceiver != null) {
+            unregisterReceiver(unlockReceiver);
+            unlockReceiver = null;
+        }
         FeaturePrefs.migrateLabsWill(this);
         // Restore critical toggles if Fire TV wiped app data after update/reboot.
         FeaturePrefs.restoreCriticalPrefsIfMissing(this);
@@ -23,7 +60,6 @@ public final class TvHomeApp extends Application {
         ExpressiveGlass.setHomeLiquidOpticsEnabled(FeaturePrefs.isHomeLiquidOpticsEnabled(this));
         ImmichSyncManager.scheduleIfEnabled(this);
         SelfUpdater.scheduleWeeklyIfEnabled(this);
-        registerActivityLifecycleCallbacks(new FontHook());
     }
 
     /**

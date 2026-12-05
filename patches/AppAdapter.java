@@ -442,15 +442,12 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
                     null, null, null, 0));
         }
         if (BuildConfig.WILLFLIX_PRIVATE) {
-            // Install shortcuts stay below the apps, never consume the configured dock slots.
+            // The store stays below the apps and leaves the configured dock slots available.
             int end = fresh.size();
             if (end > 0 && fresh.get(end - 1).kind == Entry.HOME_SETTINGS) end--;
-            fresh.add(end++, new Entry(Entry.INSTALL, ctx.getString(R.string.fs_download_unitv),
-                    new ComponentName(ctx, AppDownloadActivity.UniTv.class), null,
-                    ctx.getDrawable(R.drawable.ic_install_unitv), null, 0xff1aa3c5));
-            fresh.add(end, new Entry(Entry.INSTALL, ctx.getString(R.string.fs_download_willflix),
-                    new ComponentName(ctx, AppDownloadActivity.Willflix.class), null,
-                    ctx.getDrawable(R.drawable.ic_install_willflix), null, 0xffe50914));
+            fresh.add(end, new Entry(Entry.INSTALL, ctx.getString(R.string.fs_labswill_store),
+                    new ComponentName(ctx, AppDownloadActivity.class), null,
+                    ctx.getDrawable(R.drawable.ic_labswill_store), null, 0xff1aa3c5));
         }
         items.clear();
         items.addAll(fresh);

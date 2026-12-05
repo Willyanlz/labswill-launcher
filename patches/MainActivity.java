@@ -78,6 +78,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.core.view.OneShotPreDrawListener;
 import androidx.dynamicanimation.animation.FloatPropertyCompat;
 import androidx.dynamicanimation.animation.SpringAnimation;
 import androidx.dynamicanimation.animation.SpringForce;
@@ -183,6 +184,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private AppAdapter adapter;
     private RecyclerView grid;
     private ScrollView homeContentScroll;
+    private boolean initialFeaturedRevealDone;
+    private boolean homeHasPaused;
     private HomeWatchNextRow homeWatchNext;
     private WillflixHighlights willflixHighlights;
     private FrameLayout root;
@@ -941,7 +944,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             boolean featuredHome = isFeaturedHomeLayout();
             // Item height follows the tile size, which follows the columns and the rows that must fit (AppAdapter.tileWidthPx).
             int inner = w - grid.getPaddingLeft() - grid.getPaddingRight();
-            int tileW = AppAdapter.tileWidthPx(inner, h, COLUMNS, rowsBelowDock, cfg.dockTitle, cfg.dockRow, density);
+            // The featured grid uses width-sized tiles. Its current height may still be from a prior
+            // layout, and fitting tiles to that height would disagree with AppAdapter's measurements.
+            int tileW = homeContentScroll != null
+                    ? AppAdapter.tileWidthPx(inner, COLUMNS, density)
+                    : AppAdapter.tileWidthPx(inner, h, COLUMNS, rowsBelowDock, cfg.dockTitle, cfg.dockRow, density);
             int tileH = AppAdapter.tileHeightPx(tileW);
             int itemH = AppAdapter.itemHeightPx(tileH, cfg.dockRow, rowsBelowDock, density);
             // When compact multi-row mode hides dock labels (View.GONE), dock height is card + 8dp pad + 24dp DockDecoration offsets.
@@ -1006,11 +1013,21 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             grid.post(this::refitGlass);
         };
         grid.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> syncGridPadding.run());
-        if (homeContentScroll != null) adapter.registerAdapterDataObserver(new RecyclerView.AdapterDataObserver() {
-            @Override public void onChanged() { grid.post(syncGridPadding); }
-            @Override public void onItemRangeInserted(int start, int count) { grid.post(syncGridPadding); }
-            @Override public void onItemRangeRemoved(int start, int count) { grid.post(syncGridPadding); }
-        });
+        if (homeContentScroll != null) {
+            adapter.registerAdapterDataObserver(new RecyclerView.AdapterDataObserver() {
+                @Override public void onChanged() { grid.post(syncGridPadding); }
+                @Override public void onItemRangeInserted(int start, int count) { grid.post(syncGridPadding); }
+                @Override public void onItemRangeRemoved(int start, int count) { grid.post(syncGridPadding); }
+            });
+            // Either featured row can change the grid's position without resizing the grid itself.
+            gridWrapper.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+                if (t != ot) grid.post(syncGridPadding);
+                if (t != ot || b != ob) restoreHomeViewport();
+            });
+            homeContentScroll.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+                if (b - t != ob - ot) restoreHomeViewport();
+            });
+        }
         if (cfg.dockTitle && MainActivity.this.dockRow) {
             hero.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
                 if ((b - t) != (ob - ot)) syncGridPadding.run();
@@ -1525,6 +1542,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         }
         if (homeWatchNext != null) homeWatchNext.start();
         if (willflixHighlights != null) willflixHighlights.start();
+        restoreHomeViewport();
         String justUpdated = FeaturePrefs.consumeJustUpdatedVersion(this);
         if (justUpdated != null) {
             Toast.makeText(this, getString(R.string.launcher_updated_toast, justUpdated), Toast.LENGTH_LONG).show();
@@ -1928,6 +1946,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         if (homeWatchNext != null) homeWatchNext.stop();
         if (willflixHighlights != null) willflixHighlights.stop();
         resumed = false;
+        homeHasPaused = true;
         inFront = false;
         // No UP reaches a paused Home, so a vendor-key hold it saw go down would still open its app later.
         // Only Home's own share is dropped: a key service that saw the same DOWN keeps its hold.
@@ -3679,8 +3698,19 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
      * Scrolls Home content to the top so Willflix highlights / Continue Watching are visible
      * immediately after async load on first boot, instead of requiring the user to scroll up.
      */
-    public void scrollHomeToTop() {
-        if (homeContentScroll != null) homeContentScroll.scrollTo(0, 0);
+    void revealFeaturedHomeOnFirstLoad() {
+        if (homeContentScroll == null || initialFeaturedRevealDone || homeHasPaused || !resumed) return;
+        initialFeaturedRevealDone = true;
+        homeContentScroll.scrollTo(0, 0);
+    }
+
+    /** Reconcile the focused row with the measured viewport after a return to Home or a row shift. */
+    private void restoreHomeViewport() {
+        if (homeContentScroll == null || !homeHasPaused || !resumed) return;
+        homeContentScroll.invalidateOutline();
+        OneShotPreDrawListener.add(homeContentScroll, () -> {
+            if (resumed) revealHomeFocus(homeContentScroll.findFocus(), true);
+        });
     }
 
     private boolean isFeaturedHomeLayout() {

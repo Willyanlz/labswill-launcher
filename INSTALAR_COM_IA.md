@@ -4,7 +4,7 @@ Este é o ponto de entrada para uma IA configurar uma TV pelo IP. O produto a in
 
 O usuário pode enviar somente:
 
-> Leia `INSTALAR_COM_IA.md` deste repositório e instale/configure o LabsWill Launcher na minha TV em `<IP>:<PORTA>`. Autorizo a atualização preservando os dados, as permissões necessárias e as limpezas seguras descritas no guia. Se for Fire TV, configure o Home on Fire para o botão Home abrir o LabsWill.
+> Leia `INSTALAR_COM_IA.md` deste repositório e instale/configure o LabsWill Launcher na minha TV em `<IP>:<PORTA>`. Autorizo a atualização preservando os dados, as permissões necessárias e as limpezas seguras descritas no guia. Se for Fire TV, configure o Home on Fire para o botão Home abrir o LabsWill e desative a tela de carregamento sempre que a versão oferecer essa opção.
 
 ## 1. Identifique o aparelho e preserve a configuração
 
@@ -58,11 +58,20 @@ Resultado esperado: `hostname` e `d41b32.dns.nextdns.io`.
    ```
 
 5. Abra `io.github.toolicious.homeonfire/.MainActivity`. Configure o destino **LabsWill Launcher** (`com.willyanlz.matcher/com.gathin.tvhome.MainActivity`) usando a interface/configuração suportada pela versão instalada do companion. Consulte seu README/source distribuído; não invente nomes de preferências nem substitua seus dados privados via `run-as` em release.
+   - Em **Loading screen**, selecione **Off/None** (ou o equivalente no idioma da TV) sempre que a versão oferecer essa opção. Confirme o valor após reabrir a tela. O Home on Fire 1.5.2 oferece apenas **Animation** e **Black screen**. Ambos exibem carregamento nas transições com espera do Fire OS 7. Nesse caso, preserve a opção atual, informe a limitação e verifique o resultado com o botão Home físico.
 6. Ative `io.github.toolicious.homeonfire/.HijackService` preservando os demais serviços. Leia `enabled_accessibility_services`, adicione o componente apenas se ausente e grave a lista resultante inteira de forma idempotente, sem apagar serviços preexistentes. Ajuste `accessibility_enabled=1` se necessário. Não ative o redirecionador interno do LabsWill nesse fluxo.
 7. Abra o LabsWill e teste Home de dentro de outro app, Home novamente no launcher e retorno após suspensão. O objetivo é voltar ao LabsWill sem abandoná-lo no launcher Amazon. Algumas versões do Fire OS mostram brevemente a home Amazon antes do redirecionamento; isso não equivale a substituir o HOME protegido.
 8. Confirme o serviço vinculado em `dumpsys accessibility`, sem serviços em crash. Após mudanças persistentes, execute `adb -s <ALVO> shell sync`; aguarde pelo menos 15 segundos antes de qualquer reinicialização autorizada.
 
 Se o firmware bloquear um passo, registre o erro concreto e use somente os caminhos documentados para esse modelo. Não tente contornar proteções desabilitando componentes Amazon.
+
+### Testar o redirecionamento nativo e a abertura ao ligar
+
+Em uma versão com a correção de inicialização do LabsWill, o serviço interno pode ser testado sem a animação do complemento. Preserve o HOME da Amazon. Antes de testar, salve a lista de Acessibilidade, confirme a troca com o usuário e deixe ativo somente um redirecionador, mantendo os demais serviços da lista. Ative **Fire TV: abrir LabsWill com o botão Home** nas configurações do launcher.
+
+Se o ADB local não responder, use o ADB do computador já autorizado para adicionar `com.willyanlz.matcher/com.gathin.tvhome.HomeKeyService` à lista de serviços de Acessibilidade existente. Confirme que o serviço está vinculado e que o interruptor do launcher ficou ativado.
+
+Teste Home com o controle físico a partir de outro app. Depois, execute `sync`, aguarde pelo menos 15 segundos e reinicie somente com autorização. Observe qual aplicativo fica em primeiro plano sem apertar Home nem abrir o LabsWill por ADB. Aplique essa configuração em outros aparelhos somente após confirmar as duas etapas no firmware correspondente. Se a abertura automática falhar, restaure o redirecionador anterior e registre a falha.
 
 ## 4. Android TV / Google TV
 
@@ -87,7 +96,7 @@ Antes de declarar concluído, teste na própria TV:
 - Abertura normal e pelo botão Home, sem crash nem ciclo de redirecionamento.
 - Home mantém apenas um redirecionador ativo e o sistema original permanece habilitado.
 - D-pad: cabeçalho → destaques → Continuar assistindo → todas as fileiras de apps → retorno; foco sempre visível e conteúdo sem cobrir o cabeçalho.
-- Atalhos **Baixar UniTV** e **Baixar Willflix TV** no final da grade; o clique inicia o download. A instalação requer confirmação Android e pode pedir permissão de fontes desconhecidas.
+- Atalho **Loja LabsWill** no final da grade, com UniTV, Willflix TV, Everycine e VeloPlay. Escolher um app inicia seu download. A instalação requer confirmação Android e pode pedir permissão de fontes desconhecidas.
 - Configurações → Atualizações usa `Willyanlz/labswill-launcher`; assinatura e preferências permanecem preservadas.
 
 Entregue versão instalada, resultado dos testes, mudanças realizadas e eventual limitação específica de firmware. Não prometa compatibilidade de um aparelho que não foi testado.

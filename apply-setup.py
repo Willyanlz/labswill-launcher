@@ -77,7 +77,7 @@ COLOR_FILES = [
 ]
 
 DRAWABLE_FILES = [
-    "ic_install_unitv.xml", "ic_install_willflix.xml",
+    "ic_labswill_store.xml",
     "glass_panel.xml", "input_row_bg.xml", "pill_bg.xml", "pill_text_mid.xml",
     "settings_choice_bg.xml", "ic_launcher_bg.xml", "ic_media_play.xml",
     "ic_media_pause.xml", "ic_media_prev.xml", "ic_media_next.xml",

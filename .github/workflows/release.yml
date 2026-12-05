@@ -11,7 +11,11 @@ concurrency:
   cancel-in-progress: false
 jobs:
   release:
-    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      startsWith(github.ref, 'refs/tags/v') ||
+      (github.ref == 'refs/heads/main' &&
+      startsWith(github.event.head_commit.message, 'Release LabsWill v'))
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -37,6 +41,10 @@ jobs:
           version=config['version'];code=version_code(version)
           if config['versionCode']!=code:raise ValueError('Version code mismatch')
           if os.environ['GITHUB_REF_TYPE']=='tag' and os.environ['REQUESTED_TAG']!='v'+version:raise ValueError('Tag must match release-config.json')
+          if os.environ['GITHUB_EVENT_NAME']=='push' and os.environ['GITHUB_REF']=='refs/heads/main':
+              event=json.load(open(os.environ['GITHUB_EVENT_PATH']))
+              if event['head_commit']['message'].splitlines()[0] != 'Release LabsWill v'+version:
+                  raise ValueError('Release commit must match release-config.json')
           with open(os.environ['GITHUB_OUTPUT'],'a') as out:
             out.write(f'version={version}\ncode={code}\nupstream={config["upstreamRef"]}\ntag=v{version}\n')
           PY
@@ -119,5 +127,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ steps.version.outputs.tag }}
         run: |
+          if [ "$GITHUB_EVENT_NAME" = push ] && [ "$GITHUB_REF" = refs/heads/main ]; then
+            tag_sha="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$RELEASE_TAG" --jq .object.sha 2>/dev/null || true)"
+            if [ -z "$tag_sha" ]; then
+              gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" -f "ref=refs/tags/$RELEASE_TAG" -f "sha=$GITHUB_SHA"
+            elif [ "$tag_sha" != "$GITHUB_SHA" ]; then
+              printf '%s\n' "Release tag points to a different commit" >&2
+              exit 1
+            fi
+          fi
           gh release create "$RELEASE_TAG" dist/* --title "LabsWill Launcher $RELEASE_TAG" --notes-file RELEASE_NOTES.md --verify-tag --draft
           gh release edit "$RELEASE_TAG" --draft=false --latest

@@ -1,3 +1,9 @@
+# LabsWill Launcher 1.3.15
+
+- Inicia o serviço do botão Home antes do desbloqueio sem acessar as preferências protegidas pelo usuário.
+- Mantém o dock na área visível ao voltar de outro app.
+- Reúne UniTV, Willflix TV, Everycine e VeloPlay na Loja LabsWill.
+
 # LabsWill Launcher 1.3.14
 
 - Corrige a compilação Java de FeaturePrefs, removendo definições duplicadas e fechamentos indevidos da classe.

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="fs_labswill_store" translatable="false">Loja LabsWill</string>
     <!-- Launcher brand name (shown in Android TV Apps, Default Home picker, and APK installer) -->
     <string name="matcher_app_name" translatable="false">LabsWill Launcher</string>
 
