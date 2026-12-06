@@ -31,6 +31,7 @@ import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
+import android.media.AudioManager;
 import android.media.tv.TvContract;
 import android.media.tv.TvInputInfo;
 import android.media.tv.TvInputManager;
@@ -165,9 +166,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private long lastSmoothTopPillInvalidationMs;
     /** Idle time on Home before ClockActivity; 0 is off (config.xml, home_idle_clock_minutes). */
     private long idleClockMs;
+    private static final long IDLE_PLAYBACK_CHECK_MS = 5_000L;
+    private long idleClockDeadline;
     /** Back on Home opens ClockActivity (config.xml, back_opens_clock). */
     private boolean backOpensClock;
-    private final Runnable showIdleClock = this::openScreensaverAnimated;
+    private final Runnable showIdleClock = this::showScreensaverWhenIdle;
     private String liveTvAction;
     private String liveTvInputId;
     /** The app library is on (config.xml, app_library): only then can the tile menu take an app off Home. */
@@ -1709,6 +1712,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         appGlow = nextCfg.appGlow;
         glowSnap = nextCfg.glowSnap;
         idleClockMs = nextCfg.homeIdleClockMinutes * MINUTE_MS;
+        if (nextCfg.homeIdleClockMinutes != prevCfg.homeIdleClockMinutes) restartIdleClock();
         backOpensClock = nextCfg.backOpensClock;
         heroArtAlpha = nextCfg.cinematicArt / 100f;
         if (glass != null) glass.setLiquidEnabled(animations && !reducedMotion);
@@ -1945,7 +1949,22 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
 
     private void restartIdleClock() {
         root.removeCallbacks(showIdleClock);
-        if (resumed && idleClockMs > 0) root.postDelayed(showIdleClock, idleClockMs);
+        if (!resumed || idleClockMs <= 0) return;
+        idleClockDeadline = SystemClock.uptimeMillis() + idleClockMs;
+        root.postDelayed(showIdleClock, Math.min(idleClockMs, IDLE_PLAYBACK_CHECK_MS));
+    }
+
+    private void showScreensaverWhenIdle() {
+        if (!resumed || !hasWindowFocus() || idleClockMs <= 0) return;
+        long now = SystemClock.uptimeMillis();
+        AudioManager audio = getSystemService(AudioManager.class);
+        if (audio != null && audio.isMusicActive()) idleClockDeadline = now + idleClockMs;
+        long remaining = idleClockDeadline - now;
+        if (remaining <= 0) {
+            openScreensaverAnimated();
+        } else {
+            root.postDelayed(showIdleClock, Math.min(remaining, IDLE_PLAYBACK_CHECK_MS));
+        }
     }
 
     @Override
@@ -2092,6 +2111,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
         if (hasFocus) {
+            restartIdleClock();
             landAtFeaturedTop();
             if (homeContentScroll != null && homeHasPaused) {
                 // Rebuild the dock's cached geometry after Fire OS brings this window forward.

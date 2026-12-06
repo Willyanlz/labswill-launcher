@@ -1,3 +1,8 @@
+# LabsWill Launcher 1.3.24
+
+- O protetor de tela automático aguarda a Home ficar em primeiro plano e a reprodução de áudio em segundo plano terminar.
+- O guia explica como desligar o protetor nativo da TV e configurar cinco minutos no LabsWill.
+
 # LabsWill Launcher 1.3.23
 
 - Mantém a rotação automática dos Destaques quando o cartão recebe o foco na inicialização ou ao apertar Home.

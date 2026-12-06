@@ -64,6 +64,19 @@ Consulte o documento do modelo exato em `cleanyourtv/docs/devices/`, `DOS-AND-DO
 
 Em aparelhos Xiaomi compatíveis, respeite a dependência do `setupwraith` e a propriedade da rede Wi-Fi descritas em `AGENTS.md`. Não reaproveite a lista de outro modelo.
 
+### Protetor de tela do LabsWill na Fire TV e Android TV
+
+Configure o protetor do LabsWill para cinco minutos. No painel local **Configurar chaves, controle e papel de parede por QR**, baixe o `config.json` atual, altere `home_idle_clock_minutes` para `5` e importe o arquivo preservando as demais chaves. Use o papel de parede já escolhido para o protetor ou configure vídeos aéreos se o usuário pedir. Se o usuário dispensar o protetor do LabsWill, preserve também a configuração do protetor do sistema.
+
+Desative o início automático do protetor da TV para evitar que ele concorra com o LabsWill. Use o menu do modelo:
+
+- **Fire TV:** em **Configurações → Tela e sons → Protetor de tela** ou **Experiência Ambiente**, desligue a opção ou selecione **Nunca** no início automático, conforme disponível. [Ajuda da Amazon](https://digprjsurvey.amazon.com/csad/help/node/G2XGAC3JW2FRVLRF)
+- **Android TV / Google TV:** abra **Preferências do dispositivo → Protetor de tela** ou **Sistema → Modo ambiente** e desligue o início automático se o modelo oferecer essa opção. [Ajuda do Android TV](https://support.google.com/androidtv/answer/9684975) [Ajuda do Google TV](https://support.google.com/googletv/answer/10070821)
+
+Se não houver opção no menu e o aparelho usar o protetor padrão do Android, registre o valor retornado por `adb -s <ALVO> shell settings get secure screensaver_enabled`. Quando o firmware respeitar essa opção, aplique `adb -s <ALVO> shell settings put secure screensaver_enabled 0` e releia o valor. Confirme que o protetor padrão não tomou a tela durante o teste. Preserve os ajustes de suspensão e os pacotes de sistema. Se a TV continuar disparando seu protetor, relate a limitação no resumo final.
+
+Teste com a Home em primeiro plano, sem reprodução e sem tocar no controle. Confirme que o protetor do LabsWill aparece por volta de cinco minutos e que o controle retorna à Home. Informe qual protetor ficou ativo e como o resultado foi verificado.
+
 ## 5. Limpeza segura, adaptada ao modelo
 
 Faça primeiro um diagnóstico de espaço livre, apps instalados/habilitados e processos. A limpeza do CleanYourTV não é uma lista universal.
