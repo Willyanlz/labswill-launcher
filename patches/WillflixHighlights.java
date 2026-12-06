@@ -30,6 +30,7 @@ import java.util.concurrent.Executors;
 final class WillflixHighlights extends FrameLayout {
     private static final Uri FEED=Uri.parse("content://com.willyanlz.willflixtv.featured/featured");
     private static final String APP="com.willyanlz.willflixtv";
+    private static final long ROTATION_INTERVAL_MS = 12_000L;
     private final Activity activity;
     private final RecyclerView grid;
     private final View continueRow;
@@ -46,7 +47,7 @@ final class WillflixHighlights extends FrameLayout {
     private int index;
     private boolean hiddenShelf;
     private int previousShelfVisibility;
-    private final Runnable rotate=new Runnable(){public void run(){if(!active)return;if(!hasFocus()&&entries.size()>1){index=(index+1)%entries.size();bind();}main.postDelayed(this,12000);}};
+    private final Runnable rotate = this::advanceAutomatically;
     private final Runnable refresh=this::load;
     private final ContentObserver observer=new ContentObserver(main){public void onChange(boolean selfChange){if(active){main.removeCallbacks(refresh);main.postDelayed(refresh,300);}}};
     private static final class Highlight {
@@ -78,7 +79,24 @@ final class WillflixHighlights extends FrameLayout {
         stop();if(!FeaturePrefs.isWillflixHighlightsEnabled(activity)){entries.clear();updateVisibility();return;}
         active=true;
         try{activity.getContentResolver().registerContentObserver(FEED,true,observer);}catch(SecurityException ignored){}
-        load();main.postDelayed(rotate,12000);
+        load();
+        scheduleRotation();
+    }
+
+    private void advanceAutomatically() {
+        if (!active) return;
+        if (entries.size() > 1) moveHighlight(1);
+        scheduleRotation();
+    }
+
+    private void scheduleRotation() {
+        main.removeCallbacks(rotate);
+        main.postDelayed(rotate, ROTATION_INTERVAL_MS);
+    }
+
+    private void moveHighlight(int direction) {
+        index = (index + direction + entries.size()) % entries.size();
+        bind();
     }
     void stop(){active=false;revision++;main.removeCallbacksAndMessages(null);artIo.getQueue().clear();try{activity.getContentResolver().unregisterContentObserver(observer);}catch(RuntimeException ignored){}}
     void close(){stop();io.shutdownNow();artIo.shutdownNow();artwork.evictAll();}
@@ -137,7 +155,11 @@ final class WillflixHighlights extends FrameLayout {
                 grid.scrollToPosition(0);grid.post(()->{View first=grid.getLayoutManager().findViewByPosition(0);if(first!=null)first.requestFocus();});return true;
             }
             if(key==KeyEvent.KEYCODE_DPAD_UP){if(topButtons!=null)return topButtons.requestFocus(View.FOCUS_UP);return true;}
-            if(key==KeyEvent.KEYCODE_DPAD_LEFT||key==KeyEvent.KEYCODE_DPAD_RIGHT){index=(index+(key==KeyEvent.KEYCODE_DPAD_RIGHT?1:entries.size()-1))%entries.size();bind();return true;}
+            if (key == KeyEvent.KEYCODE_DPAD_LEFT || key == KeyEvent.KEYCODE_DPAD_RIGHT) {
+                if (!entries.isEmpty()) moveHighlight(key == KeyEvent.KEYCODE_DPAD_RIGHT ? 1 : -1);
+                scheduleRotation();
+                return true;
+            }
         }
         if(continueRow!=null&&continueRow.hasFocus()&&key==KeyEvent.KEYCODE_DPAD_UP)return requestFocus();
         RecyclerView.ViewHolder holder=focus==null?null:grid.findContainingViewHolder(focus);

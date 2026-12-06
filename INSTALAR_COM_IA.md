@@ -2,9 +2,11 @@
 
 Este é o ponto de entrada para uma IA configurar uma TV pelo IP. O produto a instalar é **LabsWill Launcher**, do repositório **Willyanlz/labswill-launcher**, e não o APK original do Matcher/CleanYourTV. Preserve seus créditos e licenças.
 
+**Para a IA que executa a instalação.** Leia este guia inteiro antes de executar comandos. Siga todas as etapas aplicáveis ao aparelho e ao pedido do usuário, inclusive as verificações finais. Se uma etapa não se aplicar, for dispensada pelo usuário ou ficar bloqueada, registre qual etapa foi e por quê no resumo final.
+
 O usuário pode enviar somente:
 
-> Leia `INSTALAR_COM_IA.md` deste repositório e instale/configure o LabsWill Launcher na minha TV em `<IP>:<PORTA>`. Autorizo a atualização preservando os dados, as permissões necessárias e as limpezas seguras descritas no guia. Se for Fire TV, configure o redirecionador nativo do LabsWill e teste o botão Home físico e a abertura automática após reiniciar.
+> Leia `INSTALAR_COM_IA.md` deste repositório por inteiro e execute todas as etapas aplicáveis para instalar e configurar o LabsWill Launcher na minha TV em `<IP>:<PORTA>`. Autorizo a atualização preservando os dados, as permissões necessárias e as limpezas seguras descritas no guia. Se eu ainda não tiver informado a cidade, pergunte qual quero usar na previsão do tempo. Se for Fire TV, verifique o DNS do guia, configure o redirecionador nativo e teste o botão Home físico e a abertura automática após reiniciar. Ao final, informe o que configurou e o resultado das verificações.
 
 ## 1. Identifique o aparelho e preserve a configuração
 
@@ -14,6 +16,12 @@ Leia também `AGENTS.md`, `UPDATE.md` e, se for Amazon, `docs/amazon-fire-tv.md`
 - Conecte apenas ao endereço indicado. Leia fabricante, modelo, dispositivo, `ro.build.display.id`, versão Android e SDK. Confirme `get-state`. Vega OS não executa APK Android: pare com uma explicação nesse caso.
 - Salve em `backup/` ignorado pelo Git: pacotes habilitados/desabilitados, serviço HOME atual, serviços de acessibilidade, estado do launcher e versão instalada. Guarde cópia do APK atual quando acessível. Não publique IP, cidade, serial, histórico ou credenciais.
 - Não desinstale nem limpe dados de uma instalação existente. Preserve temas, atalhos, ordem dos apps, cidade e integrações.
+
+### Cidade para a previsão do tempo
+
+Se o usuário ainda não informou a cidade e não dispensou a configuração do clima, pergunte **“Qual cidade você quer usar na previsão do tempo?”**. Peça o estado ou país se houver mais de uma cidade com esse nome. Preserve a configuração atual enquanto aguarda a resposta.
+
+Após instalar, abra **Configurações do launcher → Configurar chaves, controle e papel de parede por QR**. Use o painel local aberto pela TV para gravar a cidade e suas coordenadas. Reabra o painel ou confira a previsão no launcher para verificar a cidade efetivamente salva. Registre o resultado na conversa com o usuário.
 
 ## 2. Baixe a release oficial e verifique antes de instalar
 
@@ -26,7 +34,7 @@ Verifique **todos** estes itens com SHA-256, `aapt`/`apkanalyzer` e `apksigner`:
 - SHA-256 do arquivo correspondente ao manifesto.
 - Certificado SHA-256: `eecb1ae550093d06da24d4424bff88656650f3953e5b2e284bb6628add2a8594`.
 
-Instale com `adb -s <ALVO> install -r <APK_VERIFICADO>`. Se a versão instalada for mais nova, mantenha-a. Se a assinatura for incompatível, informe o problema; não desinstale o app para contorná-lo. A ferramenta `update.py` também valida o manifesto, mas pode compilar: para uma instalação pronta, prefira o APK assinado da release.
+Se for Fire TV, configure e verifique o DNS privado da seção 3 antes de executar `adb -s <ALVO> install -r <APK_VERIFICADO>`. Se a versão instalada for mais nova, mantenha-a. Se a assinatura for incompatível, informe o problema; não desinstale o app para contorná-lo. A ferramenta `update.py` também valida o manifesto, mas pode compilar: para uma instalação pronta, prefira o APK assinado da release.
 
 ## 3. Fire TV: botão Home e inicialização pelo LabsWill
 
@@ -37,7 +45,11 @@ Antes de instalar, configure o DNS privado previsto neste procedimento e verifiq
 ```sh
 adb -s <ALVO> shell settings put global private_dns_mode hostname
 adb -s <ALVO> shell settings put global private_dns_specifier d41b32.dns.nextdns.io
+adb -s <ALVO> shell settings get global private_dns_mode
+adb -s <ALVO> shell settings get global private_dns_specifier
 ```
+
+Confirme que as leituras retornam `hostname` e `d41b32.dns.nextdns.io`. No resumo, informe os valores lidos e se você os aplicou ou se já estavam configurados.
 
 1. Após instalar o APK assinado, abra **Configurações do launcher → Fire TV → Fire TV: abrir LabsWill com o botão Home**. Quando o firmware aceita o ADB local, essa opção vincula o serviço interno.
 2. Se o ADB local falhar, use o ADB externo já autorizado. Leia `settings get secure enabled_accessibility_services` e salve a lista. Identifique qualquer redirecionador anterior. Preserve serviços de acessibilidade usados para outros fins e mantenha apenas um redirecionador Home ativo.
@@ -68,9 +80,10 @@ Antes de declarar concluído, teste na própria TV:
 
 - Abertura normal e pelo botão Home, sem crash nem ciclo de redirecionamento.
 - Com Destaques ativados, Home e a inicialização abrem no topo. Abra um app pelo dock e saia com Voltar para conferir se o cartão recupera o foco e se o dock aparece inteiro, sem precisar navegar de novo.
+- Se o Willflix oferecer mais de um Destaque, aguarde a troca automática de título com o cartão focado e sem tocar no controle.
 - Home mantém apenas um redirecionador ativo e o sistema original permanece habilitado.
 - D-pad: cabeçalho → destaques → Continuar assistindo → todas as fileiras de apps → retorno; foco sempre visível e conteúdo sem cobrir o cabeçalho.
 - Atalho **Loja LabsWill** no final da grade, com UniTV, Willflix TV, Everycine e VeloPlay. Escolher um app inicia seu download. A instalação requer confirmação Android e pode pedir permissão de fontes desconhecidas.
 - Configurações → Atualizações usa `Willyanlz/labswill-launcher`; assinatura e preferências permanecem preservadas.
 
-Entregue versão instalada, resultado dos testes, mudanças realizadas e eventual limitação específica de firmware. Não prometa compatibilidade de um aparelho que não foi testado.
+Na resposta ao usuário, inclua a versão instalada, o DNS lido na Fire TV, a cidade confirmada, os recursos solicitados e o estado de cada um, as mudanças feitas e os resultados dos testes. Identifique as etapas dispensadas, bloqueadas ou ainda pendentes e o motivo de cada uma. Confirme compatibilidade apenas para os aparelhos testados.

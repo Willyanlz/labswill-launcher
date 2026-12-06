@@ -1,3 +1,8 @@
+# LabsWill Launcher 1.3.23
+
+- Mantém a rotação automática dos Destaques quando o cartão recebe o foco na inicialização ou ao apertar Home.
+- Reinicia a contagem de 12 segundos ao trocar de Destaque com as setas do controle.
+
 # LabsWill Launcher 1.3.22
 
 - Consulta o manifesto público da release se a API do GitHub limitar a consulta de atualização.
