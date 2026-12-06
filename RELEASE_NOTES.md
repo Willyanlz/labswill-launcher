@@ -1,3 +1,7 @@
+# LabsWill Launcher 1.3.25
+
+- Cinco minutos de inatividade para o protetor e vidro Preto puro (OLED) passam a ser os padrões. Preferências explícitas continuam prevalecendo.
+
 # LabsWill Launcher 1.3.24
 
 - O protetor de tela automático aguarda a Home ficar em primeiro plano e a reprodução de áudio em segundo plano terminar.

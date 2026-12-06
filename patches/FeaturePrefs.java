@@ -230,12 +230,12 @@ final class FeaturePrefs {
     }
 
     static String glassMaterial(Context ctx) {
-        String raw = prefs(ctx).getString(KEY_GLASS_MATERIAL, GLASS_LIQUID);
-        return raw == null || raw.isEmpty() ? GLASS_LIQUID : raw.toLowerCase(Locale.US);
+        String raw = prefs(ctx).getString(KEY_GLASS_MATERIAL, GLASS_OBSIDIAN);
+        return raw == null || raw.isEmpty() ? GLASS_OBSIDIAN : raw.toLowerCase(Locale.US);
     }
 
     static void setGlassMaterial(Context ctx, String material) {
-        String clean = (material == null || material.isEmpty()) ? GLASS_LIQUID : material.toLowerCase(Locale.US);
+        String clean = (material == null || material.isEmpty()) ? GLASS_OBSIDIAN : material.toLowerCase(Locale.US);
         prefs(ctx).edit().putString(KEY_GLASS_MATERIAL, clean).apply();
         bumpRevision(ctx);
     }

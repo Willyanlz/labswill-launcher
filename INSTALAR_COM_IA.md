@@ -64,9 +64,11 @@ Consulte o documento do modelo exato em `cleanyourtv/docs/devices/`, `DOS-AND-DO
 
 Em aparelhos Xiaomi compatíveis, respeite a dependência do `setupwraith` e a propriedade da rede Wi-Fi descritas em `AGENTS.md`. Não reaproveite a lista de outro modelo.
 
-### Protetor de tela do LabsWill na Fire TV e Android TV
+### Padrões do launcher na Fire TV e Android TV
 
-Configure o protetor do LabsWill para cinco minutos. No painel local **Configurar chaves, controle e papel de parede por QR**, baixe o `config.json` atual, altere `home_idle_clock_minutes` para `5` e importe o arquivo preservando as demais chaves. Use o papel de parede já escolhido para o protetor ou configure vídeos aéreos se o usuário pedir. Se o usuário dispensar o protetor do LabsWill, preserve também a configuração do protetor do sistema.
+A partir da versão 1.3.25, o launcher usa **cinco minutos de inatividade** para o protetor e **Preto puro (OLED)** em **Configurações do launcher → Estilo de vidro**. Confira esses padrões em uma instalação nova. Em atualização, preserve escolhas explícitas do usuário. Se o usuário pedir cinco minutos em uma instalação com tema que define outro valor, abra **Configurar chaves, controle e papel de parede por QR**, baixe o `config.json` atual, altere apenas `home_idle_clock_minutes` para `5` e reimporte o arquivo.
+
+Use o papel de parede já escolhido para o protetor ou configure vídeos aéreos se o usuário pedir. Se o usuário dispensar o protetor do LabsWill, preserve também a configuração do protetor do sistema.
 
 Desative o protetor padrão **via ADB** na Fire TV e no Android TV / Google TV. Registre o valor anterior, aplique a mudança e confira se a segunda leitura retorna `0`:
 
@@ -83,7 +85,7 @@ Preserve os ajustes de suspensão e os pacotes de sistema. Confirme que o protet
 
 Se a TV continuar disparando seu protetor, relate a limitação do firmware no resumo final.
 
-Teste com a Home em primeiro plano, sem reprodução e sem tocar no controle. Confirme que o protetor do LabsWill aparece por volta de cinco minutos e que o controle retorna à Home. Informe qual protetor ficou ativo e como o resultado foi verificado.
+Teste com a Home em primeiro plano, sem reprodução e sem tocar no controle. Confirme que o protetor do LabsWill aparece por volta de cinco minutos e que o controle retorna à Home. Informe qual protetor ficou ativo, o estilo de vidro selecionado e como o resultado foi verificado.
 
 ## 5. Limpeza segura, adaptada ao modelo
 

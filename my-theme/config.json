@@ -26,7 +26,7 @@
   "wifi_status_warnings": true,
   "header_white": true,
   "show_stats": false,
-  "home_idle_clock_minutes": 0,
+  "home_idle_clock_minutes": 5,
   "back_opens_clock": true,
   "settings_key_panel": true,
   "clock_wallpaper": true,
