@@ -33,6 +33,10 @@
          it talks to adbd; on Android 14 a VPN foreground service declares the systemExempted type. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SYSTEM_EXEMPTED" />
+    <!-- Lint (targetSdk 34) pairs the systemExempted FGS type with an exact-alarm
+         permission; USE_EXACT_ALARM is install-time granted and stays unused
+         unless a manager feature schedules an exact alarm. -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
     <!-- Lets the bridge self-grant logcat access in its ensure script (Tasks/Status pages, Stage 2). -->
     <uses-permission android:name="android.permission.READ_LOGS"
         tools:ignore="ProtectedPermissions" />
