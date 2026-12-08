@@ -1,3 +1,9 @@
+# LabsWill Launcher 1.3.27
+
+- Novo **Gerenciador** nas Configurações (porte do Stickman, MIT): controle remapeável botão a botão (pressionar, toque duplo e segurar, perfis por app), tarefas e memória, velocidade, sono, privacidade, limpeza do sistema com desfazer, atalhos e status — tudo em português.
+- Nova ponte ADB interna via VPN: permissões de TV, launcher padrão, restaurar e force-stop funcionam sem computador.
+- Instalador de apps com catálogo próprio do LabsWill e atualização automática enquanto a TV dorme.
+
 # LabsWill Launcher 1.3.26
 
 - Banner de Destaques mais alto (42% da altura da tela, até 250dp): a imagem aparece melhor, com menos corte. O restante da home não muda.
