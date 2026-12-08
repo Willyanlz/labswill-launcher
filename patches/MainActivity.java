@@ -744,7 +744,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         if(BuildConfig.WILLFLIX_PRIVATE){
             willflixHighlights=new WillflixHighlights(this,grid,homeWatchNext,reducedMotion);
             LinearLayout.LayoutParams highlightParams = new LinearLayout.LayoutParams(-1,
-                    Math.round(Math.max(176f, Math.min(210f, getResources().getDisplayMetrics().heightPixels / density * 0.34f)) * density));
+                    Math.round(Math.max(176f, Math.min(250f, getResources().getDisplayMetrics().heightPixels / density * 0.42f)) * density));
             highlightParams.setMargins(0, Math.round(6f * density), 0, Math.round(10f * density));
             homeLayout.addView(willflixHighlights, contentRowIndex++, highlightParams);
         }
