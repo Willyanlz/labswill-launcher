@@ -1,3 +1,7 @@
+# LabsWill Launcher 1.3.26
+
+- Banner de Destaques mais alto (42% da altura da tela, até 250dp): a imagem aparece melhor, com menos corte. O restante da home não muda.
+
 # LabsWill Launcher 1.3.25
 
 - Cinco minutos de inatividade para o protetor e vidro Preto puro (OLED) passam a ser os padrões. Preferências explícitas continuam prevalecendo.
