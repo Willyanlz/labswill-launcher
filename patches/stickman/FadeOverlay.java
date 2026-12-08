@@ -85,6 +85,7 @@ final class FadeOverlay {
                 app.registerReceiver(homeWatch, new IntentFilter(Intent.ACTION_CLOSE_SYSTEM_DIALOGS),
                         Context.RECEIVER_NOT_EXPORTED);
             } else {
+                //noinspection UnspecifiedRegisterReceiverFlag -- API 33+ uses the explicit flag above.
                 app.registerReceiver(homeWatch, new IntentFilter(Intent.ACTION_CLOSE_SYSTEM_DIALOGS));
             }
             Log.i("Stickman", "STATUS curtain on");
