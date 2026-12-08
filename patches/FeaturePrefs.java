@@ -86,7 +86,6 @@ final class FeaturePrefs {
     static final String KEY_IMMICH_ALBUM_NAME = "immich_album_name";
     static final String KEY_UPDATER_AUTO = "updater_auto_check";
     static final String KEY_UPDATER_REPO = "updater_github_repo";
-    static final String KEY_CUSTOM_REMOTE_KEYS = "custom_remote_keys_v1";
     static final String KEY_CUSTOM_APP_LABELS = "custom_app_labels_v1";
     static final String KEY_CUSTOM_HIDDEN_APPS = "custom_hidden_apps_v1";
     static final String KEY_WEATHER_CITY = "weather_city_override";
@@ -709,128 +708,13 @@ final class FeaturePrefs {
         prefs(ctx).edit().putString(KEY_UPDATER_REPO, r.isEmpty() ? DEFAULT_UPDATER_REPO : r).apply();
     }
 
-    // ---- Custom Remote Button Mappings (In-App Learn Button & Phone QR) ------------------------
-
-    static final class RemoteMapping {
-        /** Key token: "scan:<int>" or "KEYCODE_..." or numeric keycode string. */
-        final String keyToken;
-        /** Human-readable label shown in settings UI (e.g. "Button 6 (scan 240)"). */
-        final String label;
-        /** Single-tap target (package, package/.Activity, action word, inputs, or empty). */
-        final String tap;
-        /** Double-tap target (or empty). */
-        final String dbl;
-        /** Hold (0.5 s) target (or empty). */
-        final String hold;
-
-        RemoteMapping(String keyToken, @Nullable String label, @Nullable String tap,
-                      @Nullable String dbl, @Nullable String hold) {
-            this.keyToken = keyToken == null ? "" : keyToken.trim();
-            this.label = label == null ? "" : label.trim();
-            this.tap = tap == null ? "" : tap.trim();
-            this.dbl = dbl == null ? "" : dbl.trim();
-            this.hold = hold == null ? "" : hold.trim();
-        }
-
-        boolean isEmpty() {
-            return keyToken.isEmpty() || (tap.isEmpty() && dbl.isEmpty() && hold.isEmpty());
-        }
-    }
-
-    static List<RemoteMapping> customRemoteMappings(Context ctx) {
-        return parseRemoteMappings(prefs(ctx).getString(KEY_CUSTOM_REMOTE_KEYS, ""));
-    }
-
-    static void saveCustomRemoteMappings(Context ctx, List<RemoteMapping> list) {
-        prefs(ctx).edit().putString(KEY_CUSTOM_REMOTE_KEYS, serializeRemoteMappings(list)).apply();
-        bumpRevision(ctx);
-        Config.invalidateCache();
-    }
-
-    static void putCustomRemoteMapping(Context ctx, RemoteMapping mapping) {
-        if (mapping == null || mapping.keyToken.isEmpty()) return;
-        List<RemoteMapping> list = new ArrayList<>(customRemoteMappings(ctx));
-        int idx = -1;
-        for (int i = 0; i < list.size(); i++) {
-            if (list.get(i).keyToken.equalsIgnoreCase(mapping.keyToken)) {
-                idx = i;
-                break;
-            }
-        }
-        if (mapping.isEmpty()) {
-            if (idx >= 0) list.remove(idx);
-        } else if (idx >= 0) {
-            list.set(idx, mapping);
-        } else {
-            list.add(mapping);
-        }
-        saveCustomRemoteMappings(ctx, list);
-    }
-
-    static void removeCustomRemoteMapping(Context ctx, String keyToken) {
-        if (keyToken == null || keyToken.trim().isEmpty()) return;
-        List<RemoteMapping> list = new ArrayList<>(customRemoteMappings(ctx));
-        boolean changed = false;
-        for (int i = list.size() - 1; i >= 0; i--) {
-            if (list.get(i).keyToken.equalsIgnoreCase(keyToken.trim())) {
-                list.remove(i);
-                changed = true;
-            }
-        }
-        if (changed) saveCustomRemoteMappings(ctx, list);
-    }
-
-    static void clearCustomRemoteMappings(Context ctx) {
-        prefs(ctx).edit().remove(KEY_CUSTOM_REMOTE_KEYS).apply();
-        bumpRevision(ctx);
-        Config.invalidateCache();
-    }
-
-    static List<String> customAppKeyEntries(Context ctx) {
-        return expandRemoteMappings(customRemoteMappings(ctx));
-    }
-
-    /** Pure-JVM expansion into RemoteKeys app_keys syntax ("key:target", "double:key:target", "hold:key:target"). */
-    static List<String> expandRemoteMappings(List<RemoteMapping> mappings) {
-        List<String> out = new ArrayList<>();
-        if (mappings == null) return out;
-        for (RemoteMapping m : mappings) {
-            if (m == null || m.keyToken.isEmpty()) continue;
-            if (!m.tap.isEmpty()) out.add(m.keyToken + ":" + m.tap);
-            if (!m.dbl.isEmpty()) out.add("double:" + m.keyToken + ":" + m.dbl);
-            if (!m.hold.isEmpty()) out.add("hold:" + m.keyToken + ":" + m.hold);
-        }
-        return out;
-    }
-
-    static String serializeRemoteMappings(@Nullable List<RemoteMapping> mappings) {
-        if (mappings == null || mappings.isEmpty()) return "";
-        StringBuilder sb = new StringBuilder();
-        for (RemoteMapping m : mappings) {
-            if (m == null || m.isEmpty()) continue;
-            if (sb.length() > 0) sb.append('\n');
-            sb.append(escField(m.keyToken)).append('\t')
-                    .append(escField(m.label)).append('\t')
-                    .append(escField(m.tap)).append('\t')
-                    .append(escField(m.dbl)).append('\t')
-                    .append(escField(m.hold));
-        }
-        return sb.toString();
-    }
-
-    static List<RemoteMapping> parseRemoteMappings(@Nullable String raw) {
-        List<RemoteMapping> out = new ArrayList<>();
-        if (raw == null || raw.isEmpty()) return out;
-        for (String line : raw.split("\n")) {
-            if (line.isEmpty()) continue;
-            String[] p = line.split("\t", -1);
-            if (p.length < 5) continue;
-            RemoteMapping m = new RemoteMapping(
-                    unescField(p[0]), unescField(p[1]), unescField(p[2]), unescField(p[3]), unescField(p[4]));
-            if (!m.isEmpty()) out.add(m);
-        }
-        return out;
-    }
+    // ---- Custom Remote Button Mappings: RETIRED (LabsWill Stage 3) ---------------------------
+    // The Learn Button / phone-QR user remappings that lived here (RemoteMapping,
+    // customRemoteMappings, expandRemoteMappings, ...) were removed together with
+    // RemoteMapperDialog: button remapping is now the Stickman port's remapd
+    // (Gerenciador → Remote, remap.conf via BridgeStore). The stored pref
+    // "custom_remote_keys_v1" is simply never read anymore; Config no longer layers
+    // user entries into app_keys.
 
     // ---- Custom Runtime App Labels, Hidden Apps & Weather City (No Rebuild Needed) -------------
 

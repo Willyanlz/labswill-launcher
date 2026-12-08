@@ -45,13 +45,13 @@ JAVA_FILES = [
     "NightAudioController.java", "TileSheenDrawable.java", "ClockScene.java",
     "ClockActivity.java", "ClockDream.java", "QuickSettingsActivity.java",
     "OverlayActivity.java", "LauncherSettingsActivity.java", "RemoteKeys.java",
-    "RemoteMapperDialog.java", "GamepadPassthrough.java", "HomeKeyService.java",
+    "GamepadPassthrough.java", "HomeKeyService.java",
     "InputKeyService.java", "ServiceRepair.java", "ReloadReceiver.java",
     "AppAdapter.java", "LibraryApps.java", "WallpaperMood.java",
     "PicsumWallpapers.java", "WallpaperPlayer.java", "DockDecoration.java",
     "GlassView.java", "AppLibraryDialog.java", "MainActivity.java",
     "FeaturePrefs.java", "LiquidClockView.java", "UiClickSound.java",
-    "PointerSupport.java", "LocalAdbClient.java", "CrashWatchdog.java",
+    "PointerSupport.java", "AdbBridge.java", "CrashWatchdog.java",
     "TvHomeApp.java", "QrBitmap.java", "QrConfigServer.java", "QrSetupDialog.java",
     "HomeAssistantClient.java", "HaCameraOverlay.java", "ImmichSyncManager.java",
     "WatchNextRepository.java", "HomeWatchNextRow.java", "HomeScrollPolicy.java", "WillflixHighlights.java", "TraktClient.java", "PlexClient.java",
@@ -401,6 +401,9 @@ def apply_launcher_patches(root: Path, cyt: Path, sdk_dir: Path) -> None:
     test_dir = cyt / "launcher" / "app" / "src" / "test" / "java" / "com" / "gathin" / "tvhome"
 
     copy_file(patches / "launcher-app-build.gradle", cyt / "launcher" / "app" / "build.gradle")
+    # Stickman Stage 2: R8 keep rules for the app_process daemon entry point, referenced as
+    # 'stickman-proguard-rules.pro' from the launcher build file above.
+    copy_file(patches / "stickman-proguard-rules.pro", cyt / "launcher" / "app" / "stickman-proguard-rules.pro")
     copy_file(patches / "launcher-config.xml", res / "values" / "config.xml")
     copy_file(patches / "AndroidManifest.xml", cyt / "launcher" / "app" / "src" / "main" / "AndroidManifest.xml")
 
@@ -414,6 +417,12 @@ def apply_launcher_patches(root: Path, cyt: Path, sdk_dir: Path) -> None:
 
     for name in JAVA_FILES:
         copy_file(patches / name, java_dir / name)
+    # Stickman bridge port (patches/stickman/** -> java/com/gathin/tvhome/stickman/**, recursive:
+    # the subpackages core/ and core/cmd/ ride along).
+    stickman_root = patches / "stickman"
+    if stickman_root.is_dir():
+        for src in sorted(stickman_root.rglob("*.java")):
+            copy_file(src, java_dir / "stickman" / src.relative_to(stickman_root))
     for name in TEST_FILES:
         copy_file(patches / name, test_dir / name)
     for name in ANIM_FILES:

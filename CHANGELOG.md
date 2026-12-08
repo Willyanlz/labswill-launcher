@@ -4,6 +4,13 @@ All notable Matcher releases, with an explicit **Feature → Files Map** so user
 
 ---
 
+## Unreleased — Stickman Stage 3: remapd button remapping (replaces the Learn Button remapper)
+
+- Button remapping is now done by **remapd** (native daemon, `patches/stickman-native/`, ported from MohamedNofal/stickman, MIT): it grabs the remote at the input level, clones it over uinput and applies tap/double/hold rules with per-app profiles from `remap.conf`, system-wide. The UI is the manager's new **Gerenciador → Remote** section (`RemotePage`/`RemoteView` + the already-ported `ButtonEditor`, presets and Listen mode); Launcher Settings → *Remote buttons* opens it directly.
+- The ensure script installs `libremapd.so` from the APK's native lib dir, writes `remap.conf`, starts remapd and reports its pid; stickd's buddy thread revives it, and the watchdog re-ensures when it is down (never when it was released on purpose — Back held 10 s). Builds without the CI native step have no binary: remapping stays dormant and everything else works.
+- **Retired:** the accessibility-based user remapper — `RemoteMapperDialog.java` (deleted), the FeaturePrefs custom-mapping store and its layering into `Config.appKeys`, and the phone QR editor's Remote Buttons card. `RemoteKeys`/`InputKeyService`/`HomeKeyService` stay: they are shared infrastructure (Fire TV Home/startup, the Input button) and now only serve build-time `app_keys` from config/theme.
+- Files: `patches/stickman/RemotePage.java`, `RemoteView.java`, `ManagerActivity.java`, `Ensure.java`, `BridgeWorker.java`, `Watchdog.java`, `core/EnsureScript.java`, `core/Liveness.java`, `core/cmd/SetupCmds.java`, `daemon/Stickd.java`, `patches/stickman-native/**`, `Config.java`, `FeaturePrefs.java`, `LauncherFeatureSettings.java`, `QrConfigServer.java`, `NewFeaturesTest.java`, `apply-setup.py`, `apply-setup.ps1`. CI: one extra step in `release.yml` compiles remapd (see the working copy's `staging/release-yml-remapd-snippet.md`).
+
 ## Unreleased — Optional Continue Watching on Home
 
 - Continue Watching uses the 20 newest distinct entries across apps, with no per-app quota. Existing hidden items and disabled apps remain respected.

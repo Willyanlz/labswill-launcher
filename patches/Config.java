@@ -704,12 +704,11 @@ final class Config {
         }
         // A top-bar app is moved there, not copied: it leaves the grid.
         for (String pkg : topBarApps) if (!hidden.contains(pkg)) hidden.add(pkg);
-        // Layer runtime user overrides from FeaturePrefs (Learn Button, Phone QR editor) with precedence over config.json.
-        List<String> userKeyEntries = FeaturePrefs.customAppKeyEntries(ctx);
-        if (!userKeyEntries.isEmpty()) {
-            appKeys = new ArrayList<>(appKeys);
-            appKeys.addAll(userKeyEntries);
-        }
+        // LabsWill Stage 3: user button remappings are NOT layered in here anymore. The
+        // accessibility-based remapper (Learn Button / phone QR editor, stored in FeaturePrefs)
+        // is retired in favour of the Stickman port's remapd (Gerenciador → Remote), so appKeys
+        // now carries only the build-time entries from config.xml / the theme's config.json.
+        // RemoteKeys still serves those, plus HomeKeyService's structural Home/startup duties.
         Map<String, String> userLabels = FeaturePrefs.customAppLabels(ctx);
         if (!userLabels.isEmpty()) {
             appLabels = new ArrayList<>(appLabels);

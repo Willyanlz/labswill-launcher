@@ -15,6 +15,11 @@ import java.util.Map;
  * input_key_keycodes (config.xml or a theme) open the input switcher the same way, and app_keys start an app (a
  * YouTube button that only the stock launcher answered). Every other key passes through untouched.
  * Opt-in: INPUT_KEY_SERVICE=1 build-and-install.sh (or -InputKeyService on Windows) enables it.
+ *
+ * LabsWill Stage 3 note: this service is NOT the retired remapper — its job (the Input button
+ * the stock launcher used to answer) is structural, so it stays. Only its feed changed: the
+ * app_keys it sees are the build-time config/theme entries, because user remappings moved to
+ * remapd (Gerenciador → Remote) and Config no longer layers them in.
  */
 public class InputKeyService extends AccessibilityService {
 

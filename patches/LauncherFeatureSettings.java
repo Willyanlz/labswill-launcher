@@ -31,7 +31,7 @@ import java.util.function.Consumer;
  * Appends modular opt-in feature rows into {@link LauncherSettingsActivity}'s scroll container:
  * Liquid Glass optics & clock, UI click sounds, OLED screensaver drift, Discover / Watch Next /
  * Trakt / Nuvio, QR phone setup, Home Assistant, Immich photos, Crash Watchdog, GitHub Updates,
- * and safe 1-click loopback ADB stock launcher restore.
+ * and safe 1-click self-ADB bridge stock launcher restore.
  */
 final class LauncherFeatureSettings {
 
@@ -133,14 +133,13 @@ final class LauncherFeatureSettings {
         addActionRow(R.string.fs_glass_material,
                 () -> glassMaterialLabel(FeaturePrefs.glassMaterial(activity)),
                 this::showGlassStylePicker);
-        addActionRow(R.string.fs_remote_buttons, () -> {
-            int count = FeaturePrefs.customRemoteMappings(activity).size();
-            return count > 0 ? String.valueOf(count) : "+";
-        }, () -> {
-            dismissActiveDialog();
-            activeDialog = RemoteMapperDialog.show(
-                    activity, density, animations, reducedMotion, this::refresh, onBlurParent);
-        });
+        // LabsWill Stage 3: the Learn Button remapper (RemoteMapperDialog) is retired; button
+        // remapping now lives in the Stickman manager's Remote section (remapd). The row keeps
+        // its existing fs_remote_buttons label (already translated in all 31 locales) and opens
+        // the manager straight on that section.
+        addActionRow(R.string.fs_remote_buttons, () -> "", () -> activity.startActivity(
+                new Intent(activity, com.gathin.tvhome.stickman.ManagerActivity.class)
+                        .putExtra(com.gathin.tvhome.stickman.ManagerActivity.EXTRA_SECTION, "Remote")));
         addActionRow(R.string.fs_recents_addons,
                 () -> recentsAddonsLabel(FeaturePrefs.recentsAddonsMode(activity)),
                 () -> {
@@ -301,6 +300,14 @@ final class LauncherFeatureSettings {
         if (!amazonFireTv) {
             addActionRow(R.string.fs_restore_stock, () -> "ADB", this::confirmRestoreStockLauncher);
         }
+        // LabsWill manager (Stickman port, Etapas 2-3; rebranding + pt-BR na Etapa 4):
+        // one entry to the hosted "Gerenciador" screen (Controle, Tarefas, Apps,
+        // Velocidade, Sono, Privacidade, Limpeza, Atalhos, Status, Ajustes on the
+        // self-ADB bridge). The label is a literal on purpose: a new strings_matcher
+        // entry would need all 31 locales (LocaleIntegrityTest), and the manager's own
+        // pages use pt-BR literals.
+        addActionRow("Gerenciador", () -> "", () -> activity.startActivity(
+                new Intent(activity, com.gathin.tvhome.stickman.ManagerActivity.class)));
     }
 
     private void addHomeRedirectRow(boolean amazonFireTv) {
@@ -344,6 +351,10 @@ final class LauncherFeatureSettings {
     }
 
     private void addActionRow(int labelRes, StrSupplier valueSupplier, Runnable onClick) {
+        addActionRow(activity.getText(labelRes), valueSupplier, onClick);
+    }
+
+    private void addActionRow(CharSequence labelText, StrSupplier valueSupplier, Runnable onClick) {
         LinearLayout row = new LinearLayout(activity);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
@@ -354,7 +365,7 @@ final class LauncherFeatureSettings {
         actionRows.add(row);
 
         TextView label = new TextView(activity);
-        label.setText(labelRes);
+        label.setText(labelText);
         label.setTextColor(Color.WHITE);
         label.setTextSize(15f);
         label.setTypeface(UiFont.family(label.getContext(), "sans-serif-medium", R.string.font_medium));
@@ -393,7 +404,7 @@ final class LauncherFeatureSettings {
         new Thread(() -> {
             String err = null;
             try {
-                LocalAdbClient.grantTvPermissions(activity, () -> main.post(() ->
+                AdbBridge.grantTvPermissions(activity, () -> main.post(() ->
                         Toast.makeText(activity, R.string.adb_accept_prompt, Toast.LENGTH_LONG).show()));
             } catch (Exception e) {
                 err = e.getMessage();
@@ -1038,7 +1049,7 @@ final class LauncherFeatureSettings {
         new Thread(() -> {
             String err = null;
             try {
-                LocalAdbClient.enableHomeRedirectAccessibility(activity.getApplicationContext(), () -> main.post(() ->
+                AdbBridge.enableHomeRedirectAccessibility(activity.getApplicationContext(), () -> main.post(() ->
                         Toast.makeText(activity, R.string.adb_accept_prompt, Toast.LENGTH_LONG).show()));
             } catch (Exception e) {
                 err = e.getMessage() == null ? e.toString() : e.getMessage();
@@ -1080,24 +1091,24 @@ final class LauncherFeatureSettings {
                 () -> {
                     Toast.makeText(activity, R.string.adb_connecting, Toast.LENGTH_SHORT).show();
                     new Thread(() -> {
-                        LocalAdbClient.DefaultHomeResult res = null;
+                        AdbBridge.DefaultHomeResult res = null;
                         String err = null;
                         try {
-                            res = LocalAdbClient.setAsDefaultLauncher(activity, () -> main.post(() ->
+                            res = AdbBridge.setAsDefaultLauncher(activity, () -> main.post(() ->
                                     Toast.makeText(activity, R.string.adb_accept_prompt, Toast.LENGTH_LONG).show()));
                         } catch (Exception e) {
                             err = e.getMessage();
                         }
-                        final LocalAdbClient.DefaultHomeResult fRes = res;
+                        final AdbBridge.DefaultHomeResult fRes = res;
                         final String fErr = err;
                         main.post(() -> {
                             if (fErr != null) {
                                 Toast.makeText(activity, fErr, Toast.LENGTH_LONG).show();
-                            } else if (fRes == LocalAdbClient.DefaultHomeResult.ALREADY_DEFAULT) {
+                            } else if (fRes == AdbBridge.DefaultHomeResult.ALREADY_DEFAULT) {
                                 Toast.makeText(activity, R.string.fs_set_default_already, Toast.LENGTH_LONG).show();
-                            } else if (fRes == LocalAdbClient.DefaultHomeResult.WIFI_OWNED_BY_SETUPWRAITH) {
+                            } else if (fRes == AdbBridge.DefaultHomeResult.WIFI_OWNED_BY_SETUPWRAITH) {
                                 Toast.makeText(activity, R.string.fs_set_default_wifi_trap, Toast.LENGTH_LONG).show();
-                            } else if (fRes == LocalAdbClient.DefaultHomeResult.BLOCKED_USE_ACCESSIBILITY) {
+                            } else if (fRes == AdbBridge.DefaultHomeResult.BLOCKED_USE_ACCESSIBILITY) {
                                 Toast.makeText(activity, R.string.fs_set_default_blocked, Toast.LENGTH_LONG).show();
                             } else {
                                 Toast.makeText(activity, R.string.fs_set_default_done, Toast.LENGTH_LONG).show();
@@ -1119,7 +1130,7 @@ final class LauncherFeatureSettings {
                     new Thread(() -> {
                         String err = null;
                         try {
-                            LocalAdbClient.restoreStockLauncher(activity, () -> main.post(() ->
+                            AdbBridge.restoreStockLauncher(activity, () -> main.post(() ->
                                     Toast.makeText(activity, R.string.adb_accept_prompt, Toast.LENGTH_LONG).show()));
                         } catch (Exception e) {
                             err = e.getMessage();
