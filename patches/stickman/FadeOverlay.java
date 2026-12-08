@@ -78,7 +78,15 @@ final class FadeOverlay {
             homeWatch = new BroadcastReceiver() {
                 @Override public void onReceive(Context c, Intent i) { if (curtain) dismiss(); }
             };
-            app.registerReceiver(homeWatch, new IntentFilter(Intent.ACTION_CLOSE_SYSTEM_DIALOGS));
+            // targetSdk 34 lint (UnspecifiedRegisterReceiverFlag): dynamic receivers
+            // need an explicit exported flag on API 33+. CLOSE_SYSTEM_DIALOGS is a
+            // protected system broadcast, so NOT_EXPORTED still receives it.
+            if (Build.VERSION.SDK_INT >= 33) {
+                app.registerReceiver(homeWatch, new IntentFilter(Intent.ACTION_CLOSE_SYSTEM_DIALOGS),
+                        Context.RECEIVER_NOT_EXPORTED);
+            } else {
+                app.registerReceiver(homeWatch, new IntentFilter(Intent.ACTION_CLOSE_SYSTEM_DIALOGS));
+            }
             Log.i("Stickman", "STATUS curtain on");
         } catch (Throwable t) {
             stop();
