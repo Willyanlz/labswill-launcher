@@ -1,0 +1,806 @@
+{
+  "_comment": "Hand-picked apps for the LabsWill Launcher Apps page (Gerenciador → Apps). Each entry says where the app's own publisher releases it; resolve.py turns this into catalog.json (version, links, checksums, signing key). {abi} is armeabi-v7a or arm64-v8a. Only apps published by their own developers, no piracy or IPTV-list apps. \"package\" and \"signer\" (SHA-256 of the signing certificate) pin what the source must deliver: a release that is another app, or signed with another key, is refused until a person changes the pin here. 22 apps added on 2026-11-15 from what Reddit (r/fireTV, r/firestick, r/AndroidTV, r/GoogleTV, r/htpc, r/Addons4Kodi, r/ShieldAndroidTV, r/Chromecast, r/onn) recommends most; within a category the most talked-about come first. Source types also include \"url\" (a fixed link the developer keeps pointing at the newest file) and \"amazon\" (an app only the Amazon Appstore has: the LabsWill manager opens its Appstore page, Amazon installs and updates it; pinned to the package the listing names).",
+  "apps": [
+    {
+      "id": "kodi",
+      "name": "Kodi",
+      "category": "Centrais de mídia",
+      "summary": "A central de mídia: seus próprios filmes, músicas e add-ons.",
+      "homepage": "https://kodi.tv",
+      "package": "org.xbmc.kodi",
+      "signer": "f517b44b5db5e62a6c1ec55ba47526db7de0d61f6ba26a7987520e293499b8d5",
+      "source": {
+        "type": "index",
+        "pages": {
+          "armeabi-v7a": "https://mirrors.kodi.tv/releases/android/arm/",
+          "arm64-v8a": "https://mirrors.kodi.tv/releases/android/arm64-v8a/"
+        },
+        "match": "kodi-(\\d+\\.\\d+(?:\\.\\d+)?)-[A-Za-z]+-{abi}\\.apk"
+      }
+    },
+    {
+      "id": "stremio",
+      "name": "Stremio",
+      "category": "Centrais de mídia",
+      "summary": "Uma biblioteca só para seus add-ons de streaming.",
+      "homepage": "https://www.stremio.com/downloads",
+      "package": "com.stremio.one",
+      "signer": "7e6a979c968f771e3fbcf2c2e8718ce61e708d87caf91fc13e2d4c19a8022c6b",
+      "source": {
+        "type": "page",
+        "url": "https://www.stremio.com/downloads",
+        "match": "https://dl\\.strem\\.io/android/v(\\d+\\.\\d+\\.\\d+)-androidTV/com\\.stremio\\.one-[\\d.]+-\\d+-{abi}\\.apk"
+      }
+    },
+    {
+      "id": "plex",
+      "name": "Plex",
+      "category": "Centrais de mídia",
+      "summary": "Filmes e séries do seu próprio servidor de mídia, mais TV grátis.",
+      "homepage": "https://www.plex.tv",
+      "package": "com.plexapp.android",
+      "source": {
+        "type": "amazon",
+        "asin": "B004Y1WCDE"
+      }
+    },
+    {
+      "id": "jellyfin",
+      "name": "Jellyfin",
+      "category": "Centrais de mídia",
+      "summary": "O app oficial de TV para o seu servidor Jellyfin.",
+      "homepage": "https://jellyfin.org",
+      "package": "org.jellyfin.androidtv",
+      "signer": "d881796ed2a67ff6ef9f676828723c6b1fa18e09388962cba4abc4a594a69131",
+      "source": {
+        "type": "github",
+        "repo": "jellyfin/jellyfin-androidtv",
+        "asset": "jellyfin-androidtv-v[\\d.]+-release\\.apk",
+        "any": true
+      }
+    },
+    {
+      "id": "emby",
+      "name": "Emby",
+      "category": "Centrais de mídia",
+      "summary": "O app de TV para o seu servidor de mídia Emby.",
+      "homepage": "https://emby.media",
+      "package": "tv.emby.embyatv",
+      "source": {
+        "type": "amazon",
+        "asin": "B00VVJKTW8"
+      }
+    },
+    {
+      "id": "wholphin",
+      "name": "Wholphin",
+      "category": "Centrais de mídia",
+      "summary": "Um cliente de TV rápido e open source para Jellyfin.",
+      "homepage": "https://github.com/damontecres/Wholphin",
+      "package": "com.github.damontecres.wholphin",
+      "signer": "e54fda99b452214b3522deb5de14e2dddc06da8de5db1fa7591dce2d80af96a8",
+      "source": {
+        "type": "github",
+        "repo": "damontecres/Wholphin",
+        "asset": "Wholphin-{abi}\\.apk"
+      }
+    },
+    {
+      "id": "nuvio",
+      "name": "Nuvio TV",
+      "category": "Centrais de mídia",
+      "summary": "Um hub de mídia moderno para o ecossistema de add-ons do Stremio.",
+      "homepage": "https://github.com/tapframe/NuvioTV",
+      "package": "com.nuvio.tv",
+      "signer": "1cba06fbdf978d0e3f9ad58de6ba3d69e24a948384adde3aed95451e830e5210",
+      "source": {
+        "type": "github",
+        "repo": "tapframe/NuvioTV",
+        "asset": "app-full-{abi}-release\\.apk"
+      }
+    },
+    {
+      "id": "cinaura",
+      "name": "Cinaura",
+      "category": "Centrais de mídia",
+      "summary": "Uma biblioteca de mídia para seus arquivos num NAS ou na nuvem.",
+      "homepage": "https://github.com/jrmux/cinaura-release",
+      "package": "com.cinaura.tv",
+      "signer": "bbbef30b6cb3b773c3949a84a4ed59241b597d1f8f516bd67e4e84b888c5ca8b",
+      "source": {
+        "type": "github",
+        "repo": "jrmux/cinaura-release",
+        "asset": "cinaura-v[\\d.]+\\.apk",
+        "any": true
+      }
+    },
+    {
+      "id": "moonfin",
+      "name": "Moonfin",
+      "category": "Centrais de mídia",
+      "summary": "Um cliente de TV caprichado para Jellyfin.",
+      "homepage": "https://github.com/Moonfin-Client/Moonfin-Core",
+      "package": "org.moonfin.androidtv",
+      "signer": "7d00411fa20a6fb82c0eddffb73daa91a101dbe5ccfb9387b720e836cf71d7a1",
+      "source": {
+        "type": "github",
+        "repo": "Moonfin-Client/Moonfin-Core",
+        "asset": "Moonfin_AndroidTV_v[\\d.]+\\.apk",
+        "any": true
+      }
+    },
+    {
+      "id": "vlc",
+      "name": "VLC",
+      "category": "Reprodutores",
+      "summary": "Reproduz quase qualquer arquivo de vídeo ou áudio, do USB ou da rede.",
+      "homepage": "https://www.videolan.org/vlc/download-android.html",
+      "package": "org.videolan.vlc",
+      "signer": "c8768d2cea0c4b622e419b4b4715981946821e4ebc035fb41776cad395a7f68e",
+      "source": {
+        "type": "versioned",
+        "versions": "https://get.videolan.org/vlc-android/",
+        "version_match": "href=\"(\\d+\\.\\d+(?:\\.\\d+)?)/\"",
+        "file": "https://get.videolan.org/vlc-android/{version}/VLC-Android-{version}-{abi}.apk"
+      }
+    },
+    {
+      "id": "mpv",
+      "name": "mpv",
+      "category": "Reprodutores",
+      "summary": "Um reprodutor de vídeo enxuto que encara arquivos difíceis.",
+      "homepage": "https://github.com/mpv-android/mpv-android",
+      "package": "is.xyz.mpv",
+      "signer": "fae7f9d02385cc24d96e88436603e23ea6aec7649ad1250abbb4837daab82fff",
+      "source": {
+        "type": "github",
+        "repo": "mpv-android/mpv-android",
+        "asset": "app-default-{abi}-release\\.apk"
+      }
+    },
+    {
+      "id": "nova",
+      "name": "Nova Video Player",
+      "category": "Reprodutores",
+      "summary": "Reproduz sua biblioteca local e de rede com pôsteres e legendas.",
+      "homepage": "https://github.com/nova-video-player/aos-AVP",
+      "package": "org.courville.nova",
+      "signer": "05af6804bcad9e7e6d22d2ffc39fca1857a4aeb4385097cad91b11e5bac1f615",
+      "source": {
+        "type": "github",
+        "repo": "nova-video-player/aos-AVP",
+        "asset": "org\\.courville\\.nova-.*-{abi}-release\\.apk"
+      }
+    },
+    {
+      "id": "justplayer",
+      "name": "Just Player",
+      "category": "Reprodutores",
+      "summary": "Um reprodutor simples com amplo suporte a áudio e legendas.",
+      "homepage": "https://github.com/moneytoo/Player",
+      "package": "com.brouken.player",
+      "signer": "3cb97dba57d3d0bc190bae5f1f3a841643bcd9399bc31028ce25775d93d0109d",
+      "source": {
+        "type": "github",
+        "repo": "moneytoo/Player",
+        "asset": "Just\\.Player\\.v[\\d.]+\\.apk",
+        "any": true
+      }
+    },
+    {
+      "id": "vuleo",
+      "name": "Vuleo",
+      "category": "IPTV",
+      "summary": "Um reprodutor IPTV para suas playlists, portais e add-ons do Stremio.",
+      "homepage": "https://vuleo.tv",
+      "package": "com.brillianceappsfinland.playontv",
+      "signer": "99e53134a2a9d94c16943980cfa280b1f661918f25378c67988f98e2bf150fff",
+      "source": {
+        "type": "github",
+        "repo": "brillianceappsfinland/vuleo-releases",
+        "asset": "vuleo\\.apk",
+        "any": true
+      }
+    },
+    {
+      "id": "tivra",
+      "name": "TIVRA",
+      "category": "IPTV",
+      "summary": "Um reprodutor IPTV com guia de TV, para suas playlists.",
+      "homepage": "https://tivratv.com",
+      "package": "com.tivratv.tv",
+      "signer": "3de3a779229562d815eea26ac7bc7066b3e197235343a5f58801dd3c7f87f384",
+      "source": {
+        "type": "url",
+        "url": "https://tivratv.com/downloads/tivra-latest.apk",
+        "any": true
+      }
+    },
+    {
+      "id": "implayer",
+      "name": "iMPlayer",
+      "category": "IPTV",
+      "summary": "Um reprodutor IPTV com guia de TV, para suas playlists.",
+      "homepage": "https://implayer.tv",
+      "package": "com.myiptvonline.implayer",
+      "signer": "e1cacb9974064e78d6aefe2d78b5eea6f30592887589a1254648749973d7d766",
+      "source": {
+        "type": "url",
+        "url": "https://implayer.tv/download",
+        "any": true
+      }
+    },
+    {
+      "id": "streamvault",
+      "name": "StreamVault",
+      "category": "IPTV",
+      "summary": "Um reprodutor IPTV grátis para suas playlists.",
+      "homepage": "https://github.com/davidona/streamvault-iptv",
+      "package": "com.streamvault.app",
+      "signer": "c248b65f3ef3ac2b61c6b21e6129fb1396924a015b6bef21566aced827bf4f4d",
+      "source": {
+        "type": "github",
+        "repo": "davidona/streamvault-iptv",
+        "asset": "StreamVault-[\\d.]+\\.apk",
+        "any": true
+      }
+    },
+    {
+      "id": "m3uandroid",
+      "name": "M3U Android",
+      "category": "IPTV",
+      "summary": "Um reprodutor IPTV open source, limpo e sem anúncios.",
+      "homepage": "https://github.com/oxyroid/M3UAndroid",
+      "package": "com.m3u.smartphone",
+      "signer": "49545adef6b5b670f35249e02ead730971f2f8b4b9fedde1f8faf6b499edd747",
+      "source": {
+        "type": "github",
+        "repo": "oxyroid/M3UAndroid",
+        "asset": "[\\d.]+_{abi}\\.apk"
+      }
+    },
+    {
+      "id": "smarttube",
+      "name": "SmartTube",
+      "category": "Vídeo",
+      "summary": "Um cliente de YouTube feito para o controle da TV.",
+      "homepage": "https://github.com/yuliskov/SmartTube",
+      "package": "org.smarttube.stable",
+      "signer": "109735aa24fe85e2e1623ebb3b1ecc4bf4263f4c6374e4411d646bfa2eda482a",
+      "source": {
+        "type": "github",
+        "repo": "yuliskov/SmartTube",
+        "asset": "SmartTube_stable_.*_{abi}\\.apk"
+      }
+    },
+    {
+      "id": "tizentube",
+      "name": "TizenTube Cobalt",
+      "category": "Vídeo",
+      "summary": "YouTube para a TV sem anúncios, com SponsorBlock.",
+      "homepage": "https://github.com/reisxd/TizenTubeCobalt",
+      "package": "io.gh.reisxd.tizentube.cobalt",
+      "signer": "378ea3935af1b95c32f6ce193f4ff7f420cdc2d7160c8c866d28d6a91042ec9a",
+      "source": {
+        "type": "github",
+        "repo": "reisxd/TizenTubeCobalt",
+        "asset": "cobalt-{abi}\\.apk",
+        "abi_names": {
+          "armeabi-v7a": "arm",
+          "arm64-v8a": "arm64"
+        }
+      }
+    },
+    {
+      "id": "newpipe",
+      "name": "NewPipe",
+      "category": "Vídeo",
+      "summary": "Um front-end leve do YouTube, sem conta.",
+      "homepage": "https://newpipe.net",
+      "package": "org.schabi.newpipe",
+      "signer": "cb84069bd68116bafae5ee4ee5b08a567aa6d898404e7cb12f9e756df5cf5cab",
+      "source": {
+        "type": "github",
+        "repo": "TeamNewPipe/NewPipe",
+        "asset": "NewPipe_v[\\d.]+\\.apk",
+        "any": true
+      }
+    },
+    {
+      "id": "xtra",
+      "name": "Xtra",
+      "category": "Vídeo",
+      "summary": "Um reprodutor da Twitch com chat.",
+      "homepage": "https://github.com/crackededed/Xtra",
+      "package": "com.github.andreyasadchy.xtra",
+      "signer": "70f4c9d051037896d593ea841f30957204ef6c45d7e491a852c017552a46d543",
+      "source": {
+        "type": "github",
+        "repo": "crackededed/Xtra",
+        "asset": "app-release\\.apk",
+        "any": true
+      }
+    },
+    {
+      "id": "bbciplayer",
+      "name": "BBC iPlayer",
+      "category": "TV do Reino Unido",
+      "summary": "Canais da BBC ao vivo e sob demanda.",
+      "homepage": "https://www.bbc.co.uk/iplayer",
+      "package": "uk.co.bbc.iplayer",
+      "source": {
+        "type": "amazon",
+        "asin": "B00OP4CQE0"
+      }
+    },
+    {
+      "id": "itvx",
+      "name": "ITVX",
+      "category": "TV do Reino Unido",
+      "summary": "Canais da ITV ao vivo e sob demanda.",
+      "homepage": "https://www.itv.com",
+      "package": "air.ITVMobilePlayer",
+      "source": {
+        "type": "amazon",
+        "asin": "B00PH7XGQG"
+      }
+    },
+    {
+      "id": "channel4",
+      "name": "Channel 4",
+      "category": "TV do Reino Unido",
+      "summary": "Channel 4 ao vivo e sob demanda.",
+      "homepage": "https://www.channel4.com",
+      "package": "com.channel4.ondemand",
+      "source": {
+        "type": "amazon",
+        "asin": "B00BHDIS12"
+      }
+    },
+    {
+      "id": "my5",
+      "name": "5 (My5)",
+      "category": "TV do Reino Unido",
+      "summary": "Channel 5 ao vivo e sob demanda.",
+      "homepage": "https://www.channel5.com",
+      "package": "com.mobileiq.demand5",
+      "source": {
+        "type": "amazon",
+        "asin": "B00ICKFR7Q"
+      }
+    },
+    {
+      "id": "projectivy",
+      "name": "Projectivy Launcher",
+      "category": "Launchers",
+      "summary": "Uma tela inicial limpa e personalizável.",
+      "homepage": "https://github.com/spocky/miproja1",
+      "package": "com.spocky.projengmenu",
+      "signer": "f6697bf4082ee97511e4de07863193884a015b7ab5860430321bda1042b0aadd",
+      "source": {
+        "type": "github",
+        "repo": "spocky/miproja1",
+        "asset": "ProjectivyLauncher-.*-release\\.apk",
+        "any": true
+      }
+    },
+    {
+      "id": "at4k",
+      "name": "AT4K Launcher",
+      "category": "Launchers",
+      "summary": "Uma tela inicial limpa, no estilo Apple TV.",
+      "homepage": "https://at4klauncher.com",
+      "package": "com.overdevs.at4k",
+      "signer": "bfc84ab1296c72653ebca20a2f4cd293bc342a67dd4c61df931edfbad5271685",
+      "source": {
+        "type": "github",
+        "repo": "avadhesh18/at4k",
+        "asset": "app-release\\.apk",
+        "any": true
+      }
+    },
+    {
+      "id": "monet",
+      "name": "Monet Launcher",
+      "category": "Launchers",
+      "summary": "Uma tela inicial organizada, com alternador de apps e remapeamento de botões.",
+      "homepage": "https://github.com/Klevico/Monet-Launcher",
+      "package": "com.klevico.monet",
+      "signer": "4bec386a6baae56f0694d3be54f67e0625b973109e0dbb947df2a5d0254975e0",
+      "source": {
+        "type": "github",
+        "repo": "Klevico/Monet-Launcher",
+        "asset": "monet-[\\d.]+\\.apk",
+        "any": true
+      }
+    },
+    {
+      "id": "flauncher",
+      "name": "FLauncher",
+      "category": "Launchers",
+      "summary": "Uma tela inicial open source e simples, com categorias de apps.",
+      "homepage": "https://github.com/osrosal/flauncher",
+      "package": "me.efesser.flauncher",
+      "signer": "3ef9f30df1f52f48b4b0c524a6e1861faedd2cccfa96d03e90076a1e30dec101",
+      "source": {
+        "type": "github",
+        "repo": "osrosal/flauncher",
+        "asset": "flauncher-{abi}-release\\.apk"
+      }
+    },
+    {
+      "id": "barelauncher",
+      "name": "Bare Launcher",
+      "category": "Launchers",
+      "summary": "Uma tela inicial minúscula e rápida, só com seus apps.",
+      "homepage": "https://github.com/f102mithunysypdlcjr-pixel/BareLauncherv3",
+      "package": "com.bare.launcher",
+      "signer": "0dee6d87ac58781599eabceacf04318ada3c2495ebc8ad16a4bfdde24fe089f8",
+      "source": {
+        "type": "github",
+        "repo": "f102mithunysypdlcjr-pixel/BareLauncherv3",
+        "asset": "BareLauncher\\.apk",
+        "any": true
+      }
+    },
+    {
+      "id": "homeonfire",
+      "name": "Home on Fire",
+      "category": "Launchers",
+      "summary": "Faz o botão Início do Fire TV abrir o seu próprio launcher.",
+      "homepage": "https://github.com/toolicious/home-on-fire",
+      "package": "io.github.toolicious.homeonfire",
+      "signer": "ed50072a63376ba7c7f6ffc6dc566c569044d9982d5b3fa97fe534cd96610d4f",
+      "source": {
+        "type": "github",
+        "repo": "toolicious/home-on-fire",
+        "asset": "home-on-fire\\.apk",
+        "any": true
+      }
+    },
+    {
+      "id": "couchy",
+      "name": "Couchy Launcher",
+      "category": "Launchers",
+      "summary": "Uma tela inicial open source e leve para o sofá.",
+      "homepage": "https://github.com/conreo/couchy-launcher",
+      "package": "com.conreo.couchytv",
+      "signer": "ac27073beac802ce1aa6a7ba7e0cf5029e3afa27ae09f7388a0576357c7d33b0",
+      "source": {
+        "type": "github",
+        "repo": "conreo/couchy-launcher",
+        "asset": "Couchy-Launcher-v[\\d.]+\\.apk",
+        "any": true
+      }
+    },
+    {
+      "id": "arclauncher",
+      "name": "Arc Launcher",
+      "category": "Launchers",
+      "summary": "Uma tela inicial open source e bonita.",
+      "homepage": "https://github.com/meddouribadis/arclauncher",
+      "package": "com.omeda.arc",
+      "signer": "93cd0cff69f6df008d0d6c10a20890c6702067e7f2cd0afa61cd01a4cb3d0ae7",
+      "source": {
+        "type": "github",
+        "repo": "meddouribadis/arclauncher",
+        "asset": "arclauncher-[\\d.]+-{abi}\\.apk"
+      }
+    },
+    {
+      "id": "ltvlauncher",
+      "name": "LTvLauncher",
+      "category": "Launchers",
+      "summary": "Um launcher de TV open source e minimalista.",
+      "homepage": "https://github.com/LeanBitLab/LtvLauncher",
+      "package": "com.leanbitlab.ltvL",
+      "signer": "df819e5940a514f3d2d5d19d852c18e4cbe2d1d636cb92011b8c101dac72aa9a",
+      "source": {
+        "type": "github",
+        "repo": "LeanBitLab/LtvLauncher",
+        "asset": "LTvLauncher-{abi}-release\\.apk"
+      }
+    },
+    {
+      "id": "moonlight",
+      "name": "Moonlight",
+      "category": "Jogos",
+      "summary": "Transmita jogos do seu PC para a TV.",
+      "homepage": "https://moonlight-stream.org",
+      "package": "com.limelight",
+      "signer": "d6ce3a4df15060fe488fe52441a549dee4ba199b36e2cb1ed9085cca8bfa1aca",
+      "source": {
+        "type": "github",
+        "repo": "moonlight-stream/moonlight-android",
+        "asset": "app-nonRoot-release\\.apk",
+        "any": true
+      }
+    },
+    {
+      "id": "artemis",
+      "name": "Artemis",
+      "category": "Jogos",
+      "summary": "Moonlight com extras, para transmitir jogos de um PC com Apollo.",
+      "homepage": "https://github.com/ClassicOldSong/moonlight-android",
+      "package": "com.limelight.noir",
+      "signer": "d06f9a5fadeddef3910b1506e7a24d1c628ce42e72ba3660340dbb9f5dea81d6",
+      "source": {
+        "type": "github",
+        "repo": "ClassicOldSong/moonlight-android",
+        "asset": "artemis-nonRoot_game-release\\.apk",
+        "any": true
+      }
+    },
+    {
+      "id": "retroarch",
+      "name": "RetroArch",
+      "category": "Jogos",
+      "summary": "Jogue clássicos dos consoles com um controle.",
+      "homepage": "https://www.retroarch.com",
+      "package": "com.retroarch",
+      "signer": "d7a5eab30902c9b2775af6fb4eac2d294a64634fb47dd1382bc3ac5bf669982e",
+      "source": {
+        "type": "versioned",
+        "versions": "https://buildbot.libretro.com/stable/",
+        "version_match": "href=\"/stable/(\\d+\\.\\d+\\.\\d+)/\"",
+        "file": "https://buildbot.libretro.com/stable/{version}/android/RetroArch.apk",
+        "any": true
+      }
+    },
+    {
+      "id": "ppsspp",
+      "name": "PPSSPP",
+      "category": "Jogos",
+      "summary": "Jogue jogos de PSP em HD.",
+      "homepage": "https://www.ppsspp.org",
+      "package": "org.ppsspp.ppsspp",
+      "signer": "c5342629df16762391907b3297aad122b4c1a8a9e608dfb94217a08e3bbf13a2",
+      "source": {
+        "type": "page",
+        "url": "https://www.ppsspp.org/download/",
+        "match": "https://www\\.ppsspp\\.org/files/(\\d+_\\d+(?:_\\d+)?)/ppsspp\\.apk",
+        "any": true
+      }
+    },
+    {
+      "id": "daijisho",
+      "name": "Daijishō",
+      "category": "Jogos",
+      "summary": "Um front-end de biblioteca de jogos para seus emuladores.",
+      "homepage": "https://github.com/TapiocaFox/Daijishou",
+      "package": "com.magneticchen.daijishou",
+      "signer": "c1dc929edf4c062eaeee609ec009c7859e34050e62058282d1eaf5e8b2c22f51",
+      "source": {
+        "type": "github",
+        "repo": "TapiocaFox/Daijishou",
+        "asset": "\\d+\\.apk",
+        "any": true
+      }
+    },
+    {
+      "id": "aerialviews",
+      "name": "Aerial Views",
+      "category": "Proteções de tela",
+      "summary": "Proteção de tela com vídeos aéreos no estilo Apple TV.",
+      "homepage": "https://github.com/theothernt/AerialViews",
+      "package": "com.neilturner.aerialviews",
+      "signer": "383b3b2df6d2b17cec60542c576408b0deae502f37749eb5ac7fef2f206fa51b",
+      "source": {
+        "type": "github",
+        "repo": "theothernt/AerialViews",
+        "asset": "aerial-views-[\\d.]+\\.apk",
+        "any": true
+      }
+    },
+    {
+      "id": "downloader",
+      "name": "Downloader",
+      "category": "Ferramentas",
+      "summary": "Baixa arquivos e apps por link ou código.",
+      "homepage": "https://www.aftvnews.com/downloader/",
+      "package": "com.esaba.downloader",
+      "source": {
+        "type": "amazon",
+        "asin": "B01N0BP507"
+      }
+    },
+    {
+      "id": "localsend",
+      "name": "LocalSend",
+      "category": "Ferramentas",
+      "summary": "Envie arquivos para a TV do celular ou do computador por Wi-Fi.",
+      "homepage": "https://localsend.org",
+      "package": "org.localsend.localsend_app",
+      "signer": "3220c353a73cfbd0c2f3052471c445324cf452bcba26de1c473a52fe5c44e1d6",
+      "source": {
+        "type": "github",
+        "repo": "localsend/localsend",
+        "asset": "LocalSend-[\\d.]+-android-{abi}\\.apk",
+        "abi_names": {
+          "armeabi-v7a": "arm32v7",
+          "arm64-v8a": "arm64v8"
+        }
+      }
+    },
+    {
+      "id": "tvbro",
+      "name": "TV Bro",
+      "category": "Ferramentas",
+      "summary": "Um navegador web feito para o controle, com o motor do Firefox dentro.",
+      "homepage": "https://github.com/truefedex/tv-bro",
+      "package": "com.phlox.tvwebbrowser.gecko",
+      "signer": "5aa54ff8346c6aa7659cd6330a3f6fb3ca6971f67f2da42f90909024986f6540",
+      "_note": "The Gecko build, which carries Firefox's engine. The small build uses the Fire TV's own WebView, and Amazon's WebView 150 (Fire OS 8, 2026-11) makes it crash at start: setDesktopView, 'not supported by the current WebView APK'.",
+      "source": {
+        "type": "github",
+        "repo": "truefedex/tv-bro",
+        "asset": "tvbro-[\\d.]+-generic-geckoIncluded-{abi}\\.apk"
+      }
+    },
+    {
+      "id": "materialfiles",
+      "name": "Material Files",
+      "category": "Ferramentas",
+      "summary": "Um gerenciador de arquivos, com compartilhamentos de rede.",
+      "homepage": "https://github.com/zhanghai/MaterialFiles",
+      "package": "me.zhanghai.android.files",
+      "signer": "873b9b60c77cf7f3cd5fae66d0fe112c4a86973e118ee8a29c346c4c673c97f0",
+      "source": {
+        "type": "github",
+        "repo": "zhanghai/MaterialFiles",
+        "asset": "app-release-universal\\.apk",
+        "any": true
+      }
+    },
+    {
+      "id": "xplore",
+      "name": "X-plore",
+      "category": "Ferramentas",
+      "summary": "Um gerenciador de arquivos de dois painéis, com compartilhamentos de rede.",
+      "homepage": "https://www.lonelycatgames.com",
+      "package": "com.lonelycatgames.Xplore",
+      "source": {
+        "type": "amazon",
+        "asin": "B00LLG7AR8"
+      }
+    },
+    {
+      "id": "totalcmd",
+      "name": "Total Commander",
+      "category": "Ferramentas",
+      "summary": "Um gerenciador de arquivos de dois painéis, com acesso à rede e à nuvem.",
+      "homepage": "https://www.ghisler.com/android.htm",
+      "package": "com.ghisler.android.TotalCommander",
+      "signer": "e50eb216a57d5eb0b1e67802e783df7b587bdbdc379e3e296f89b49ed32f00fd",
+      "source": {
+        "type": "page",
+        "url": "https://api.github.com/repos/chrisgch/tca/contents/fdroid/repo",
+        "match": "https://raw\\.githubusercontent\\.com/chrisgch/tca/master/fdroid/repo/tcandroid-down(\\d+)d-universal\\.apk",
+        "any": true
+      }
+    },
+    {
+      "id": "sendfiles",
+      "name": "Send Files to TV",
+      "category": "Ferramentas",
+      "summary": "Envia arquivos do seu celular para a TV.",
+      "homepage": "https://sendfilestotv.app",
+      "package": "com.yablio.sendfilestotv",
+      "source": {
+        "type": "amazon",
+        "asin": "B07QHFL8LK"
+      }
+    },
+    {
+      "id": "aurorastore",
+      "name": "Aurora Store",
+      "category": "Ferramentas",
+      "summary": "Instale apps grátis do Google Play sem uma conta Google.",
+      "homepage": "https://auroraoss.com",
+      "package": "com.aurora.store",
+      "signer": "5c83c7672b929955dc0a1db89a5e6ae4389e2eae7ec939956041694e5815f532",
+      "source": {
+        "type": "page",
+        "url": "https://f-droid.org/packages/com.aurora.store/",
+        "match": "https://f-droid\\.org/repo/com\\.aurora\\.store_(\\d+)\\.apk",
+        "any": true
+      }
+    },
+    {
+      "id": "appmanager",
+      "name": "App Manager",
+      "category": "Ferramentas",
+      "summary": "Veja, desative e faça backup dos apps instalados.",
+      "homepage": "https://github.com/MuntashirAkon/AppManager",
+      "package": "io.github.muntashirakon.AppManager",
+      "signer": "320c0c0fe8cef873f2b554cb88c837f1512589dcced50c5b25c43c04596760ab",
+      "source": {
+        "type": "github",
+        "repo": "MuntashirAkon/AppManager",
+        "asset": "AppManager_v[\\d.]+\\.apk",
+        "any": true
+      }
+    },
+    {
+      "id": "shizuku",
+      "name": "Shizuku",
+      "category": "Ferramentas",
+      "summary": "Permite a outros apps usar acesso de nível de sistema sem root.",
+      "homepage": "https://shizuku.rikka.app",
+      "package": "moe.shizuku.privileged.api",
+      "signer": "268b5590e868fb08bae7e0ac413564cd1ff88f5ccff74af9dbd0dc918e30db30",
+      "source": {
+        "type": "github",
+        "repo": "RikkaApps/Shizuku",
+        "asset": "shizuku-v[\\d.]+\\.r\\d+\\.[0-9a-f]+-release\\.apk",
+        "any": true
+      }
+    },
+    {
+      "id": "tailscale",
+      "name": "Tailscale",
+      "category": "Rede",
+      "summary": "Alcance seu servidor ou mídia de casa de qualquer lugar.",
+      "homepage": "https://tailscale.com",
+      "package": "com.tailscale.ipn",
+      "signer": "5cdb295551bfe1a087fed6acda07141c6c929fa7c29bd273a7092813acc434bf",
+      "source": {
+        "type": "index",
+        "pages": {
+          "armeabi-v7a": "https://pkgs.tailscale.com/stable/",
+          "arm64-v8a": "https://pkgs.tailscale.com/stable/"
+        },
+        "match": "tailscale-android-universal-(\\d+\\.\\d+\\.\\d+)\\.apk",
+        "any": true
+      }
+    },
+    {
+      "id": "wireguard",
+      "name": "WireGuard",
+      "category": "Rede",
+      "summary": "Uma VPN rápida para alcançar sua rede de casa.",
+      "homepage": "https://www.wireguard.com",
+      "package": "com.wireguard.android",
+      "signer": "84a13fa2c4e0064b0c11654b8a86574b7a9b9352a3834cee32455b061c3d4127",
+      "source": {
+        "type": "index",
+        "pages": {
+          "armeabi-v7a": "https://download.wireguard.com/android-client/",
+          "arm64-v8a": "https://download.wireguard.com/android-client/"
+        },
+        "match": "com\\.wireguard\\.android-(\\d+\\.\\d+\\.\\d+)\\.apk",
+        "any": true
+      }
+    },
+    {
+      "id": "protonvpn",
+      "name": "Proton VPN",
+      "category": "Rede",
+      "summary": "Uma VPN com plano grátis, dos criadores do Proton Mail.",
+      "homepage": "https://protonvpn.com",
+      "package": "ch.protonvpn.android",
+      "signer": "dcc9439ec1a6c6a8d0203f3423ee42bcc8b970628e53cb73a0393f398dd5b853",
+      "source": {
+        "type": "github",
+        "repo": "ProtonVPN/android-app",
+        "asset": "ProtonVPN-[\\d.]+-production-vanilla-direct-release\\.apk",
+        "any": true
+      }
+    },
+    {
+      "id": "netguard",
+      "name": "NetGuard",
+      "category": "Rede",
+      "summary": "Um firewall que não precisa de root: escolha quais apps podem ficar online.",
+      "homepage": "https://netguard.me",
+      "package": "eu.faircode.netguard",
+      "signer": "e4a260a2dce7b7af23ee919c489e15fd0102b93f9e7c9d82b09c0b395000e4d4",
+      "source": {
+        "type": "github",
+        "repo": "M66B/NetGuard",
+        "asset": "NetGuard-v[\\d.]+-release\\.apk",
+        "any": true
+      }
+    }
+  ]
+}

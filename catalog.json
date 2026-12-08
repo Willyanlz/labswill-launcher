@@ -1,0 +1,1164 @@
+{
+ "format": 1,
+ "generated": "2026-12-08T21:04:50Z",
+ "apps": [
+  {
+   "id": "kodi",
+   "name": "Kodi",
+   "category": "Centrais de mídia",
+   "summary": "A central de mídia: seus próprios filmes, músicas e add-ons.",
+   "homepage": "https://kodi.tv",
+   "package": "org.xbmc.kodi",
+   "version": "21.3",
+   "minSdk": 21,
+   "tv": true,
+   "signer": "f517b44b5db5e62a6c1ec55ba47526db7de0d61f6ba26a7987520e293499b8d5",
+   "source": "index:https://mirrors.kodi.tv/releases/android/arm/",
+   "files": {
+    "armeabi-v7a": {
+     "url": "https://mirrors.kodi.tv/releases/android/arm/kodi-21.3-Omega-armeabi-v7a.apk",
+     "size": 67832726,
+     "sha256": "12d75e895649f68f217e42c2d881a94fd3177d7b9a7937825852aed545520cc8",
+     "versionCode": 2103000
+    },
+    "arm64-v8a": {
+     "url": "https://mirrors.kodi.tv/releases/android/arm64-v8a/kodi-21.3-Omega-arm64-v8a.apk",
+     "size": 68167494,
+     "sha256": "34e7526705a038fa12f70161d0c1cc38f10deb0fee305b46fbd46ff015d05b44",
+     "versionCode": 2103000
+    }
+   },
+   "art": "banner"
+  },
+  {
+   "id": "stremio",
+   "name": "Stremio",
+   "category": "Centrais de mídia",
+   "summary": "Uma biblioteca só para seus add-ons de streaming.",
+   "homepage": "https://www.stremio.com/downloads",
+   "package": "com.stremio.one",
+   "version": "1.10.4",
+   "minSdk": 24,
+   "tv": true,
+   "signer": "7e6a979c968f771e3fbcf2c2e8718ce61e708d87caf91fc13e2d4c19a8022c6b",
+   "source": "page:https://www.stremio.com/downloads",
+   "files": {
+    "armeabi-v7a": {
+     "url": "https://dl.strem.io/android/v1.10.4-androidTV/com.stremio.one-1.10.4-31048580-armeabi-v7a.apk",
+     "size": 91635880,
+     "sha256": "e18a5405bb53e12a903ff477457318b8f8d3c8e1995e0a4c3ff5d8893d1ccf0b",
+     "versionCode": 31048580
+    },
+    "arm64-v8a": {
+     "url": "https://dl.strem.io/android/v1.10.4-androidTV/com.stremio.one-1.10.4-33145732-arm64-v8a.apk",
+     "size": 95701510,
+     "sha256": "caaf4faba423a47c3174eda08b94057956ce32af616c6377b3485f4f5dec993c",
+     "versionCode": 33145732
+    }
+   },
+   "art": "banner"
+  },
+  {
+   "id": "jellyfin",
+   "name": "Jellyfin",
+   "category": "Centrais de mídia",
+   "summary": "O app oficial de TV para o seu servidor Jellyfin.",
+   "homepage": "https://jellyfin.org",
+   "package": "org.jellyfin.androidtv",
+   "version": "0.20.2",
+   "minSdk": 23,
+   "tv": true,
+   "signer": "d881796ed2a67ff6ef9f676828723c6b1fa18e09388962cba4abc4a594a69131",
+   "source": "github:jellyfin/jellyfin-androidtv",
+   "files": {
+    "any": {
+     "url": "https://github.com/jellyfin/jellyfin-androidtv/releases/download/v0.20.2/jellyfin-androidtv-v0.20.2-release.apk",
+     "size": 29957352,
+     "sha256": "c7e2c84f916a43d8403b117d64cfd289d0fac16fa86233e9aa06acdf90ac9701",
+     "versionCode": 200299
+    }
+   },
+   "art": "banner",
+   "downloads": 902,
+   "published": "2026-12-07",
+   "stars": 4791
+  },
+  {
+   "id": "wholphin",
+   "name": "Wholphin",
+   "category": "Centrais de mídia",
+   "summary": "Um cliente de TV rápido e open source para Jellyfin.",
+   "homepage": "https://github.com/damontecres/Wholphin",
+   "package": "com.github.damontecres.wholphin",
+   "version": "1.1.2-0-gc530f5c5",
+   "minSdk": 23,
+   "tv": true,
+   "signer": "e54fda99b452214b3522deb5de14e2dddc06da8de5db1fa7591dce2d80af96a8",
+   "source": "github:damontecres/Wholphin",
+   "files": {
+    "armeabi-v7a": {
+     "url": "https://github.com/damontecres/Wholphin/releases/download/v1.1.2/Wholphin-armeabi-v7a.apk",
+     "size": 42309070,
+     "sha256": "1f6506d0fc527675ef1b34056c1a074fcad7933ffd8c03bf1a950c01d6f1756d",
+     "versionCode": 63
+    },
+    "arm64-v8a": {
+     "url": "https://github.com/damontecres/Wholphin/releases/download/v1.1.2/Wholphin-arm64-v8a.apk",
+     "size": 46709701,
+     "sha256": "5c1cec6cae94614fb7e561017bfb73adc8c621390ea31492893bb6307cff7144",
+     "versionCode": 63
+    }
+   },
+   "art": "banner",
+   "downloads": 1183,
+   "published": "2026-11-20",
+   "stars": 3482
+  },
+  {
+   "id": "nuvio",
+   "name": "Nuvio TV",
+   "category": "Centrais de mídia",
+   "summary": "Um hub de mídia moderno para o ecossistema de add-ons do Stremio.",
+   "homepage": "https://github.com/tapframe/NuvioTV",
+   "package": "com.nuvio.tv",
+   "version": "1.1.1",
+   "minSdk": 24,
+   "tv": true,
+   "signer": "1cba06fbdf978d0e3f9ad58de6ba3d69e24a948384adde3aed95451e830e5210",
+   "source": "github:tapframe/NuvioTV",
+   "files": {
+    "armeabi-v7a": {
+     "url": "https://github.com/NuvioMedia/NuvioTV/releases/download/1.1.1/app-full-armeabi-v7a-release.apk",
+     "size": 53572219,
+     "sha256": "66692cda6435dbc84ce7ca0f7af645ef2b925aa9ebcc865d13d123a8b11e2222",
+     "versionCode": 1081
+    },
+    "arm64-v8a": {
+     "url": "https://github.com/NuvioMedia/NuvioTV/releases/download/1.1.1/app-full-arm64-v8a-release.apk",
+     "size": 55503081,
+     "sha256": "0f3418e39457c48216d9e62ca79b7c5a40501891812e6750f65a997fa3149683",
+     "versionCode": 1081
+    }
+   },
+   "art": "banner",
+   "downloads": 21137,
+   "published": "2026-11-21",
+   "stars": 3831
+  },
+  {
+   "id": "cinaura",
+   "name": "Cinaura",
+   "category": "Centrais de mídia",
+   "summary": "Uma biblioteca de mídia para seus arquivos num NAS ou na nuvem.",
+   "homepage": "https://github.com/jrmux/cinaura-release",
+   "package": "com.cinaura.tv",
+   "version": "1.10.0",
+   "minSdk": 26,
+   "tv": true,
+   "signer": "bbbef30b6cb3b773c3949a84a4ed59241b597d1f8f516bd67e4e84b888c5ca8b",
+   "source": "github:jrmux/cinaura-release",
+   "files": {
+    "any": {
+     "url": "https://github.com/jrmux/cinaura-release/releases/download/v1.10.0/cinaura-v1.10.0.apk",
+     "size": 45498988,
+     "sha256": "8afccb4a76cd6d5fb7c91f58e843590b26fa90572d3f85bcd5deeec440cd01a0",
+     "versionCode": 50
+    }
+   },
+   "art": "banner",
+   "downloads": 31,
+   "published": "2026-12-07",
+   "stars": 83
+  },
+  {
+   "id": "vlc",
+   "name": "VLC",
+   "category": "Reprodutores",
+   "summary": "Reproduz quase qualquer arquivo de vídeo ou áudio, do USB ou da rede.",
+   "homepage": "https://www.videolan.org/vlc/download-android.html",
+   "package": "org.videolan.vlc",
+   "version": "3.7.1",
+   "minSdk": 17,
+   "tv": true,
+   "signer": "c8768d2cea0c4b622e419b4b4715981946821e4ebc035fb41776cad395a7f68e",
+   "source": "versioned:https://get.videolan.org/vlc-android/",
+   "files": {
+    "armeabi-v7a": {
+     "url": "https://get.videolan.org/vlc-android/3.7.1/VLC-Android-3.7.1-armeabi-v7a.apk",
+     "size": 47073346,
+     "sha256": "a6a7f940e4bd190c9a70f3f0dc97c1c402c10200af20edac7a1d452b24abd8a0",
+     "versionCode": 13070105
+    },
+    "arm64-v8a": {
+     "url": "https://get.videolan.org/vlc-android/3.7.1/VLC-Android-3.7.1-arm64-v8a.apk",
+     "size": 47990842,
+     "sha256": "bea9ea0cdecfd8f461ef305d2afe5d1ac1459cfb9156acce2f615788a486de74",
+     "versionCode": 13070106
+    }
+   },
+   "art": "banner"
+  },
+  {
+   "id": "mpv",
+   "name": "mpv",
+   "category": "Reprodutores",
+   "summary": "Um reprodutor de vídeo enxuto que encara arquivos difíceis.",
+   "homepage": "https://github.com/mpv-android/mpv-android",
+   "package": "is.xyz.mpv",
+   "version": "2026-09-17-release",
+   "minSdk": 23,
+   "tv": true,
+   "signer": "fae7f9d02385cc24d96e88436603e23ea6aec7649ad1250abbb4837daab82fff",
+   "source": "github:mpv-android/mpv-android",
+   "files": {
+    "armeabi-v7a": {
+     "url": "https://github.com/mpv-android/mpv-android/releases/download/2026-09-17/app-default-armeabi-v7a-release.apk",
+     "size": 30935742,
+     "sha256": "30c63f5528530f56cdece5d6466c749976f01bdcd8c8e67ae76e70a54b7243aa",
+     "versionCode": 1048
+    },
+    "arm64-v8a": {
+     "url": "https://github.com/mpv-android/mpv-android/releases/download/2026-09-17/app-default-arm64-v8a-release.apk",
+     "size": 34290346,
+     "sha256": "0b0e0a534dd6b8d2b117f06952e0600064ad97702e48bff02543e3e32107803d",
+     "versionCode": 2048
+    }
+   },
+   "art": "banner",
+   "downloads": 30732,
+   "published": "2026-09-17",
+   "stars": 3767
+  },
+  {
+   "id": "nova",
+   "name": "Nova Video Player",
+   "category": "Reprodutores",
+   "summary": "Reproduz sua biblioteca local e de rede com pôsteres e legendas.",
+   "homepage": "https://github.com/nova-video-player/aos-AVP",
+   "package": "org.courville.nova",
+   "version": "6.6.11-20261207.2233",
+   "minSdk": 23,
+   "tv": true,
+   "signer": "05af6804bcad9e7e6d22d2ffc39fca1857a4aeb4385097cad91b11e5bac1f615",
+   "source": "github:nova-video-player/aos-AVP",
+   "files": {
+    "armeabi-v7a": {
+     "url": "https://github.com/nova-video-player/aos-AVP/releases/download/v6.6.11/org.courville.nova-2677205-6.6.11-20261207.2233-armeabi-v7a-release.apk",
+     "size": 30655552,
+     "sha256": "898c6201b403c3e5d1d338df958abc2f944028bccec530e13119abc4354e519a",
+     "versionCode": 2677205
+    },
+    "arm64-v8a": {
+     "url": "https://github.com/nova-video-player/aos-AVP/releases/download/v6.6.11/org.courville.nova-2677205-6.6.11-20261207.2233-arm64-v8a-release.apk",
+     "size": 33666867,
+     "sha256": "7f8c62ad7a6ce2d9fe7ba8b67061e91dad39a096478f69e9bc9660a1915d0a28",
+     "versionCode": 2677205
+    }
+   },
+   "art": "banner",
+   "downloads": 663,
+   "published": "2026-12-07",
+   "stars": 4872
+  },
+  {
+   "id": "justplayer",
+   "name": "Just Player",
+   "category": "Reprodutores",
+   "summary": "Um reprodutor simples com amplo suporte a áudio e legendas.",
+   "homepage": "https://github.com/moneytoo/Player",
+   "package": "com.brouken.player",
+   "version": "0.220",
+   "minSdk": 24,
+   "tv": true,
+   "signer": "3cb97dba57d3d0bc190bae5f1f3a841643bcd9399bc31028ce25775d93d0109d",
+   "source": "github:moneytoo/Player",
+   "files": {
+    "any": {
+     "url": "https://github.com/moneytoo/Player/releases/download/v0.220/Just.Player.v0.220.apk",
+     "size": 45141534,
+     "sha256": "fbcfa69f7e9887cb17f3e372f16f60be228003167901b2c2ad22c32ead416430",
+     "versionCode": 220
+    }
+   },
+   "art": "banner",
+   "downloads": 4144,
+   "published": "2026-11-12",
+   "stars": 2844
+  },
+  {
+   "id": "vuleo",
+   "name": "Vuleo",
+   "category": "IPTV",
+   "summary": "Um reprodutor IPTV para suas playlists, portais e add-ons do Stremio.",
+   "homepage": "https://vuleo.tv",
+   "package": "com.brillianceappsfinland.playontv",
+   "version": "1.4.0",
+   "minSdk": 24,
+   "tv": true,
+   "signer": "99e53134a2a9d94c16943980cfa280b1f661918f25378c67988f98e2bf150fff",
+   "source": "github:brillianceappsfinland/vuleo-releases",
+   "files": {
+    "any": {
+     "url": "https://github.com/brillianceappsfinland/vuleo-releases/releases/download/v1.4.0%2B356/vuleo.apk",
+     "size": 281240921,
+     "sha256": "9a5f67bb70bdd681b037d5b2aa0801373d42403f9723c61ba7d7ebf056a0f65f",
+     "versionCode": 35609
+    }
+   },
+   "art": "banner",
+   "downloads": 363,
+   "published": "2026-11-03",
+   "stars": 6
+  },
+  {
+   "id": "tivra",
+   "name": "TIVRA",
+   "category": "IPTV",
+   "summary": "Um reprodutor IPTV com guia de TV, para suas playlists.",
+   "homepage": "https://tivratv.com",
+   "package": "com.tivratv.tv",
+   "version": "3.4.8",
+   "minSdk": 24,
+   "tv": true,
+   "signer": "3de3a779229562d815eea26ac7bc7066b3e197235343a5f58801dd3c7f87f384",
+   "source": "url:https://tivratv.com/downloads/tivra-latest.apk",
+   "files": {
+    "any": {
+     "url": "https://tivratv.com/downloads/tivra-latest.apk",
+     "size": 172190669,
+     "sha256": "f9a0169b2903c839d5552c3d68da92eb4721aee0d53afd8d93dc74961196d4b7",
+     "versionCode": 387
+    }
+   },
+   "art": "banner"
+  },
+  {
+   "id": "streamvault",
+   "name": "StreamVault",
+   "category": "IPTV",
+   "summary": "Um reprodutor IPTV grátis para suas playlists.",
+   "homepage": "https://github.com/davidona/streamvault-iptv",
+   "package": "com.streamvault.app",
+   "version": "1.2.8",
+   "minSdk": 25,
+   "tv": true,
+   "signer": "c248b65f3ef3ac2b61c6b21e6129fb1396924a015b6bef21566aced827bf4f4d",
+   "source": "github:davidona/streamvault-iptv",
+   "files": {
+    "any": {
+     "url": "https://github.com/Davidona/StreamVault-IPTV/releases/download/v1.2.8/StreamVault-1.2.8.apk",
+     "size": 60295949,
+     "sha256": "4de34f143549c8013c403659dc059fe8ce7849d299f3571436b9da4eaae9fb08",
+     "versionCode": 30
+    }
+   },
+   "art": "banner",
+   "downloads": 1044,
+   "published": "2026-12-02",
+   "stars": 1145
+  },
+  {
+   "id": "m3uandroid",
+   "name": "M3U Android",
+   "category": "IPTV",
+   "summary": "Um reprodutor IPTV open source, limpo e sem anúncios.",
+   "homepage": "https://github.com/oxyroid/M3UAndroid",
+   "package": "com.m3u.smartphone",
+   "version": "1.15.0",
+   "minSdk": 26,
+   "tv": true,
+   "signer": "49545adef6b5b670f35249e02ead730971f2f8b4b9fedde1f8faf6b499edd747",
+   "source": "github:oxyroid/M3UAndroid",
+   "files": {
+    "armeabi-v7a": {
+     "url": "https://github.com/oxyroid/M3UAndroid/releases/download/v1.15.0/1.15.0_armeabi-v7a.apk",
+     "size": 15054286,
+     "sha256": "8ff0e7f093c1279ca578dd20159cf82cbf11325abe884031ee15907a0967f2af",
+     "versionCode": 144
+    },
+    "arm64-v8a": {
+     "url": "https://github.com/oxyroid/M3UAndroid/releases/download/v1.15.0/1.15.0_arm64-v8a.apk",
+     "size": 15500800,
+     "sha256": "5a3fe9104447bb8241c540705ee3a5be5ae01e6610201ceb9fe9360848421883",
+     "versionCode": 144
+    }
+   },
+   "downloads": 16642,
+   "published": "2025-03-29",
+   "stars": 1287
+  },
+  {
+   "id": "smarttube",
+   "name": "SmartTube",
+   "category": "Vídeo",
+   "summary": "Um cliente de YouTube feito para o controle da TV.",
+   "homepage": "https://github.com/yuliskov/SmartTube",
+   "package": "org.smarttube.stable",
+   "version": "32.80",
+   "minSdk": 17,
+   "tv": true,
+   "signer": "109735aa24fe85e2e1623ebb3b1ecc4bf4263f4c6374e4411d646bfa2eda482a",
+   "source": "github:yuliskov/SmartTube",
+   "files": {
+    "armeabi-v7a": {
+     "url": "https://github.com/yuliskov/SmartTube/releases/download/32.80s/SmartTube_stable_32.80_armeabi-v7a.apk",
+     "size": 25569109,
+     "sha256": "f90eea37b474f848ba37e8bfc37df5ab31517aa41e12d0d38e185e62378488b8",
+     "versionCode": 2470
+    },
+    "arm64-v8a": {
+     "url": "https://github.com/yuliskov/SmartTube/releases/download/32.80s/SmartTube_stable_32.80_arm64-v8a.apk",
+     "size": 26782777,
+     "sha256": "c1e1dfdf51aeadf7dc90a27ee2e28bd885dad6a4991d4b8084045a4e3a8f7ad4",
+     "versionCode": 2470
+    }
+   },
+   "art": "banner",
+   "downloads": 38439,
+   "published": "2026-11-19",
+   "stars": 37044
+  },
+  {
+   "id": "tizentube",
+   "name": "TizenTube Cobalt",
+   "category": "Vídeo",
+   "summary": "YouTube para a TV sem anúncios, com SponsorBlock.",
+   "homepage": "https://github.com/reisxd/TizenTubeCobalt",
+   "package": "io.gh.reisxd.tizentube.cobalt",
+   "version": "2.0.3",
+   "minSdk": 24,
+   "tv": true,
+   "signer": "378ea3935af1b95c32f6ce193f4ff7f420cdc2d7160c8c866d28d6a91042ec9a",
+   "source": "github:reisxd/TizenTubeCobalt",
+   "files": {
+    "armeabi-v7a": {
+     "url": "https://github.com/reisxd/TizenTubeCobalt/releases/download/v2.0.3/cobalt-arm.apk",
+     "size": 80570825,
+     "sha256": "72a3527f520db3a1b414916ad96481244e451c41e272ae33344ae5e79abb37dd",
+     "versionCode": 203
+    },
+    "arm64-v8a": {
+     "url": "https://github.com/reisxd/TizenTubeCobalt/releases/download/v2.0.3/cobalt-arm64.apk",
+     "size": 153048724,
+     "sha256": "4e3df211abb243cb06b06ba3676fe62c3d5b59baa47c1a0050cb180b3493e539",
+     "versionCode": 203
+    }
+   },
+   "art": "banner",
+   "downloads": 72643,
+   "published": "2026-10-16",
+   "stars": 3758
+  },
+  {
+   "id": "newpipe",
+   "name": "NewPipe",
+   "category": "Vídeo",
+   "summary": "Um front-end leve do YouTube, sem conta.",
+   "homepage": "https://newpipe.net",
+   "package": "org.schabi.newpipe",
+   "version": "0.29.3",
+   "minSdk": 23,
+   "tv": true,
+   "signer": "cb84069bd68116bafae5ee4ee5b08a567aa6d898404e7cb12f9e756df5cf5cab",
+   "source": "github:TeamNewPipe/NewPipe",
+   "files": {
+    "any": {
+     "url": "https://github.com/TeamNewPipe/NewPipe/releases/download/v0.29.3/NewPipe_v0.29.3.apk",
+     "size": 16980865,
+     "sha256": "0ab2b9b5103bd3173cb4540f9a2fe660d93a44ac17254e7d13b26d1d8f012192",
+     "versionCode": 1017
+    }
+   },
+   "art": "banner",
+   "downloads": 102266,
+   "published": "2026-11-10",
+   "stars": 41288
+  },
+  {
+   "id": "xtra",
+   "name": "Xtra",
+   "category": "Vídeo",
+   "summary": "Um reprodutor da Twitch com chat.",
+   "homepage": "https://github.com/crackededed/Xtra",
+   "package": "com.github.andreyasadchy.xtra",
+   "version": "2.61.1",
+   "minSdk": 24,
+   "tv": true,
+   "signer": "70f4c9d051037896d593ea841f30957204ef6c45d7e491a852c017552a46d543",
+   "source": "github:crackededed/Xtra",
+   "files": {
+    "any": {
+     "url": "https://github.com/crackededed/Xtra/releases/download/latest/app-release.apk",
+     "size": 36288939,
+     "sha256": "fdbb48db205f27c36163186417860eb787eaa10002951a95ee973d50451d86e4",
+     "versionCode": 121
+    }
+   },
+   "art": "icon",
+   "downloads": 5087,
+   "published": "2026-12-01",
+   "stars": 2401
+  },
+  {
+   "id": "projectivy",
+   "name": "Projectivy Launcher",
+   "category": "Launchers",
+   "summary": "Uma tela inicial limpa e personalizável.",
+   "homepage": "https://github.com/spocky/miproja1",
+   "package": "com.spocky.projengmenu",
+   "version": "4.74",
+   "minSdk": 23,
+   "tv": true,
+   "signer": "f6697bf4082ee97511e4de07863193884a015b7ab5860430321bda1042b0aadd",
+   "source": "github:spocky/miproja1",
+   "files": {
+    "any": {
+     "url": "https://github.com/spocky/miproja1/releases/download/4.74/ProjectivyLauncher-4.74-c101-xda-release.apk",
+     "size": 11488308,
+     "sha256": "754b13d8ed9cf12d1b42c99c0e79c41a61e4516ec36d0710ce3d8f6283e509fc",
+     "versionCode": 101
+    }
+   },
+   "art": "banner",
+   "downloads": 43604,
+   "published": "2026-11-22",
+   "stars": 2508
+  },
+  {
+   "id": "at4k",
+   "name": "AT4K Launcher",
+   "category": "Launchers",
+   "summary": "Uma tela inicial limpa, no estilo Apple TV.",
+   "homepage": "https://at4klauncher.com",
+   "package": "com.overdevs.at4k",
+   "version": "1.4",
+   "minSdk": 27,
+   "tv": true,
+   "signer": "bfc84ab1296c72653ebca20a2f4cd293bc342a67dd4c61df931edfbad5271685",
+   "source": "github:avadhesh18/at4k",
+   "files": {
+    "any": {
+     "url": "https://github.com/avadhesh18/at4k/releases/download/v1.4/app-release.apk",
+     "size": 8840869,
+     "sha256": "be12ff10d4528a8e02705e52c96eee3290dcfef3e745a57d7cfe3fa4b72362c8",
+     "versionCode": 21
+    }
+   },
+   "art": "banner",
+   "downloads": 737,
+   "published": "2026-12-04",
+   "stars": 793
+  },
+  {
+   "id": "monet",
+   "name": "Monet Launcher",
+   "category": "Launchers",
+   "summary": "Uma tela inicial organizada, com alternador de apps e remapeamento de botões.",
+   "homepage": "https://github.com/Klevico/Monet-Launcher",
+   "package": "com.klevico.monet",
+   "version": "1.1.6",
+   "minSdk": 26,
+   "tv": true,
+   "signer": "4bec386a6baae56f0694d3be54f67e0625b973109e0dbb947df2a5d0254975e0",
+   "source": "github:Klevico/Monet-Launcher",
+   "files": {
+    "any": {
+     "url": "https://github.com/Klevico/Monet-Launcher/releases/download/v1.1.6/monet-1.1.6.apk",
+     "size": 20920356,
+     "sha256": "934f2b418468a35cc2587aaa4bb3dd39d520c2361290eba0466768ec9f2b52fe",
+     "versionCode": 140
+    }
+   },
+   "art": "banner",
+   "downloads": 729,
+   "published": "2026-12-02",
+   "stars": 367
+  },
+  {
+   "id": "flauncher",
+   "name": "FLauncher",
+   "category": "Launchers",
+   "summary": "Uma tela inicial open source e simples, com categorias de apps.",
+   "homepage": "https://github.com/osrosal/flauncher",
+   "package": "me.efesser.flauncher",
+   "version": "2025.07.001",
+   "minSdk": 21,
+   "tv": true,
+   "signer": "3ef9f30df1f52f48b4b0c524a6e1861faedd2cccfa96d03e90076a1e30dec101",
+   "source": "github:osrosal/flauncher",
+   "files": {
+    "armeabi-v7a": {
+     "url": "https://github.com/osrosal/flauncher/releases/download/v2025.07.001/flauncher-armeabi-v7a-release.apk",
+     "size": 10581743,
+     "sha256": "467fd0befe6daa3993a8a34a3981a631858ace28b38d9836d691478af8b71e40",
+     "versionCode": 20
+    },
+    "arm64-v8a": {
+     "url": "https://github.com/osrosal/flauncher/releases/download/v2025.07.001/flauncher-arm64-v8a-release.apk",
+     "size": 10990590,
+     "sha256": "6e366d960d1c42ff923bddf86a034a231800924c0d395aefa7c448b1c4e8896f",
+     "versionCode": 20
+    }
+   },
+   "art": "banner",
+   "downloads": 7287,
+   "published": "2025-07-27",
+   "stars": 321
+  },
+  {
+   "id": "barelauncher",
+   "name": "Bare Launcher",
+   "category": "Launchers",
+   "summary": "Uma tela inicial minúscula e rápida, só com seus apps.",
+   "homepage": "https://github.com/f102mithunysypdlcjr-pixel/BareLauncherv3",
+   "package": "com.bare.launcher",
+   "version": "2.2.0",
+   "minSdk": 26,
+   "tv": true,
+   "signer": "0dee6d87ac58781599eabceacf04318ada3c2495ebc8ad16a4bfdde24fe089f8",
+   "source": "github:f102mithunysypdlcjr-pixel/BareLauncherv3",
+   "files": {
+    "any": {
+     "url": "https://github.com/f102mithunysypdlcjr-pixel/BareLauncherv3/releases/download/v2.2.0/BareLauncher.apk",
+     "size": 104580,
+     "sha256": "83089ab84ad99df8d861e3d152bc6a51aea9b07be0d71284109f1a3c5267fe0c",
+     "versionCode": 30
+    }
+   },
+   "art": "icon",
+   "downloads": 7865,
+   "published": "2026-07-20",
+   "stars": 145
+  },
+  {
+   "id": "homeonfire",
+   "name": "Home on Fire",
+   "category": "Launchers",
+   "summary": "Faz o botão Início do Fire TV abrir o seu próprio launcher.",
+   "homepage": "https://github.com/toolicious/home-on-fire",
+   "package": "io.github.toolicious.homeonfire",
+   "version": "1.5.2",
+   "minSdk": 21,
+   "tv": true,
+   "signer": "ed50072a63376ba7c7f6ffc6dc566c569044d9982d5b3fa97fe534cd96610d4f",
+   "source": "github:toolicious/home-on-fire",
+   "files": {
+    "any": {
+     "url": "https://github.com/toolicious/home-on-fire/releases/download/v1.5.2/home-on-fire.apk",
+     "size": 195203,
+     "sha256": "87403c961264cc2e36e53cf571777ec20705eb87f46794cb0ac667135a98d9fe",
+     "versionCode": 140
+    }
+   },
+   "art": "banner",
+   "downloads": 21487,
+   "published": "2026-09-22",
+   "stars": 126
+  },
+  {
+   "id": "couchy",
+   "name": "Couchy Launcher",
+   "category": "Launchers",
+   "summary": "Uma tela inicial open source e leve para o sofá.",
+   "homepage": "https://github.com/conreo/couchy-launcher",
+   "package": "com.conreo.couchytv",
+   "version": "1.0.6",
+   "minSdk": 21,
+   "tv": true,
+   "signer": "ac27073beac802ce1aa6a7ba7e0cf5029e3afa27ae09f7388a0576357c7d33b0",
+   "source": "github:conreo/couchy-launcher",
+   "files": {
+    "any": {
+     "url": "https://github.com/conreo/couchy-launcher/releases/download/v1.0.6/Couchy-Launcher-v1.0.6.apk",
+     "size": 2282007,
+     "sha256": "9d065bbefada54eaad65e3174e606d03c2f767000efb5ebe6343ea8b6b439c8a",
+     "versionCode": 7
+    }
+   },
+   "downloads": 25595,
+   "published": "2026-08-01",
+   "stars": 177
+  },
+  {
+   "id": "arclauncher",
+   "name": "Arc Launcher",
+   "category": "Launchers",
+   "summary": "Uma tela inicial open source e bonita.",
+   "homepage": "https://github.com/meddouribadis/arclauncher",
+   "package": "com.omeda.arc",
+   "version": "1.3.0",
+   "minSdk": 24,
+   "tv": true,
+   "signer": "93cd0cff69f6df008d0d6c10a20890c6702067e7f2cd0afa61cd01a4cb3d0ae7",
+   "source": "github:meddouribadis/arclauncher",
+   "files": {
+    "armeabi-v7a": {
+     "url": "https://github.com/meddouribadis/arclauncher/releases/download/1.3.0/arclauncher-1.3.0-armeabi-v7a.apk",
+     "size": 20740811,
+     "sha256": "a0b157fb686ac460ca2d034f4a6bdb8ac19c9177b7cc530810f72ddd938556eb",
+     "versionCode": 4139
+    },
+    "arm64-v8a": {
+     "url": "https://github.com/meddouribadis/arclauncher/releases/download/1.3.0/arclauncher-1.3.0-arm64-v8a.apk",
+     "size": 22890263,
+     "sha256": "374fab97b06f10d9b45cb23d1146ddc3648982b7bde5ca401f7e7202b9e91024",
+     "versionCode": 4139
+    }
+   },
+   "art": "banner",
+   "downloads": 274,
+   "published": "2026-11-30",
+   "stars": 657
+  },
+  {
+   "id": "ltvlauncher",
+   "name": "LTvLauncher",
+   "category": "Launchers",
+   "summary": "Um launcher de TV open source e minimalista.",
+   "homepage": "https://github.com/LeanBitLab/LtvLauncher",
+   "package": "com.leanbitlab.ltvL",
+   "version": "2026.12.06",
+   "minSdk": 21,
+   "tv": true,
+   "signer": "df819e5940a514f3d2d5d19d852c18e4cbe2d1d636cb92011b8c101dac72aa9a",
+   "source": "github:LeanBitLab/LtvLauncher",
+   "files": {
+    "armeabi-v7a": {
+     "url": "https://github.com/leanbitlab-org/LtvLauncher/releases/download/v2026.12.06/LTvLauncher-armeabi-v7a-release.apk",
+     "size": 10020964,
+     "sha256": "d3ead8b6b3bfc1171381f4fbb6648f6caaf9437ffb25a4458786f99850a2fc78",
+     "versionCode": 8119
+    },
+    "arm64-v8a": {
+     "url": "https://github.com/leanbitlab-org/LtvLauncher/releases/download/v2026.12.06/LTvLauncher-arm64-v8a-release.apk",
+     "size": 10372829,
+     "sha256": "6502692cc2bd475454ce903a5aa25e5294d943c233e711f8b207385755342894",
+     "versionCode": 8119
+    }
+   },
+   "art": "icon",
+   "downloads": 480,
+   "published": "2026-12-05",
+   "stars": 517
+  },
+  {
+   "id": "moonlight",
+   "name": "Moonlight",
+   "category": "Jogos",
+   "summary": "Transmita jogos do seu PC para a TV.",
+   "homepage": "https://moonlight-stream.org",
+   "package": "com.limelight",
+   "version": "12.2",
+   "minSdk": 21,
+   "tv": true,
+   "signer": "d6ce3a4df15060fe488fe52441a549dee4ba199b36e2cb1ed9085cca8bfa1aca",
+   "source": "github:moonlight-stream/moonlight-android",
+   "files": {
+    "any": {
+     "url": "https://github.com/moonlight-stream/moonlight-android/releases/download/v12.2/app-nonRoot-release.apk",
+     "size": 11137885,
+     "sha256": "a871f6190365386ef3ac5722a016d4da015ee1555631ec257f6e5dc3f4a45fe0",
+     "versionCode": 315
+    }
+   },
+   "art": "banner",
+   "downloads": 108640,
+   "published": "2026-09-12",
+   "stars": 7753
+  },
+  {
+   "id": "artemis",
+   "name": "Artemis",
+   "category": "Jogos",
+   "summary": "Moonlight com extras, para transmitir jogos de um PC com Apollo.",
+   "homepage": "https://github.com/ClassicOldSong/moonlight-android",
+   "package": "com.limelight.noir",
+   "version": "20.2.6",
+   "minSdk": 21,
+   "tv": true,
+   "signer": "d06f9a5fadeddef3910b1506e7a24d1c628ce42e72ba3660340dbb9f5dea81d6",
+   "source": "github:ClassicOldSong/moonlight-android",
+   "files": {
+    "any": {
+     "url": "https://github.com/ClassicOldSong/moonlight-android/releases/download/v20.2.6/artemis-nonRoot_game-release.apk",
+     "size": 12082799,
+     "sha256": "6735b5fdd790410ea726754235f49757fa594ef01da1e5acadf72690c9423f6c",
+     "versionCode": 57
+    }
+   },
+   "art": "banner",
+   "downloads": 344349,
+   "published": "2025-08-08",
+   "stars": 4316
+  },
+  {
+   "id": "retroarch",
+   "name": "RetroArch",
+   "category": "Jogos",
+   "summary": "Jogue clássicos dos consoles com um controle.",
+   "homepage": "https://www.retroarch.com",
+   "package": "com.retroarch",
+   "version": "1.22.2_GIT",
+   "minSdk": 16,
+   "tv": true,
+   "signer": "d7a5eab30902c9b2775af6fb4eac2d294a64634fb47dd1382bc3ac5bf669982e",
+   "source": "versioned:https://buildbot.libretro.com/stable/",
+   "files": {
+    "any": {
+     "url": "https://buildbot.libretro.com/stable/1.22.2/android/RetroArch.apk",
+     "size": 198332624,
+     "sha256": "2eca60b3a540697cd7676edea2fbabdfaf54c3ae958584168231981099d2868a",
+     "versionCode": 1763607132
+    }
+   },
+   "art": "banner"
+  },
+  {
+   "id": "ppsspp",
+   "name": "PPSSPP",
+   "category": "Jogos",
+   "summary": "Jogue jogos de PSP em HD.",
+   "homepage": "https://www.ppsspp.org",
+   "package": "org.ppsspp.ppsspp",
+   "version": "v1.20.4",
+   "minSdk": 21,
+   "tv": true,
+   "signer": "c5342629df16762391907b3297aad122b4c1a8a9e608dfb94217a08e3bbf13a2",
+   "source": "page:https://www.ppsspp.org/download/",
+   "files": {
+    "any": {
+     "url": "https://www.ppsspp.org/files/1_20_4/ppsspp.apk",
+     "size": 45448397,
+     "sha256": "dd702a31270ecd68db37afee311d6efe08b1d4da9601d2750ce1a73bbd316c3f",
+     "versionCode": 120040000
+    }
+   },
+   "art": "banner"
+  },
+  {
+   "id": "daijisho",
+   "name": "Daijishō",
+   "category": "Jogos",
+   "summary": "Um front-end de biblioteca de jogos para seus emuladores.",
+   "homepage": "https://github.com/TapiocaFox/Daijishou",
+   "package": "com.magneticchen.daijishou",
+   "version": "1.5.0",
+   "minSdk": 26,
+   "tv": true,
+   "signer": "c1dc929edf4c062eaeee609ec009c7859e34050e62058282d1eaf5e8b2c22f51",
+   "source": "github:TapiocaFox/Daijishou",
+   "files": {
+    "any": {
+     "url": "https://github.com/TapiocaFox/Daijishou/releases/download/v1.5.0/416.apk",
+     "size": 17912484,
+     "sha256": "c09989b5d938f41cc1d53d2f38fa3b1261a40bc4d8dcf8367cce83353457df51",
+     "versionCode": 416
+    }
+   },
+   "art": "banner",
+   "downloads": 185436,
+   "published": "2026-01-15",
+   "stars": 2011
+  },
+  {
+   "id": "aerialviews",
+   "name": "Aerial Views",
+   "category": "Proteções de tela",
+   "summary": "Proteção de tela com vídeos aéreos no estilo Apple TV.",
+   "homepage": "https://github.com/theothernt/AerialViews",
+   "package": "com.neilturner.aerialviews",
+   "version": "1.9.0",
+   "minSdk": 24,
+   "tv": true,
+   "signer": "383b3b2df6d2b17cec60542c576408b0deae502f37749eb5ac7fef2f206fa51b",
+   "source": "github:theothernt/AerialViews",
+   "files": {
+    "any": {
+     "url": "https://github.com/theothernt/AerialViews/releases/download/1.9.0/aerial-views-1.9.0.apk",
+     "size": 9929429,
+     "sha256": "c512ccef9d8ea32c7b03286e6b6d3bed393a0b02dadb3b5db23d79e4beee3d0d",
+     "versionCode": 156
+    }
+   },
+   "art": "banner",
+   "downloads": 1642,
+   "published": "2026-12-03",
+   "stars": 1244
+  },
+  {
+   "id": "localsend",
+   "name": "LocalSend",
+   "category": "Ferramentas",
+   "summary": "Envie arquivos para a TV do celular ou do computador por Wi-Fi.",
+   "homepage": "https://localsend.org",
+   "package": "org.localsend.localsend_app",
+   "version": "1.19.0",
+   "minSdk": 24,
+   "tv": true,
+   "signer": "3220c353a73cfbd0c2f3052471c445324cf452bcba26de1c473a52fe5c44e1d6",
+   "source": "github:localsend/localsend",
+   "files": {
+    "armeabi-v7a": {
+     "url": "https://github.com/localsend/localsend/releases/download/v1.19.0/LocalSend-1.19.0-android-arm32v7.apk",
+     "size": 39516499,
+     "sha256": "75a5184bfc41be92b16a8506721761e8437634fe71df92c5fa0f3f4d8320cfb0",
+     "versionCode": 652
+    },
+    "arm64-v8a": {
+     "url": "https://github.com/localsend/localsend/releases/download/v1.19.0/LocalSend-1.19.0-android-arm64v8.apk",
+     "size": 46760593,
+     "sha256": "bdc69f794ef493dbcf437f2ba8d959ece1712eff50f3f6274970f11c5bdb1bce",
+     "versionCode": 653
+    }
+   },
+   "art": "banner",
+   "downloads": 115027,
+   "published": "2026-11-24",
+   "stars": 102889
+  },
+  {
+   "id": "tvbro",
+   "name": "TV Bro",
+   "category": "Ferramentas",
+   "summary": "Um navegador web feito para o controle, com o motor do Firefox dentro.",
+   "homepage": "https://github.com/truefedex/tv-bro",
+   "package": "com.phlox.tvwebbrowser.gecko",
+   "version": "3.1.1",
+   "minSdk": 26,
+   "tv": true,
+   "signer": "5aa54ff8346c6aa7659cd6330a3f6fb3ca6971f67f2da42f90909024986f6540",
+   "source": "github:truefedex/tv-bro",
+   "files": {
+    "armeabi-v7a": {
+     "url": "https://github.com/truefedex/tv-bro/releases/download/v3.1.1/tvbro-3.1.1-generic-geckoIncluded-armeabi-v7a.apk",
+     "size": 156198599,
+     "sha256": "bdc9cb68e83d95ce1669495b4136335ded2d882729c2374710b7664ea5b4b4a6",
+     "versionCode": 87
+    },
+    "arm64-v8a": {
+     "url": "https://github.com/truefedex/tv-bro/releases/download/v3.1.1/tvbro-3.1.1-generic-geckoIncluded-arm64-v8a.apk",
+     "size": 194713277,
+     "sha256": "524cefe3fb6f21afb04057a3e1508f1c6a69dce1b70f50ede2c8293d2dabce0a",
+     "versionCode": 87
+    }
+   },
+   "art": "banner",
+   "downloads": 1730,
+   "published": "2026-12-01",
+   "stars": 1991
+  },
+  {
+   "id": "materialfiles",
+   "name": "Material Files",
+   "category": "Ferramentas",
+   "summary": "Um gerenciador de arquivos, com compartilhamentos de rede.",
+   "homepage": "https://github.com/zhanghai/MaterialFiles",
+   "package": "me.zhanghai.android.files",
+   "version": "1.7.5",
+   "minSdk": 23,
+   "tv": true,
+   "signer": "873b9b60c77cf7f3cd5fae66d0fe112c4a86973e118ee8a29c346c4c673c97f0",
+   "source": "github:zhanghai/MaterialFiles",
+   "files": {
+    "any": {
+     "url": "https://github.com/zhanghai/MaterialFiles/releases/download/v1.7.5/app-release-universal.apk",
+     "size": 13747821,
+     "sha256": "f2e7f028fbddf51d7ee90ace27a1ae4b247511e12514d1def6c9e52435feac40",
+     "versionCode": 40
+    }
+   },
+   "art": "banner",
+   "downloads": 82724,
+   "published": "2026-09-20",
+   "stars": 9687
+  },
+  {
+   "id": "totalcmd",
+   "name": "Total Commander",
+   "category": "Ferramentas",
+   "summary": "Um gerenciador de arquivos de dois painéis, com acesso à rede e à nuvem.",
+   "homepage": "https://www.ghisler.com/android.htm",
+   "package": "com.ghisler.android.TotalCommander",
+   "version": "3.62d",
+   "minSdk": 8,
+   "tv": true,
+   "signer": "e50eb216a57d5eb0b1e67802e783df7b587bdbdc379e3e296f89b49ed32f00fd",
+   "source": "page:https://api.github.com/repos/chrisgch/tca/contents/fdroid/repo",
+   "files": {
+    "any": {
+     "url": "https://raw.githubusercontent.com/chrisgch/tca/master/fdroid/repo/tcandroid-down362d-universal.apk",
+     "size": 5599020,
+     "sha256": "d918ccc0506f6ac3b72fb2cc4dc1eccb3f83eb873077d982a79054d8d65467e4",
+     "versionCode": 2490
+    }
+   },
+   "art": "banner"
+  },
+  {
+   "id": "aurorastore",
+   "name": "Aurora Store",
+   "category": "Ferramentas",
+   "summary": "Instale apps grátis do Google Play sem uma conta Google.",
+   "homepage": "https://auroraoss.com",
+   "package": "com.aurora.store",
+   "version": "4.8.5",
+   "minSdk": 23,
+   "tv": true,
+   "signer": "5c83c7672b929955dc0a1db89a5e6ae4389e2eae7ec939956041694e5815f532",
+   "source": "page:https://f-droid.org/packages/com.aurora.store/",
+   "files": {
+    "any": {
+     "url": "https://f-droid.org/repo/com.aurora.store_77.apk",
+     "size": 9950822,
+     "sha256": "925f1ab362c0dab909df1329599fdcbe7b8f1191b07da4f5b270091416296c1d",
+     "versionCode": 77
+    }
+   },
+   "art": "banner"
+  },
+  {
+   "id": "appmanager",
+   "name": "App Manager",
+   "category": "Ferramentas",
+   "summary": "Veja, desative e faça backup dos apps instalados.",
+   "homepage": "https://github.com/MuntashirAkon/AppManager",
+   "package": "io.github.muntashirakon.AppManager",
+   "version": "4.1.1",
+   "minSdk": 21,
+   "tv": true,
+   "signer": "320c0c0fe8cef873f2b554cb88c837f1512589dcced50c5b25c43c04596760ab",
+   "source": "github:MuntashirAkon/AppManager",
+   "files": {
+    "any": {
+     "url": "https://github.com/MuntashirAkon/AppManager/releases/download/v4.1.1/AppManager_v4.1.1.apk",
+     "size": 28270163,
+     "sha256": "2540d6d9352acd8b04d6210140630a380abb1bc46ad4745c89ad97603dee3c40",
+     "versionCode": 451
+    }
+   },
+   "art": "banner",
+   "downloads": 113809,
+   "published": "2026-09-04",
+   "stars": 9860
+  },
+  {
+   "id": "shizuku",
+   "name": "Shizuku",
+   "category": "Ferramentas",
+   "summary": "Permite a outros apps usar acesso de nível de sistema sem root.",
+   "homepage": "https://shizuku.rikka.app",
+   "package": "moe.shizuku.privileged.api",
+   "version": "13.6.0.r1086.2650830c",
+   "minSdk": 24,
+   "tv": true,
+   "signer": "268b5590e868fb08bae7e0ac413564cd1ff88f5ccff74af9dbd0dc918e30db30",
+   "source": "github:RikkaApps/Shizuku",
+   "files": {
+    "any": {
+     "url": "https://github.com/RikkaApps/Shizuku/releases/download/v13.6.0/shizuku-v13.6.0.r1086.2650830c-release.apk",
+     "size": 2571773,
+     "sha256": "6e273ab0e991c4e79bc8b1bbb9b9dd739ccac1a8712a541a214078886b7b790f",
+     "versionCode": 1086
+    }
+   },
+   "art": "icon",
+   "downloads": 4203475,
+   "published": "2025-05-25",
+   "stars": 35873
+  },
+  {
+   "id": "tailscale",
+   "name": "Tailscale",
+   "category": "Rede",
+   "summary": "Alcance seu servidor ou mídia de casa de qualquer lugar.",
+   "homepage": "https://tailscale.com",
+   "package": "com.tailscale.ipn",
+   "version": "1.106.4-t88274021a-g4c5748e93",
+   "minSdk": 26,
+   "tv": true,
+   "signer": "5cdb295551bfe1a087fed6acda07141c6c929fa7c29bd273a7092813acc434bf",
+   "source": "index:https://pkgs.tailscale.com/stable/",
+   "files": {
+    "any": {
+     "url": "https://pkgs.tailscale.com/stable/tailscale-android-universal-1.106.4.apk",
+     "size": 107907665,
+     "sha256": "2e74591e1f7ddee4d1070ebe3b1cd7a5786dd882759d0d9a7ca25552147ca7e1",
+     "versionCode": 299393140
+    }
+   },
+   "art": "banner"
+  },
+  {
+   "id": "wireguard",
+   "name": "WireGuard",
+   "category": "Rede",
+   "summary": "Uma VPN rápida para alcançar sua rede de casa.",
+   "homepage": "https://www.wireguard.com",
+   "package": "com.wireguard.android",
+   "version": "1.0.20260315",
+   "minSdk": 24,
+   "tv": true,
+   "signer": "84a13fa2c4e0064b0c11654b8a86574b7a9b9352a3834cee32455b061c3d4127",
+   "source": "index:https://download.wireguard.com/android-client/",
+   "files": {
+    "any": {
+     "url": "https://download.wireguard.com/android-client/com.wireguard.android-1.0.20260315.apk",
+     "size": 16943472,
+     "sha256": "f92971bc804f4c448e8845ae97e426095eab06ec09a2473a3fa2cfe7288e3298",
+     "versionCode": 519
+    }
+   },
+   "art": "banner"
+  },
+  {
+   "id": "protonvpn",
+   "name": "Proton VPN",
+   "category": "Rede",
+   "summary": "Uma VPN com plano grátis, dos criadores do Proton Mail.",
+   "homepage": "https://protonvpn.com",
+   "package": "ch.protonvpn.android",
+   "version": "5.22.3.0",
+   "minSdk": 26,
+   "tv": true,
+   "signer": "dcc9439ec1a6c6a8d0203f3423ee42bcc8b970628e53cb73a0393f398dd5b853",
+   "source": "github:ProtonVPN/android-app",
+   "files": {
+    "any": {
+     "url": "https://github.com/ProtonVPN/android-app/releases/download/5.22.3.0/ProtonVPN-5.22.3.0.605220300.-production-vanilla-direct-release.apk",
+     "size": 59701792,
+     "sha256": "5b33cf9b0a68769980f65527d4bdbeb5edb2d6c74511ddf81411ef327dbcb46c",
+     "versionCode": 605220300
+    }
+   },
+   "art": "banner",
+   "downloads": 20826,
+   "published": "2026-12-02",
+   "stars": 4406
+  },
+  {
+   "id": "netguard",
+   "name": "NetGuard",
+   "category": "Rede",
+   "summary": "Um firewall que não precisa de root: escolha quais apps podem ficar online.",
+   "homepage": "https://netguard.me",
+   "package": "eu.faircode.netguard",
+   "version": "2.337",
+   "minSdk": 23,
+   "tv": false,
+   "signer": "e4a260a2dce7b7af23ee919c489e15fd0102b93f9e7c9d82b09c0b395000e4d4",
+   "source": "github:M66B/NetGuard",
+   "files": {
+    "any": {
+     "url": "https://github.com/M66B/NetGuard/releases/download/2.337/NetGuard-v2.337-release.apk",
+     "size": 3222200,
+     "sha256": "150a0362f04408c2d3cc7fb38d7e126445019d523489c8d82df6fb456c4e6ad2",
+     "versionCode": 2026080101
+    }
+   },
+   "art": "icon",
+   "downloads": 56692,
+   "published": "2026-08-01",
+   "stars": 4065
+  }
+ ]
+}
