@@ -237,7 +237,7 @@ final class DiscoverDialog {
             IO.execute(() -> {
                 String err = null;
                 try {
-                    LocalAdbClient.grantTvPermissions(activity, () -> main.post(() ->
+                    AdbBridge.grantTvPermissions(activity, () -> main.post(() ->
                             Toast.makeText(activity, R.string.adb_accept_prompt, Toast.LENGTH_LONG).show()));
                 } catch (Exception e) {
                     err = e.getMessage();

@@ -38,6 +38,14 @@ import java.util.regex.Pattern;
  * of "inputs" opens the input switcher, for a remote whose source button sends a key Android does not map,
  * one of the action words (back, home, recents, mute, sleep, screensaver, settings, wifi, library) does that action, and
  * "package/.Activity" opens that activity rather than the app's launcher entry (an add-on's quick bar, say).
+ *
+ * LabsWill Stage 3 note — what of the old remapper survives here, and why: USER button remapping
+ * (the Learn Button UI, per-user mappings in FeaturePrefs, the phone QR editor) is retired;
+ * remapd (Gerenciador → Remote) owns remapping now, system-wide and at the input level. This
+ * class stays because it is shared infrastructure, not just the remapper: HomeKeyService's
+ * Fire TV Home/startup path and InputKeyService's Input-button role both drive their keys
+ * through it, fed ONLY by build-time app_keys (config.xml / theme config.json) since Config
+ * stopped layering user entries in. Deleting it would take the structural Home path with it.
  */
 final class RemoteKeys {
 

@@ -53,10 +53,15 @@ android {
 
     buildTypes {
         release {
+            // Stickman port: the bridge components are manifest components, which R8 always
+            // keeps, but Stage 2's stickd is started via app_process BY CLASS NAME from the
+            // ensure script, so its keep rules live in our own overlay file
+            // (stickman-proguard-rules.pro, copied beside this build file by apply-setup)
+            // instead of upstream's proguard-rules.pro.
             // R8 strips and optimises the code (AndroidX included): smaller APK, faster start on a slow TV CPU.
             minifyEnabled true
             shrinkResources true
-            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro', 'stickman-proguard-rules.pro'
             // Uses stable release keystore in GitHub Actions / signed builds; falls back to debug key for local dev builds.
             signingConfig hasReleaseKey ? signingConfigs.release : signingConfigs.debug
         }
@@ -67,6 +72,13 @@ android {
             // Kotlin metadata pulled in by AndroidX's dependencies. This launcher is plain Java and never reads it;
             // leaving it out saves about 14 KB of every install.
             excludes += ['kotlin/**', 'META-INF/*.version', 'META-INF/*.kotlin_module', 'DebugProbesKt.bin']
+        }
+        jniLibs {
+            // Stickman port (Stage 3): libremapd.so / libtoybox.so are statically linked
+            // EXECUTABLES packaged as native libs (the CI compiles remapd into jniLibs after
+            // the overlays are applied; see patches/stickman-native/README.md). They are
+            // already stripped by the cross toolchain — keep AGP's own strip pass off them.
+            keepDebugSymbols += ['**/libremapd.so', '**/libtoybox.so']
         }
     }
 

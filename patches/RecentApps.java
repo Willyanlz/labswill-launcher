@@ -89,10 +89,10 @@ final class RecentApps {
         List<MediaController> controllers = mediaTracker != null ? mediaTracker.controllers() : null;
         if (!AppForceStopper.isProtectedAccessibilityPackage(ctx, pkg)) {
             terminatePackage(ctx.getSystemService(ActivityManager.class), pkg, controllers);
-            // Fast silent loopback ADB force-stop if previously authorized (zero Settings flash).
+            // Fast silent self-ADB bridge force-stop if the bridge was set up before (zero Settings flash).
             final Context app = ctx.getApplicationContext();
             new Thread(() -> {
-                if (!LocalAdbClient.forceStopSilent(app, pkg)) {
+                if (!AdbBridge.forceStopSilent(app, pkg)) {
                     new android.os.Handler(android.os.Looper.getMainLooper()).post(() ->
                             AppForceStopper.forceStop(app, Collections.singletonList(pkg), returnToRecents, null));
                 }

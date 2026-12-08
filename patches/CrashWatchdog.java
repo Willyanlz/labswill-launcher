@@ -15,7 +15,7 @@ import java.util.List;
 
 /**
  * Crash-loop safeguard: records uncaught exception timestamps in {@code files/home-crashes.txt}.
- * If the launcher crashes 3 times within 5 minutes, automatically attempts a silent loopback ADB
+ * If the launcher crashes 3 times within 5 minutes, automatically attempts a silent self-ADB bridge
  * restore of the stock Google TV launcher (enabling {@code launcherx} BEFORE {@code setupwraith})
  * so the user is never stuck on a black screen.
  */
@@ -56,9 +56,9 @@ final class CrashWatchdog {
         Log.e(TAG, "Recorded launcher crash (" + recent.size() + "/" + CRASH_THRESHOLD + " in 5 min)", throwable);
         if (!shouldRecover) return;
 
-        Log.e(TAG, "Crash-loop threshold reached — restoring stock Google TV launcher via loopback ADB");
+        Log.e(TAG, "Crash-loop threshold reached — restoring stock Google TV launcher via the self-ADB bridge");
         Thread recover = new Thread(() -> {
-            boolean ok = LocalAdbClient.restoreStockLauncherSilent(app);
+            boolean ok = AdbBridge.restoreStockLauncherSilent(app);
             if (ok) {
                 clearHistory(app);
             }

@@ -27,8 +27,18 @@
         tools:ignore="ProtectedPermissions" />
     <!-- Allows closing background apps from the Recents switcher to free RAM. -->
     <uses-permission android:name="android.permission.KILL_BACKGROUND_PROCESSES" />
-    <!-- Lets Continue Watching read Android TV Watch Next & preview channels (granted via ADB or LocalAdbClient). -->
+    <!-- Lets Continue Watching read Android TV Watch Next & preview channels (granted via ADB or the AdbBridge self-ADB bridge). -->
     <uses-permission android:name="android.permission.READ_TV_LISTINGS" />
+    <!-- Stickman bridge (com.gathin.tvhome.stickman): the bridge service runs in the foreground while
+         it talks to adbd; on Android 14 a VPN foreground service declares the systemExempted type. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SYSTEM_EXEMPTED" />
+    <!-- Lets the bridge self-grant logcat access in its ensure script (Tasks/Status pages, Stage 2). -->
+    <uses-permission android:name="android.permission.READ_LOGS"
+        tools:ignore="ProtectedPermissions" />
+    <!-- Lets the Stage 2 manager pages list every installed package (debloat / tasks / app installer). -->
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES"
+        tools:ignore="QueryAllPackagesPermission" />
     <uses-permission android:name="com.android.providers.tv.permission.READ_EPG_DATA" />
     <!-- Lets the in-app GitHub Releases updater hand a verified APK to the system installer. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
@@ -323,6 +333,67 @@
             android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Stickman self-ADB bridge (Stage 1): a VPN that routes only the fake peer 10.99.0.2/32
+             into its own tun, so adbd accepts the app's own ADB connection as "remote" and grants
+             shell (uid 2000). Amazon's stock HOME stays untouched; the bridge only runs shell
+             commands while an operation is queued. -->
+        <service
+            android:name=".stickman.BridgeService"
+            android:exported="false"
+            android:foregroundServiceType="systemExempted"
+            android:permission="android.permission.BIND_VPN_SERVICE">
+            <intent-filter>
+                <action android:name="android.net.VpnService" />
+            </intent-filter>
+        </service>
+        <!-- Fire OS does not deliver BOOT_COMPLETED to sideloaded apps, but restores persisted
+             jobs after a reboot: this job re-runs the bridge ensure once per boot. -->
+        <service
+            android:name=".stickman.BootJob"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+        <receiver
+            android:name=".stickman.BootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+            <!-- Stage 2: a Bluetooth (remote) reconnect is the watchdog's cue to check stickd. -->
+            <intent-filter>
+                <action android:name="android.bluetooth.device.action.ACL_CONNECTED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Stickman manager (Stage 2; Remote section added in Stage 3): the hosted
+             "Gerenciador" screen (Stickman's own shell and pages: Remote, Tasks, Apps, Speed,
+             Sleep, Privacy, Debloat, Shortcuts, Status, Settings), opened from Launcher
+             Settings. Not exported and not a HOME activity: Amazon's stock HOME and the
+             launcher's own MainActivity stay exactly as they were. -->
+        <activity
+            android:name=".stickman.ManagerActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|keyboard|keyboardHidden|uiMode"
+            android:windowSoftInputMode="adjustNothing|stateHidden"
+            android:screenOrientation="landscape"
+            android:theme="@style/Theme.TvHome" />
+        <!-- stickd (running as shell) drives the sleep fade / curtain / boost toast through
+             these broadcasts; the DUMP permission keeps every other app from sending them. -->
+        <receiver
+            android:name=".stickman.FadeReceiver"
+            android:exported="true"
+            android:permission="android.permission.DUMP">
+            <intent-filter>
+                <action android:name="com.gathin.tvhome.stickman.FADE_START" />
+                <action android:name="com.gathin.tvhome.stickman.BOOST_TOAST" />
+                <action android:name="com.gathin.tvhome.stickman.FADE_END" />
+                <action android:name="com.gathin.tvhome.stickman.CURTAIN_ON" />
+                <action android:name="com.gathin.tvhome.stickman.CURTAIN_KEY" />
+                <action android:name="com.gathin.tvhome.stickman.POINTER_ON" />
+                <action android:name="com.gathin.tvhome.stickman.POINTER_OFF" />
             </intent-filter>
         </receiver>
     </application>

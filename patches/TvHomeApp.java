@@ -56,6 +56,13 @@ public final class TvHomeApp extends Application {
         // Back up current explicit user choices so they survive future wipes.
         FeaturePrefs.backupCriticalPrefsIfVersionChanged(this);
         CrashWatchdog.install(this);
+        // Stickman bridge: arm the persisted boot job so the bridge ensure re-runs once per
+        // boot (Fire OS restores persisted jobs even when it skips BOOT_COMPLETED). The job
+        // itself stays inert until the bridge was set up interactively once.
+        try {
+            com.gathin.tvhome.stickman.BootJob.schedule(this);
+        } catch (Throwable ignored) {
+        }
         UiClickSound.init(this);
         ExpressiveGlass.setHomeLiquidOpticsEnabled(FeaturePrefs.isHomeLiquidOpticsEnabled(this));
         ImmichSyncManager.scheduleIfEnabled(this);

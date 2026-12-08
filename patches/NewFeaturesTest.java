@@ -238,30 +238,11 @@ public class NewFeaturesTest {
     }
 
     @Test
-    public void remoteMappingsRoundTripAndExpandWithPrecedence() {
-        List<FeaturePrefs.RemoteMapping> list = Arrays.asList(
-                new FeaturePrefs.RemoteMapping("scan:240", "Netflix\tBtn", "com.nuvio.tv", "discover", "com.netflix.ninja"),
-                new FeaturePrefs.RemoteMapping("KEYCODE_BUTTON_3", "YouTube", "io.gh.reisxd.tizentube.cobalt", "", "com.spotify.tv.android"),
-                new FeaturePrefs.RemoteMapping("scan:999", "Empty", "", "", "")
-        );
-        String raw = FeaturePrefs.serializeRemoteMappings(list);
-        List<FeaturePrefs.RemoteMapping> parsed = FeaturePrefs.parseRemoteMappings(raw);
-        assertEquals(2, parsed.size());
-        assertEquals("scan:240", parsed.get(0).keyToken);
-        assertEquals("Netflix\tBtn", parsed.get(0).label);
-        assertEquals("com.nuvio.tv", parsed.get(0).tap);
-        assertEquals("discover", parsed.get(0).dbl);
-        assertEquals("com.netflix.ninja", parsed.get(0).hold);
-
-        List<String> expanded = FeaturePrefs.expandRemoteMappings(parsed);
-        assertTrue(expanded.contains("scan:240:com.nuvio.tv"));
-        assertTrue(expanded.contains("double:scan:240:discover"));
-        assertTrue(expanded.contains("hold:scan:240:com.netflix.ninja"));
-        assertTrue(expanded.contains("KEYCODE_BUTTON_3:io.gh.reisxd.tizentube.cobalt"));
-        assertTrue(expanded.contains("hold:KEYCODE_BUTTON_3:com.spotify.tv.android"));
-        assertEquals(5, expanded.size());
-
-        // Verify RemoteKeys accepts new overlay action words
+    public void remoteKeysAcceptsOverlayActionWords() {
+        // LabsWill Stage 3: the FeaturePrefs RemoteMapping round-trip/expansion half of this
+        // test went away with the retired user remapper (remapd owns remapping now). What
+        // remains is the RemoteKeys action vocabulary, which the surviving build-time
+        // app_keys entries still use.
         assertTrue(RemoteKeys.isAction("discover"));
         assertTrue(RemoteKeys.isAction("recents_overlay"));
         assertTrue(RemoteKeys.isAction("control_center"));
@@ -363,56 +344,56 @@ public class NewFeaturesTest {
 
     @Test
     public void defaultHomeHelpersAndSafetyGuards() {
-        assertTrue(LocalAdbClient.wifiOwnedBySetupWraith(
+        assertTrue(AdbBridge.wifiOwnedBySetupWraith(
                 "  cname=com.google.android.tungsten.setupwraith cuid=10072\n"));
-        assertTrue(LocalAdbClient.wifiOwnedBySetupWraith(
+        assertTrue(AdbBridge.wifiOwnedBySetupWraith(
                 "  creatorName=com.google.android.tungsten.setupwraith\n"));
-        assertFalse(LocalAdbClient.wifiOwnedBySetupWraith(
+        assertFalse(AdbBridge.wifiOwnedBySetupWraith(
                 "  cname=android.uid.system:1000 cuid=1000\n"));
-        assertFalse(LocalAdbClient.wifiOwnedBySetupWraith(""));
-        assertFalse(LocalAdbClient.wifiOwnedBySetupWraith(null));
+        assertFalse(AdbBridge.wifiOwnedBySetupWraith(""));
+        assertFalse(AdbBridge.wifiOwnedBySetupWraith(null));
 
         assertEquals("com.google.android.apps.tv.launcherx",
-                LocalAdbClient.parseResolvedHomePackage(
+                AdbBridge.parseResolvedHomePackage(
                         "priority=2 preferredOrder=0\ncom.google.android.apps.tv.launcherx/.MainActivity\n"));
         assertEquals("android",
-                LocalAdbClient.parseResolvedHomePackage("android/com.android.internal.app.ResolverActivity"));
+                AdbBridge.parseResolvedHomePackage("android/com.android.internal.app.ResolverActivity"));
         assertEquals("com.google.android.tvlauncher/.MainActivity",
-                LocalAdbClient.parseResolvedComponent("priority=1\ncom.google.android.tvlauncher/.MainActivity"));
-        assertEquals("", LocalAdbClient.parseResolvedComponent("No activity found"));
+                AdbBridge.parseResolvedComponent("priority=1\ncom.google.android.tvlauncher/.MainActivity"));
+        assertEquals("", AdbBridge.parseResolvedComponent("No activity found"));
 
-        assertTrue(LocalAdbClient.isKnownStockLauncher("com.google.android.apps.tv.launcherx"));
-        assertTrue(LocalAdbClient.isKnownStockLauncher("com.google.android.tvlauncher"));
-        assertFalse(LocalAdbClient.isKnownStockLauncher("com.gathin.tvhome"));
-        assertFalse(LocalAdbClient.isKnownStockLauncher("android"));
+        assertTrue(AdbBridge.isKnownStockLauncher("com.google.android.apps.tv.launcherx"));
+        assertTrue(AdbBridge.isKnownStockLauncher("com.google.android.tvlauncher"));
+        assertFalse(AdbBridge.isKnownStockLauncher("com.gathin.tvhome"));
+        assertFalse(AdbBridge.isKnownStockLauncher("android"));
 
         assertEquals("com.gathin.tvhome/.HomeKeyService",
-                LocalAdbClient.mergeAccessibilityService("", "com.gathin.tvhome/.HomeKeyService"));
+                AdbBridge.mergeAccessibilityService("", "com.gathin.tvhome/.HomeKeyService"));
         assertEquals("com.gathin.tvhome/.HomeKeyService",
-                LocalAdbClient.mergeAccessibilityService("null", "com.gathin.tvhome/.HomeKeyService"));
+                AdbBridge.mergeAccessibilityService("null", "com.gathin.tvhome/.HomeKeyService"));
         assertEquals("io.github.luyzfernando08.sleeptimer/.SleepService:com.gathin.tvhome/.HomeKeyService",
-                LocalAdbClient.mergeAccessibilityService(
+                AdbBridge.mergeAccessibilityService(
                         "io.github.luyzfernando08.sleeptimer/.SleepService",
                         "com.gathin.tvhome/.HomeKeyService"));
         assertEquals("com.gathin.tvhome/.HomeKeyService:io.github.luyzfernando08.sleeptimer/.SleepService",
-                LocalAdbClient.mergeAccessibilityService(
+                AdbBridge.mergeAccessibilityService(
                         "com.gathin.tvhome/.HomeKeyService:io.github.luyzfernando08.sleeptimer/.SleepService",
                         "com.gathin.tvhome/.HomeKeyService"));
         String fullHomeService = "com.willyanlz.matcher/com.gathin.tvhome.HomeKeyService";
         String existingServices = "io.github.luyzfernando08.sleeptimer/.SleepService";
         assertEquals(existingServices + ":" + fullHomeService,
-                LocalAdbClient.mergeAccessibilityService(existingServices, fullHomeService));
+                AdbBridge.mergeAccessibilityService(existingServices, fullHomeService));
         assertEquals(existingServices + ":" + fullHomeService,
-                LocalAdbClient.mergeAccessibilityService(existingServices + ":" + fullHomeService, fullHomeService));
+                AdbBridge.mergeAccessibilityService(existingServices + ":" + fullHomeService, fullHomeService));
         assertEquals("io.other.launcher/.HomeKeyService:" + fullHomeService,
-                LocalAdbClient.mergeAccessibilityService("io.other.launcher/.HomeKeyService", fullHomeService));
-        assertTrue(LocalAdbClient.containsAccessibilityService(
+                AdbBridge.mergeAccessibilityService("io.other.launcher/.HomeKeyService", fullHomeService));
+        assertTrue(AdbBridge.containsAccessibilityService(
                 existingServices + ":" + fullHomeService, fullHomeService));
-        assertTrue(LocalAdbClient.containsAccessibilityService(
+        assertTrue(AdbBridge.containsAccessibilityService(
                 existingServices + ":com.willyanlz.matcher/.HomeKeyService", fullHomeService));
-        assertFalse(LocalAdbClient.containsAccessibilityService(
+        assertFalse(AdbBridge.containsAccessibilityService(
                 "io.other.launcher/.HomeKeyService", fullHomeService));
-        assertFalse(LocalAdbClient.containsAccessibilityService(existingServices, fullHomeService));
+        assertFalse(AdbBridge.containsAccessibilityService(existingServices, fullHomeService));
         assertEquals("com.google.android.apps.tv.launcherx",
                 FeaturePrefs.pickStockLauncherCandidate(
                         java.util.Arrays.asList(

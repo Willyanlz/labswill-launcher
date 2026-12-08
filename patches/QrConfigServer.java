@@ -40,9 +40,12 @@ import java.util.concurrent.atomic.AtomicInteger;
 /**
  * Ephemeral 5-minute LAN HTTP server bound strictly to the TV's private Wi-Fi/Ethernet IPv4
  * address with a one-time random URL path token. Lets the user scan a QR code on their phone
- * to configure remote button mappings, custom app labels & hidden apps, weather city/coordinates,
+ * to configure custom app labels & hidden apps, weather city/coordinates,
  * upload a custom wallpaper, export/import {@code config.json}, or paste API keys for TMDB,
  * Trakt, Plex, Home Assistant, Immich, and GitHub Updates without typing on a TV remote.
+ * (Remote button mappings used to be editable here too; LabsWill Stage 3 retired that editor
+ * together with the accessibility remapper — remapping now lives on the TV itself, in
+ * Gerenciador → Remote, backed by remapd.)
  */
 final class QrConfigServer {
 
@@ -393,26 +396,11 @@ final class QrConfigServer {
             return "Invalid latitude (-90..90) or longitude (-180..180).";
         }
 
-        boolean remoteChanged = false;
-        String delKey = val(f, "rm_delete_key");
-        if (!delKey.isEmpty()) {
-            FeaturePrefs.removeCustomRemoteMapping(appCtx, delKey);
-            remoteChanged = true;
-        }
-        String rk = val(f, "rm_key");
-        if (!rk.isEmpty()) {
-            String rLabel = val(f, "rm_label");
-            String rTap = val(f, "rm_tap");
-            String rDbl = val(f, "rm_double");
-            String rHold = val(f, "rm_hold");
-            FeaturePrefs.RemoteMapping m = new FeaturePrefs.RemoteMapping(rk, rLabel, rTap, rDbl, rHold);
-            if (m.isEmpty()) FeaturePrefs.removeCustomRemoteMapping(appCtx, rk);
-            else FeaturePrefs.putCustomRemoteMapping(appCtx, m);
-            remoteChanged = true;
-        }
-        if (remoteChanged) {
-            HomeKeyService.reloadRemoteKeys();
-        }
+        // LabsWill Stage 3: the rm_* remote-button fields are gone with the retired
+        // accessibility remapper (FeaturePrefs custom mappings + RemoteMapperDialog).
+        // Remapping is configured on the TV in Gerenciador → Remote (remapd); the web
+        // editor below only shows a pointer there now. Old bookmarks posting rm_* fields
+        // are simply ignored.
 
         if (f.containsKey("weather_city") || f.containsKey("weather_lat") || f.containsKey("weather_lon")) {
             String wCity = val(f, "weather_city");
@@ -478,7 +466,6 @@ final class QrConfigServer {
 
     private String buildSavedSummary(Map<String, String> f) {
         List<String> updated = new ArrayList<>();
-        if (!val(f, "rm_key").isEmpty() || !val(f, "rm_delete_key").isEmpty()) updated.add("Remote keys");
         if (!val(f, "weather_city").isEmpty() || !val(f, "weather_lat").isEmpty()) updated.add("Weather");
         if ("1".equals(val(f, "apply_app_overrides"))) updated.add("Apps & Labels");
         if (!val(f, "tmdb_key").isEmpty()) updated.add("TMDB");
@@ -517,39 +504,6 @@ final class QrConfigServer {
         String immichHint = FeaturePrefs.immichKey(appCtx).isEmpty() ? "Immich API key" : "Saved — leave blank to keep";
         String plexTokHint = FeaturePrefs.plexToken(appCtx).isEmpty() ? "X-Plex-Token (optional)" : "Saved — leave blank to keep";
 
-        // Build target dropdown options from live installed apps + Matcher actions
-        StringBuilder targetOpts = new StringBuilder();
-        targetOpts.append("<option value=''>— None —</option>");
-        targetOpts.append("<optgroup label='LabsWill Launcher &amp; TV Actions'>");
-        for (RemoteMapperDialog.TargetOption o : RemoteMapperDialog.builtInActions(appCtx)) {
-            targetOpts.append("<option value='").append(esc(o.target)).append("'>")
-                    .append(esc(o.label)).append("</option>");
-        }
-        targetOpts.append("</optgroup><optgroup label='Installed Apps'>");
-        List<RemoteMapperDialog.TargetOption> installed = RemoteMapperDialog.listInstalledApps(appCtx);
-        StringBuilder appCatalogHint = new StringBuilder();
-        for (RemoteMapperDialog.TargetOption o : installed) {
-            targetOpts.append("<option value='").append(esc(o.target)).append("'>")
-                    .append(esc(o.label)).append(" (").append(esc(o.target)).append(")</option>");
-            appCatalogHint.append("<option value='").append(esc(o.target)).append("'>")
-                    .append(esc(o.label)).append(" — ").append(esc(o.target)).append("</option>");
-        }
-        targetOpts.append("</optgroup>");
-
-        StringBuilder currentKeysHtml = new StringBuilder();
-        List<FeaturePrefs.RemoteMapping> currentMaps = FeaturePrefs.customRemoteMappings(appCtx);
-        if (!currentMaps.isEmpty()) {
-            currentKeysHtml.append("<div class='note' style='margin-bottom:8px'>Current custom buttons:</div>");
-            for (FeaturePrefs.RemoteMapping m : currentMaps) {
-                currentKeysHtml.append("<div class='chip'><b>").append(esc(m.label.isEmpty() ? m.keyToken : m.label))
-                        .append("</b> (<code>").append(esc(m.keyToken)).append("</code>) — ");
-                if (!m.tap.isEmpty()) currentKeysHtml.append("Tap: ").append(esc(m.tap)).append(" ");
-                if (!m.dbl.isEmpty()) currentKeysHtml.append("2×: ").append(esc(m.dbl)).append(" ");
-                if (!m.hold.isEmpty()) currentKeysHtml.append("Hold: ").append(esc(m.hold));
-                currentKeysHtml.append("</div>");
-            }
-        }
-
         StringBuilder labelsText = new StringBuilder();
         for (Map.Entry<String, String> e : FeaturePrefs.customAppLabels(appCtx).entrySet()) {
             if (labelsText.length() > 0) labelsText.append('\n');
@@ -585,16 +539,8 @@ final class QrConfigServer {
                 .append("<p class='sub'>Only changed fields are applied. Secrets left blank stay untouched.</p>")
 
                 .append("<form method='POST'>")
-                .append("<div class='card'><h2>Remote Buttons (Tap / Double / Hold)</h2>")
-                .append(currentKeysHtml)
-                .append("<label>Button token (e.g. scan:240 or KEYCODE_BUTTON_6)</label>")
-                .append("<input name='rm_key' placeholder='scan:240 or KEYCODE_BUTTON_6'>")
-                .append("<label>Label (optional)</label><input name='rm_label' placeholder='Netflix button'>")
-                .append("<label>Tap action</label><select name='rm_tap'>").append(targetOpts).append("</select>")
-                .append("<label>Double-tap action</label><select name='rm_double'>").append(targetOpts).append("</select>")
-                .append("<label>Hold (0.5 s) action</label><select name='rm_hold'>").append(targetOpts).append("</select>")
-                .append("<label>Remove custom button token (optional)</label><input name='rm_delete_key' placeholder='scan:240'>")
-                .append("<div class='note'>Tip: Use Launcher Settings &rarr; Remote buttons &rarr; Learn button on TV to auto-detect any button&apos;s scancode.</div>")
+                .append("<div class='card'><h2>Remote Buttons</h2>")
+                .append("<div class='note'>Button remapping moved to the TV: Launcher Settings &rarr; Remote buttons opens the manager&apos;s Remote page, where the remote itself is drawn, buttons are learned by pressing them, and changes reach the remote through remapd.</div>")
                 .append("</div>")
 
                 .append("<div class='card'><h2>Weather &amp; Sunrise/Sunset Location</h2>")
