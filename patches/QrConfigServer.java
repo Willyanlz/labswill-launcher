@@ -1,7 +1,10 @@
 package com.gathin.tvhome;
 
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
 import android.net.ConnectivityManager;
 import android.net.LinkAddress;
 import android.net.LinkProperties;
@@ -30,6 +33,8 @@ import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -503,6 +508,42 @@ final class QrConfigServer {
         String haTokHint = FeaturePrefs.homeAssistantToken(appCtx).isEmpty() ? "Long-Lived Access Token" : "Saved — leave blank to keep";
         String immichHint = FeaturePrefs.immichKey(appCtx).isEmpty() ? "Immich API key" : "Saved — leave blank to keep";
         String plexTokHint = FeaturePrefs.plexToken(appCtx).isEmpty() ? "X-Plex-Token (optional)" : "Saved — leave blank to keep";
+
+        // Installed-app options for the "Quick package lookup" select in the
+        // Custom App Labels card below. The remote-button web editor that also
+        // consumed this list was retired in the Stickman port (remapping lives
+        // on the TV now); the lookup select still needs the catalog on its own.
+        // Same semantics as the retired RemoteMapperDialog.listInstalledApps:
+        // leanback + launcher intents, deduped by package, self excluded,
+        // sorted by label.
+        StringBuilder appCatalogHint = new StringBuilder();
+        {
+            PackageManager pm = appCtx.getPackageManager();
+            Map<String, String> byPkg = new LinkedHashMap<>();
+            String self = appCtx.getPackageName();
+            Intent[] queries = {
+                    new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LEANBACK_LAUNCHER),
+                    new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+            };
+            for (Intent q : queries) {
+                List<ResolveInfo> ris = pm.queryIntentActivities(q, 0);
+                if (ris == null) continue;
+                for (ResolveInfo ri : ris) {
+                    if (ri.activityInfo == null) continue;
+                    String pkg = ri.activityInfo.packageName;
+                    if (pkg == null || pkg.equals(self) || byPkg.containsKey(pkg)) continue;
+                    CharSequence lbl = ri.loadLabel(pm);
+                    String name = lbl != null && lbl.length() > 0 ? lbl.toString().trim() : pkg;
+                    byPkg.put(pkg, name);
+                }
+            }
+            List<Map.Entry<String, String>> installedApps = new ArrayList<>(byPkg.entrySet());
+            Collections.sort(installedApps, Comparator.comparing(e -> e.getValue().toLowerCase(Locale.ROOT)));
+            for (Map.Entry<String, String> e : installedApps) {
+                appCatalogHint.append("<option value='").append(esc(e.getKey())).append("'>")
+                        .append(esc(e.getValue())).append(" — ").append(esc(e.getKey())).append("</option>");
+            }
+        }
 
         StringBuilder labelsText = new StringBuilder();
         for (Map.Entry<String, String> e : FeaturePrefs.customAppLabels(appCtx).entrySet()) {
