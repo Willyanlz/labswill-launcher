@@ -352,6 +352,8 @@ public class ManagerActivity extends Activity implements Bridge.Listener {
             return super.dispatchKeyEvent(e);
         }
         if (!inContent) return super.dispatchKeyEvent(e);
+        // the drawn remote moves its own focus first
+        if (f instanceof RemoteView && ((RemoteView) f).canMove(rlDir(dir))) return super.dispatchKeyEvent(e);
         if (f instanceof TaskMapView && ((TaskMapView) f).canMove(rlDir(dir))) return super.dispatchKeyEvent(e);   // same constants as TileNav
         View n = FocusFinder.getInstance().findNextFocus(content, f, dir);
         if (dir == View.FOCUS_LEFT) {

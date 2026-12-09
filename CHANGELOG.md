@@ -4,6 +4,16 @@ All notable Matcher releases, with an explicit **Feature → Files Map** so user
 
 ---
 
+## 1.3.28 — Gerenciador: Remote navigation fix
+
+- ManagerActivity: restored the RemoteView focus carve-out in `dispatchKeyEvent` (lost in the port; the drawn remote on the Controle page could not be navigated). Full audit of the bridge chain (AdbKey legacy adoption, BridgeExec, Ensure/EnsureScript, daemon, Trouble classification) against the original found no other functional loss.
+
+## 1.3.27 — Gerenciador (Stickman port) build fixes
+
+- QrConfigServer: restored the installed-apps option list (`appCatalogHint`) for the package-lookup select after the web button editor was retired.
+- Manifest: `USE_EXACT_ALARM` added — lint pairs it with the BridgeService `systemExempted` foreground-service type on targetSdk 34.
+- FadeOverlay: dynamic receiver now registers with `RECEIVER_NOT_EXPORTED` on API 33+, with the house `noinspection` note on the legacy branch (same pattern as MainActivity).
+
 ## Unreleased — Stickman Stage 3: remapd button remapping (replaces the Learn Button remapper)
 
 - Button remapping is now done by **remapd** (native daemon, `patches/stickman-native/`, ported from MohamedNofal/stickman, MIT): it grabs the remote at the input level, clones it over uinput and applies tap/double/hold rules with per-app profiles from `remap.conf`, system-wide. The UI is the manager's new **Gerenciador → Remote** section (`RemotePage`/`RemoteView` + the already-ported `ButtonEditor`, presets and Listen mode); Launcher Settings → *Remote buttons* opens it directly.
