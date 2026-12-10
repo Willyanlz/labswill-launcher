@@ -1,3 +1,9 @@
+# LabsWill Launcher 1.3.31
+
+- **Correção do remapeador (parte 2):** na v1.3.30 o binário do remapeador passou a ser extraído do próprio APK, mas para a pasta privada do app — e a bridge, que executa o remapeador como usuário shell do sistema, não tem permissão de leitura nessa pasta, então ele continuava sem iniciar (o motivo aparecia na página Status do Gerenciador). Agora a extração vai para a pasta externa do app (Android/data), que a bridge consegue ler.
+- Todo o resto da v1.3.30 permanece: **Gerenciador** como primeiro item da modal da engrenagem e o diagnóstico do remapeador na página Status.
+- **Aviso:** mapeamentos de botões criados no remapeador antigo não migram. Recrie os seus em **Gerenciador → Controle**.
+
 # LabsWill Launcher 1.3.30
 
 - **Correção do remapeador de botões:** o binário do remapeador agora é extraído do próprio APK durante a configuração. Desde a v1.3.27 ele era copiado de uma pasta onde o Android não o entrega como arquivo (o APK o carrega direto, sem extrair), então o remapeador nunca iniciava e o remapeamento de botões não aplicava — a automação em segundo plano funcionava, o remapeador não.

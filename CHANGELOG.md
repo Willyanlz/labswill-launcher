@@ -4,6 +4,10 @@ All notable Matcher releases, with an explicit **Feature → Files Map** so user
 
 ---
 
+## 1.3.31 — Gerenciador: remapd extracted to the app's external files dir
+
+- Ensure: the APK extraction of libremapd.so now targets getExternalFilesDir("remapd-bin") (Android/data/.../files) instead of the private filesDir. The ensure script runs as the shell user (uid 2000) through the bridge, and Android denies the shell read access to app-private storage (DAC + SELinux app_data_file), so the v1.3.30 extracted copy was still unreachable and the install failed with the source shown as missing on the Status page. Fallback chain kept: nativeLibraryDir file → external files dir → private filesDir → original path with the reason logged to remapd.log. Verified before push: javac exit 0 (226 classes), extraction unit test 6/6 against the real compiled code, and a two-user permission demonstration (private dir blocks another user's cp; world-readable external-style dir copies byte-identically).
+
 ## 1.3.30 — Gerenciador: remapd extracted from the APK, gear-modal entry first
 
 - SetupCmds/Ensure: remapd is now extracted from the APK itself during setup instead of copied from the native library dir. The APK stores libremapd.so uncompressed and loads it in place (no extraction), so the old copy source never existed as a file — the copy failed silently since 1.3.27 and remapd was never present in /data/local/tmp/labswill/, leaving button remapping dead while stickd (started from the APK path) worked. If extraction still fails, the reason is written to remapd.log and surfaces on the Status page as "Erro do remapeador".

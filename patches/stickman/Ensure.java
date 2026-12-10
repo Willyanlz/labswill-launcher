@@ -56,13 +56,27 @@ public final class Ensure {
      * builds nativeLibraryDir names a path with no real file behind it and the script's cp
      * failed in silence — remapd never reached the shell dir (the v1.3.27–1.3.29 bug). When
      * the nativeLibraryDir file is really there, use it; otherwise extract the binary from
-     * the APK itself into an app-private file and pass that. If extraction is impossible,
-     * keep the original path: the install step then records the reason in remapd.log.
+     * the APK itself and pass that file. The extraction target matters: the script runs as
+     * the shell user (uid 2000) over the ADB bridge, and the shell cannot read the app's
+     * private files dir (DAC + SELinux app_data_file) — the v1.3.30 extraction landed there
+     * and the cp still failed. The app-specific external files dir is readable by the shell
+     * through the sdcard FUSE layer, so extract there first, fall back to the private dir,
+     * and finally keep the original path: the install step then records the reason in
+     * remapd.log.
      */
     private static String remapdLibPath(Context c, ApplicationInfo ai) {
         File nativeLib = new File(ai.nativeLibraryDir, "libremapd.so");
         if (nativeLib.isFile() && nativeLib.canRead()) return nativeLib.getAbsolutePath();
-        File extracted = extractFromApk(new File(ai.sourceDir), Build.SUPPORTED_ABIS,
+        File apk = new File(ai.sourceDir);
+        File extDir = null;
+        try {
+            extDir = c.getExternalFilesDir("remapd-bin");
+        } catch (Exception ignored) {}
+        if (extDir != null) {
+            File extracted = extractFromApk(apk, Build.SUPPORTED_ABIS, extDir);
+            if (extracted != null) return extracted.getAbsolutePath();
+        }
+        File extracted = extractFromApk(apk, Build.SUPPORTED_ABIS,
                 new File(c.getFilesDir(), "remapd-bin"));
         return extracted != null ? extracted.getAbsolutePath() : nativeLib.getAbsolutePath();
     }
