@@ -65,17 +65,13 @@ jobs:
         run: |
           set -eu
           sudo apt-get update
-          sudo apt-get install -y gcc-arm-linux-gnueabihf gcc-aarch64-linux-gnu
+          sudo apt-get install -y gcc-arm-linux-gnueabihf
           JNILIBS=cleanyourtv/launcher/app/src/main/jniLibs
-          mkdir -p "$JNILIBS/armeabi-v7a" "$JNILIBS/arm64-v8a"
+          mkdir -p "$JNILIBS/armeabi-v7a"
           arm-linux-gnueabihf-gcc -O2 -static -w -DDIR_PATH='"/data/local/tmp/labswill/"' \
             -o "$JNILIBS/armeabi-v7a/libremapd.so" \
             patches/stickman-native/remapd.c patches/stickman-native/layers.c
           arm-linux-gnueabihf-strip "$JNILIBS/armeabi-v7a/libremapd.so"
-          aarch64-linux-gnu-gcc -O2 -static -w -DDIR_PATH='"/data/local/tmp/labswill/"' \
-            -o "$JNILIBS/arm64-v8a/libremapd.so" \
-            patches/stickman-native/remapd.c patches/stickman-native/layers.c
-          aarch64-linux-gnu-strip "$JNILIBS/arm64-v8a/libremapd.so"
           if [ -f patches/stickman-native/toybox/toybox ]; then cp patches/stickman-native/toybox/toybox "$JNILIBS/armeabi-v7a/libtoybox.so"; fi
       - name: Restore stable signing identity
         env:
