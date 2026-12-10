@@ -165,6 +165,8 @@ public class StatusPage extends Page {
             down = remap == null || stick == null;
             sb.append(line("Remapeamento de botões", remap)).append('\n');
             sb.append(line("Automação em segundo plano", stick)).append('\n');
+            String remapLog = remapdLog(le);
+            if (remapLog != null) sb.append("Erro do remapeador: ").append(remapLog).append('\n');
             String remote = com.gathin.tvhome.stickman.core.RemoteState.describe(le);
             if (remote != null && remap != null) sb.append(remote).append('\n');
             sb.append("Verificado às ").append(new SimpleDateFormat("HH:mm:ss", Locale.ROOT).format(new Date(BridgeStore.lastEnsureAt(a))));
@@ -177,6 +179,22 @@ public class StatusPage extends Page {
 
     static String line(String name, String pid) {
         return name + ":  " + (pid == null ? "não está rodando" : "rodando ✓");
+    }
+
+    /**
+     * The flattened remapd.log tail the ensure report appends as {@code REMAPDLOG <tail>} when
+     * remapd is down (SetupCmds.report), or null when the segment is absent or empty. The shell
+     * joins the log's lines with " · " and leaves a trailing separator, which is dropped here.
+     */
+    static String remapdLog(String ensureOut) {
+        if (ensureOut == null) return null;
+        int i = ensureOut.indexOf("REMAPDLOG ");
+        if (i < 0) return null;
+        int start = i + "REMAPDLOG ".length();
+        int end = ensureOut.indexOf('\n', start);
+        String s = (end < 0 ? ensureOut.substring(start) : ensureOut.substring(start, end)).trim();
+        while (s.endsWith("·")) s = s.substring(0, s.length() - 1).trim();
+        return s.isEmpty() ? null : s;
     }
 
     @Override public void onResult(String cmd, String output, boolean ok) {

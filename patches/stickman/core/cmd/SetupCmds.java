@@ -166,10 +166,14 @@ public final class SetupCmds {
         return "echo " + version + " > version; echo \"$A\" > apk; ";
     }
 
-    /** Starts remapd when it is not alive and waits up to 2 s for it. */
+    /**
+     * Starts remapd when it is not alive and waits up to 2 s for it. Its stdout/stderr go to
+     * remapd.log in DIR (not /dev/null): when the daemon dies at birth, {@link #report} shows
+     * the tail of that file on the Status page instead of leaving no trace.
+     */
     public static final Cmd START_REMAPD = Cmd.def("setup.start_remapd", "Setup", 22, "setsid nohup sleep");
     public static String startRemapd() {
-        return "if ! alive remapd; then setsid nohup " + DIR + "/remapd " + DIR + "/remap.conf </dev/null >/dev/null 2>&1 & "
+        return "if ! alive remapd; then setsid nohup " + DIR + "/remapd " + DIR + "/remap.conf </dev/null >" + DIR + "/remapd.log 2>&1 & "
             + "i=0; while [ $i -lt 20 ] && ! alive remapd; do sleep 0.1; i=$((i+1)); done; fi; ";
     }
 
@@ -186,10 +190,19 @@ public final class SetupCmds {
             + "i=0; while [ $i -lt 40 ] && ! alive stickd; do sleep 0.1; i=$((i+1)); done; fi; ";
     }
 
-    /** Prints {@code REMAPD <pid|-> STICKD <pid|->}. */
-    public static final Cmd REPORT = Cmd.def("setup.report", "Setup", 22, "echo");
+    /**
+     * Prints {@code REMAPD <pid|-> STICKD <pid|->}. When remapd is not alive, additionally prints
+     * {@code REMAPDLOG <tail>}: the last ~200 bytes of remapd.log (see {@link #startRemapd}),
+     * flattened to a single line — control characters dropped, each line break turned into
+     * " · " — so the Status page can show why the remapper is down. The REMAPD/STICKD tokens
+     * keep their exact shape and come first: BridgeStore.pid, EnsureScript.remapdRunning and
+     * RemoteState parse this output.
+     */
+    public static final Cmd REPORT = Cmd.def("setup.report", "Setup", 22, "echo tail tr sed");
     public static String report() {
-        return "R=-; alive remapd && R=$P; S=-; alive stickd && S=$P; echo REMAPD $R STICKD $S";
+        return "R=-; alive remapd && R=$P; S=-; alive stickd && S=$P; echo REMAPD $R STICKD $S"
+            + "; if [ \"$R\" = - ]; then echo \"REMAPDLOG $(tail -c 200 " + DIR + "/remapd.log 2>/dev/null "
+            + "| tr -d '\\000-\\011\\013-\\037\\177' | sed 's/$/ · /' | tr -d '\\n')\"; fi";
     }
 
     /** Prints the REMOTE line (what remapd made of the remote) when remapd has written its state; parsed by RemoteState. */

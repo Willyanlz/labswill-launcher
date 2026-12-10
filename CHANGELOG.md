@@ -4,6 +4,12 @@ All notable Matcher releases, with an explicit **Feature → Files Map** so user
 
 ---
 
+## 1.3.29 — Gerenciador: remapd 32-bit, gear-menu entry, remapd diagnostics
+
+- CI: remapd is built for armeabi-v7a only (like the original Stickman); the arm64-v8a build added in the port did not stay alive on 64-bit Fire TVs, leaving button remapping dead while the rest of the bridge (stickd) worked.
+- SetupCmds: remapd startup output now goes to remapd.log; the ensure report appends a flattened REMAPDLOG tail when remapd is down, and the Status page shows it as "Erro do remapeador".
+- MainActivity: "Gerenciador" entry in both gear menus (settings menu and top menu), opening ManagerActivity.
+
 ## 1.3.28 — Gerenciador: Remote navigation fix
 
 - ManagerActivity: restored the RemoteView focus carve-out in `dispatchKeyEvent` (lost in the port; the drawn remote on the Controle page could not be navigated). Full audit of the bridge chain (AdbKey legacy adoption, BridgeExec, Ensure/EnsureScript, daemon, Trouble classification) against the original found no other functional loss.

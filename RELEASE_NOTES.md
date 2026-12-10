@@ -1,3 +1,9 @@
+# LabsWill Launcher 1.3.29
+
+- **Gerenciador no menu da engrenagem:** a opção **Gerenciador** agora aparece no menu rápido da engrenagem no topo da home, sem precisar entrar nas Configurações.
+- **Correção:** o remapeador de botões volta a usar o binário de 32 bits, o mesmo do projeto original — o binário de 64 bits das versões anteriores não subia em Fire TVs de 64 bits, então o remapeamento não aplicava.
+- Se o remapeador ainda assim não iniciar, a página **Status** do Gerenciador agora mostra o erro dele em texto, em vez de só dizer que não está rodando.
+
 # LabsWill Launcher 1.3.28
 
 - **Correção:** a tela **Controle** do Gerenciador volta a navegar pelos botões do controle desenhado usando o D-pad — uma linha de roteamento de teclas do código original se perdeu no porte da v1.3.27.

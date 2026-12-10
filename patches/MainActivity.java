@@ -6115,6 +6115,12 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             status.setVisibility(View.VISIBLE);
         }
         addInputRow(rows, popup, R.drawable.ic_swap_vert, getString(R.string.reorder), -1, this::toggleReorder);
+        // The hosted Stickman manager, next to the settings rows: same code literal as
+        // LauncherFeatureSettings' "Gerenciador" entry (no new string resource).
+        addInputRow(rows, popup, R.drawable.ic_settings, "Gerenciador", -1, () -> {
+            holdBackdropBlurForHandoff();
+            startActivity(new Intent(this, com.gathin.tvhome.stickman.ManagerActivity.class));
+        });
         if (launcherSettingsButton) {
             addInputRow(rows, popup, R.drawable.ic_home_settings_pill, getString(R.string.launcher_settings), -1, () -> {
                 holdBackdropBlurForHandoff();
@@ -6139,6 +6145,13 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         if (!launcherSettingsButton) addSettingsMenuRow(rows, popup, R.string.launcher_settings, () -> {
             holdBackdropBlurForHandoff();
             openLauncherSettingsAnimated();
+        });
+        // The hosted Stickman manager (remapd, tasks, debloat…), also in Launcher Settings:
+        // labelled with the same code literal as LauncherFeatureSettings' entry, so no new
+        // string resource (and no 31-locale strings_matcher entry) is needed.
+        addSettingsMenuRow(rows, popup, "Gerenciador", () -> {
+            holdBackdropBlurForHandoff();
+            startActivity(new Intent(this, com.gathin.tvhome.stickman.ManagerActivity.class));
         });
         // Firmware that ships its own settings app next to the AOSP one (Xiaomi China is one): the
         // vendor app holds pages the AOSP settings has no row for, such as Account & Security with
