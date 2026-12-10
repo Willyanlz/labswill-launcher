@@ -6102,13 +6102,6 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         View panel = getLayoutInflater().inflate(R.layout.popup_inputs, root, false);
         LinearLayout rows = panel.findViewById(R.id.rows);
         PopupWindow popup = glassPopup(panel, (int) (220 * density));
-        // The hosted Stickman manager FIRST: this dropdown is what the gear click opens
-        // (top_menu), so the entry sits at the top, visible without scrolling. Same code
-        // literal as LauncherFeatureSettings' "Gerenciador" entry (no new string resource).
-        addInputRow(rows, popup, R.drawable.ic_settings, "Gerenciador", -1, () -> {
-            holdBackdropBlurForHandoff();
-            startActivity(new Intent(this, com.gathin.tvhome.stickman.ManagerActivity.class));
-        });
         // Inputs opens its own list once this one has closed.
         if (showInputsMenuRow) addInputRow(rows, popup, R.drawable.ic_input, getString(R.string.inputs), -1, () -> {
             holdBackdropBlurForHandoff();
@@ -6131,6 +6124,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             addInputRow(rows, popup, R.drawable.ic_settings, getString(R.string.settings), -1,
                     () -> open(systemIntent(Settings.ACTION_SETTINGS)));
         }
+        addInputRow(rows, popup, R.drawable.ic_cc_manager, "Gerenciador", -1, () -> {
+            holdBackdropBlurForHandoff();
+            startActivity(new Intent(this, com.gathin.tvhome.stickman.ManagerActivity.class));
+        });
         panel.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
         int pad = FocusRingController.wrapInsetPx(density);
         popup.setWidth(Math.max((int) (220 * density), Math.min(panel.getMeasuredWidth(), (int) (360 * density))) + 2 * pad);
@@ -6143,13 +6140,6 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         View panel = getLayoutInflater().inflate(R.layout.popup_inputs, root, false);
         LinearLayout rows = panel.findViewById(R.id.rows);
         PopupWindow popup = glassPopup(panel, (int) (200 * density));
-        // The hosted Stickman manager (remapd, tasks, debloat…) FIRST in this menu too:
-        // labelled with the same code literal as LauncherFeatureSettings' entry, so no new
-        // string resource (and no 31-locale strings_matcher entry) is needed.
-        addSettingsMenuRow(rows, popup, "Gerenciador", () -> {
-            holdBackdropBlurForHandoff();
-            startActivity(new Intent(this, com.gathin.tvhome.stickman.ManagerActivity.class));
-        });
         if (!launcherSettingsButton) addSettingsMenuRow(rows, popup, R.string.launcher_settings, () -> {
             holdBackdropBlurForHandoff();
             openLauncherSettingsAnimated();
@@ -6169,6 +6159,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         });
         if (dockRow) addSettingsMenuRow(rows, popup, R.string.dock_edit, this::startDockEdit);
         addSettingsMenuRow(rows, popup, R.string.reorder, this::toggleReorder);
+        addSettingsMenuRow(rows, popup, "Gerenciador", () -> {
+            holdBackdropBlurForHandoff();
+            startActivity(new Intent(this, com.gathin.tvhome.stickman.ManagerActivity.class));
+        });
         // A launcher may not restart the TV itself; the Home key helper can open the system power menu instead.
         if (HomeKeyService.canOpenPowerMenu()) addSettingsMenuRow(rows, popup, R.string.power_menu, HomeKeyService::openPowerMenu);
         panel.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);

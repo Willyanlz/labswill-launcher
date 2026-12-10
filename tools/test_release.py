@@ -3,13 +3,31 @@ import hashlib
 import json
 import tempfile
 import unittest
+import zipfile
 from pathlib import Path
+from verify_native_apk import validate as validate_native_apk
 spec=importlib.util.spec_from_file_location('labswill_release',Path(__file__).with_name('release_manifest.py'))
 module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
 update_spec=importlib.util.spec_from_file_location('labswill_update',Path(__file__).resolve().parents[1]/'update.py')
 updater=importlib.util.module_from_spec(update_spec);update_spec.loader.exec_module(updater)
 
 class ReleaseTests(unittest.TestCase):
+    def test_release_requires_install_time_native_extraction(self):
+        tree = 'A: android:extractNativeLibs(0x010104ea)=(type 0x12)0xffffffff'
+        with tempfile.TemporaryDirectory() as directory:
+            apk = Path(directory) / 'fixture.apk'
+            for compression in [zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED]:
+                with zipfile.ZipFile(apk, 'w', compression=compression) as archive:
+                    archive.writestr('lib/armeabi-v7a/libremapd.so', b'ELF fixture')
+                if compression == zipfile.ZIP_STORED:
+                    with self.assertRaises(ValueError): validate_native_apk(apk, tree)
+                else:
+                    validate_native_apk(apk, tree)
+                    for bad_tree in ['', tree.replace('0xffffffff', '0x0')]:
+                        with self.assertRaises(ValueError): validate_native_apk(apk, bad_tree)
+            with zipfile.ZipFile(apk, 'w') as archive: archive.writestr('classes.dex', b'fixture')
+            with self.assertRaises(ValueError): validate_native_apk(apk, tree)
+
     def test_versions_increase_from_the_previous_private_build(self):
         self.assertGreater(module.version_code('1.3.0'),10203)
         self.assertEqual(module.version_code('1.3.3'),10303)

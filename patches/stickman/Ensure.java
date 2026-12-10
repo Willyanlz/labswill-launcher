@@ -12,6 +12,9 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.file.AtomicMoveNotSupportedException;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
 import java.util.zip.CRC32;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
@@ -31,7 +34,23 @@ public final class Ensure {
 
     /** True when this build packaged the remapd binary (the CI native step ran): remapd is expected to run. */
     public static boolean hasBinary(Context c) {
-        return new java.io.File(c.getApplicationInfo().nativeLibraryDir, "libremapd.so").exists();
+        ApplicationInfo ai = c.getApplicationInfo();
+        return hasBinary(new File(ai.nativeLibraryDir, "libremapd.so"),
+                new File(ai.sourceDir), Build.SUPPORTED_ABIS);
+    }
+
+    /** The watchdog must not mistake an unextracted APK payload for a build without remapping. */
+    static boolean hasBinary(File nativeLib, File apk, String[] abis) {
+        if (nativeLib != null && nativeLib.isFile()) return true;
+        if (apk == null || abis == null) return false;
+        try (ZipFile zip = new ZipFile(apk)) {
+            for (String abi : abis) {
+                if (abi == null || abi.isEmpty()) continue;
+                ZipEntry entry = zip.getEntry("lib/" + abi + "/libremapd.so");
+                if (entry != null && !entry.isDirectory() && entry.getSize() > 0) return true;
+            }
+        } catch (IOException ignored) {}
+        return false;
     }
 
     public static String cmd(Context c) {
@@ -104,9 +123,15 @@ public final class Ensure {
                     int n;
                     while ((n = in.read(buf)) > 0) fos.write(buf, 0, n);
                 }
-                if (tmp.length() != e.getSize() || !tmp.renameTo(out)) {
+                if (tmp.length() != e.getSize() || crcOf(tmp) != e.getCrc()) {
                     tmp.delete();
                     return null;
+                }
+                try {
+                    Files.move(tmp.toPath(), out.toPath(), StandardCopyOption.REPLACE_EXISTING,
+                            StandardCopyOption.ATOMIC_MOVE);
+                } catch (AtomicMoveNotSupportedException ignored) {
+                    Files.move(tmp.toPath(), out.toPath(), StandardCopyOption.REPLACE_EXISTING);
                 }
                 return out;
             }

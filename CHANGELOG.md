@@ -4,6 +4,15 @@ All notable Matcher releases, with an explicit **Feature → Files Map** so user
 
 ---
 
+## 1.3.32 — Remapper delivery verified on Fire TV
+
+- Fire OS 8 denies the ADB shell access to the app-specific external directory too. Confirmed on AFTKM: v1.3.31 reported the extracted source as absent, while a shell-delivered copy of the unchanged executable immediately recognized the Amazon remote.
+- Native executables now use legacy APK packaging. Android extracts remapd into nativeLibraryDir during installation; ensure copies it from that system-managed location. Verified with a signed in-place update after removing the manual diagnostic copy: remapd and stickd started automatically and saving Prime Video → Willflix completed successfully.
+- Watchdog presence detection also checks compatible ABI entries inside APKs; an unextracted payload no longer falsely counts as a build without remapping. Fallback extraction verifies CRC and replaces stale files across supported build hosts.
+- Gerenciador is a reorderable Control Center tile with a vector icon. Secondary gear menus group it with settings actions, and Launcher Settings places it under System.
+- Release verification now checks the actual APK for the native executable, compression and extractNativeLibs=true. Validation: 410 JVM tests, 3 Python release tests, lint, signed release build and installation on Fire TV.
+- Regenerated the complete source overlay diff from the pinned upstream; the previous generated artifact covered only two files. Compiled native binaries and device data remain excluded.
+
 ## 1.3.31 — Gerenciador: remapd extracted to the app's external files dir
 
 - Ensure: the APK extraction of libremapd.so now targets getExternalFilesDir("remapd-bin") (Android/data/.../files) instead of the private filesDir. The ensure script runs as the shell user (uid 2000) through the bridge, and Android denies the shell read access to app-private storage (DAC + SELinux app_data_file), so the v1.3.30 extracted copy was still unreachable and the install failed with the source shown as missing on the Status page. Fallback chain kept: nativeLibraryDir file → external files dir → private filesDir → original path with the reason logged to remapd.log. Verified before push: javac exit 0 (226 classes), extraction unit test 6/6 against the real compiled code, and a two-user permission demonstration (private dir blocks another user's cp; world-readable external-style dir copies byte-identically).

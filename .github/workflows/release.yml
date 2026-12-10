@@ -117,6 +117,8 @@ jobs:
           output=pathlib.Path('dist');output.mkdir(exist_ok=True)
           target=output/('labswill-launcher-v'+os.environ['VERSION']+'.apk');shutil.copy2(apk,target)
           sys.path.insert(0,'tools')
+          from verify_native_apk import verify
+          verify(apk, tools/'aapt')
           from release_manifest import generate
           generate(target,os.environ['VERSION'],config['repository'],output)
           PY

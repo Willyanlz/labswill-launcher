@@ -67,7 +67,7 @@ public final class QuickSettingsActivity extends Activity {
     private static final String KEY_TILE_ORDER = "tile_order";
     private static final int REORDER_ACCENT = 0xFF38BDF8;
     private static final String[] DEFAULT_TILE_ORDER = {
-            "bedtime", "night_audio", "audio", "sleep_timer", "brightness", "aerial"
+            "bedtime", "night_audio", "audio", "sleep_timer", "brightness", "aerial", "manager"
     };
 
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
@@ -201,6 +201,7 @@ public final class QuickSettingsActivity extends Activity {
     private TileViews tileSleepTimer;
     private TileViews tileBrightness;
     private TileViews tileAerial;
+    private TileViews tileManager;
 
     // Expandable classic settings rows (lazily populated on first expand to skip PackageManager IPCs in onCreate)
     private LinearLayout settingsDrawer;
@@ -297,7 +298,6 @@ public final class QuickSettingsActivity extends Activity {
         body.setPadding(dp(6), dp(4), dp(6), dp(4));
 
         buildHeader(body, cfg.clockFormat, cfg.appLibrary);
-        buildManagerRow(body);
         buildMediaStrip(body);
         buildTileGrid(body);
         buildHomeAssistantSection(body);
@@ -557,6 +557,8 @@ public final class QuickSettingsActivity extends Activity {
                 getString(R.string.cc_brightness_sub), 0xFFFDE047, 0x3DA16207);
         tileAerial = createTile(R.drawable.ic_cc_aerial, getString(R.string.cc_aerial),
                 getString(R.string.cc_aerial_on), 0xFF38BDF8, 0x400284C7);
+        tileManager = createTile(R.drawable.ic_cc_manager, "Gerenciador",
+                "Controle e automações", 0xFFA78BFA, 0x405B21B6);
 
         tilesById.clear();
         tilesById.put("bedtime", tileBedtime);
@@ -565,6 +567,7 @@ public final class QuickSettingsActivity extends Activity {
         tilesById.put("sleep_timer", tileSleepTimer);
         tilesById.put("brightness", tileBrightness);
         tilesById.put("aerial", tileAerial);
+        tilesById.put("manager", tileManager);
         loadTileOrder();
 
         // Tile 1: Goodnight one-click routine (30m Sleep Timer + Night Dimmer + Night Sound!)
@@ -611,6 +614,9 @@ public final class QuickSettingsActivity extends Activity {
             AerialCatalog.setEnabled(this, next);
             refreshTileStates();
         });
+
+        wireTileClicks("manager", tileManager, v -> launchAndClose(new Intent(this,
+                com.gathin.tvhome.stickman.ManagerActivity.class)));
 
         reorderBanner = makeText(getString(R.string.reorder_hint), 11.5f, 0xFF93D1FF);
         reorderBanner.setMaxLines(2);
@@ -949,29 +955,6 @@ public final class QuickSettingsActivity extends Activity {
         LinearLayout.LayoutParams rLp = new LinearLayout.LayoutParams(-1, -2);
         rLp.topMargin = dp(4);
         parent.addView(row, rLp);
-    }
-
-    /**
-     * LabsWill manager (Stickman port): the FIRST option of this panel, directly under the
-     * header — the gear click lands here (default layout), so the entry must be visible on
-     * open, not buried in the settings drawer below. Same pt-BR code literal as
-     * LauncherFeatureSettings' "Gerenciador" row (a new strings_matcher entry would need
-     * all 31 locales; the manager's own pages use pt-BR literals).
-     */
-    private void buildManagerRow(LinearLayout parent) {
-        View row = getLayoutInflater().inflate(R.layout.item_input, parent, false);
-        row.setBackground(ExpressiveGlass.makeAdaptiveRowBg(density, 16f, false));
-        ((ImageView) row.findViewById(R.id.icon)).setImageResource(R.drawable.ic_settings);
-        ((TextView) row.findViewById(R.id.title)).setText("Gerenciador");
-        row.findViewById(R.id.dot).setVisibility(View.GONE);
-        row.findViewById(R.id.status).setVisibility(View.GONE);
-        row.setOnClickListener(v -> launchAndClose(new Intent(this,
-                com.gathin.tvhome.stickman.ManagerActivity.class)));
-        Motion.attachRowFocus(row, density, reducedMotion);
-        ExpressiveGlass.applyAdaptiveContentTheme(row);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
-        lp.bottomMargin = dp(10);
-        parent.addView(row, lp);
     }
 
     private void buildSettingsDrawer(LinearLayout parent) {

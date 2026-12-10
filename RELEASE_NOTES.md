@@ -1,3 +1,10 @@
+# LabsWill Launcher 1.3.32
+
+- Corrigida a instalação do remapeador na Fire TV: o próprio Android entrega o executável em uma pasta acessível ao shell. A pasta externa usada na versão anterior também era bloqueada pelo Fire OS.
+- Atualização instalada e testada na Fire TV: o remapeador inicia automaticamente e a regra Prime Video → Willflix é salva e aplicada sem o erro anterior. Configurações e regras existentes são preservadas.
+- Gerenciador integrado à grade da Central de Controle, com ícone vetorial e a mesma navegação dos outros cartões. Segure OK para reordená-lo.
+- A publicação passa a verificar o empacotamento do remapeador dentro do APK, evitando uma versão sem o executável funcional.
+
 # LabsWill Launcher 1.3.31
 
 - **Correção do remapeador (parte 2):** na v1.3.30 o binário do remapeador passou a ser extraído do próprio APK, mas para a pasta privada do app — e a bridge, que executa o remapeador como usuário shell do sistema, não tem permissão de leitura nessa pasta, então ele continuava sem iniciar (o motivo aparecia na página Status do Gerenciador). Agora a extração vai para a pasta externa do app (Android/data), que a bridge consegue ler.

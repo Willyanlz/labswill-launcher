@@ -74,6 +74,10 @@ android {
             excludes += ['kotlin/**', 'META-INF/*.version', 'META-INF/*.kotlin_module', 'DebugProbesKt.bin']
         }
         jniLibs {
+            // remapd is executed by the ADB shell, not loaded with System.loadLibrary.
+            // Ask PackageManager to extract it into nativeLibraryDir at install time:
+            // shell cannot read the app's private OR external files on Fire OS 8.
+            useLegacyPackaging = true
             // Stickman port (Stage 3): libremapd.so / libtoybox.so are statically linked
             // EXECUTABLES packaged as native libs (the CI compiles remapd into jniLibs after
             // the overlays are applied; see patches/stickman-native/README.md). They are
