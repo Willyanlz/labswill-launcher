@@ -64,6 +64,7 @@ TEST_FILES = [
     "RecentAppsTest.java", "AmbientScreensaverTest.java", "TvOsFeaturesTest.java",
     "WallpaperMoodTest.java", "NewFeaturesTest.java", "RemoteKeysTest.java",
     "LocaleIntegrityTest.java", "HomeScrollPolicyTest.java", "TileFitTest.java", "UiFontTest.java", "RemapBinaryTest.java",
+    "StockHomeVisitTest.java",
 ]
 
 ANIM_FILES = [
@@ -88,7 +89,7 @@ DRAWABLE_FILES = [
     "ic_ambient_sun_up.xml", "ic_ambient_sun_down.xml", "ic_ambient_headphones.xml",
     "ic_cc_bedtime.xml", "ic_cc_night_audio.xml", "ic_cc_aerial.xml",
     "ic_cc_sleep_timer.xml", "ic_cc_brightness.xml", "ic_cc_power.xml",
-    "ic_cc_screensaver.xml", "ic_cc_location.xml", "ic_cc_manager.xml",
+    "ic_cc_screensaver.xml", "ic_cc_location.xml", "ic_cc_manager.xml", "ic_cc_amazon_home.xml",
 ]
 
 LAYOUT_FILES = [

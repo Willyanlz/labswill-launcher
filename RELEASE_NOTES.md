@@ -1,3 +1,9 @@
+# LabsWill Launcher 1.3.33
+
+- Novo cartão **Home da Amazon** na grade da Central de Controle: abre a home original do Fire TV sem sair do LabsWill. Segure OK para reordená-lo, como os outros cartões.
+- Durante a visita à home da Amazon, o LabsWill não te puxa de volta sozinho. Para retornar, aperte o botão **Home** do controle.
+- Configurações, regras do remapeador e ordem dos cartões existentes são preservadas; o novo cartão entra no fim da grade.
+
 # LabsWill Launcher 1.3.32
 
 - Corrigida a instalação do remapeador na Fire TV: o próprio Android entrega o executável em uma pasta acessível ao shell. A pasta externa usada na versão anterior também era bloqueada pelo Fire OS.

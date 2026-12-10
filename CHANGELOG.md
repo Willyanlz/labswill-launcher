@@ -4,6 +4,12 @@ All notable Matcher releases, with an explicit **Feature → Files Map** so user
 
 ---
 
+## 1.3.33 — Home da Amazon tile in Control Center
+
+- QuickSettingsActivity: new reorderable "Home da Amazon" tile (id `amazon_home`, pt-BR literal label like the Gerenciador tile, vector icon `ic_cc_amazon_home`) launching Amazon's stock home explicitly by component (`com.amazon.tv.launcher/.ui.HomeActivity_vNext`, launch-intent fallback, toast when unavailable). The package is protected on current Fire OS and cannot be disabled, so the target always exists there. Existing saved tile orders gain the new tile at the end via the existing loadTileOrder merge.
+- HomeKeyService: deliberate stock-home visit. The tile arms `visitStockHome()` before launching; while the visit window is open the window-event stock_home_redirect stands down, so the stock home stays on screen. The Home key path is untouched and still redirects back here, ending the visit; an actual redirect also clears it, and a 4-hour safety expiry bounds a forgotten visit. Decision logic covered by StockHomeVisitTest (registered in both apply-setup scripts, icon likewise).
+- Validation before push: full diff reviewed against current main (only the intended hunks), Java parse check clean on both modified files and the new test, icon XML well-formed. Compilation, the JVM suite, lint and the APK packaging verification run in the release pipeline; on-device behavior (tile opens Amazon home, Home returns) is pending the user's Fire TV test — not claimed as device-verified here.
+
 ## 1.3.32 — Remapper delivery verified on Fire TV
 
 - Fire OS 8 denies the ADB shell access to the app-specific external directory too. Confirmed on AFTKM: v1.3.31 reported the extracted source as absent, while a shell-delivered copy of the unchanged executable immediately recognized the Amazon remote.

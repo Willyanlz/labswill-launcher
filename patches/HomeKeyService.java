@@ -553,9 +553,13 @@ public class HomeKeyService extends AccessibilityService {
             return;
         }
         // stock_home_redirect: the firmware turned the stock launcher back on and its home screen came up.
+        // A deliberate visit (the Control Center's stock-home tile) is left alone: only the Home
+        // key brings this launcher back from it, through redirectHomeKey below.
         CharSequence cls = event.getClassName();
         if (!stockHome.isEmpty() && cls != null && stockHome.contains(cls.toString())) {
-            redirectFromStockHome();
+            if (!stockHomeVisitActive(SystemClock.uptimeMillis(), stockHomeVisitUntil)) {
+                redirectFromStockHome();
+            }
         } else if (!isOwnHome(event.getPackageName(), cls) && !isStockHomePanel(event.getPackageName(), cls)) {
             // Any other window (an app, a panel, the quick panel): the person moved on, so no second look.
             otherWindowSinceRedirect = true;
@@ -583,6 +587,25 @@ public class HomeKeyService extends AccessibilityService {
     static final int REDIRECT_RECHECKS = 2;
     private static final long BACK_REDIRECT_WINDOW_MS = 5000L;
     private long backRedirectUntil;
+    /** Deliberate stock-home visit (Control Center tile): window-event redirects stand down until
+     *  this uptime; the Home key still redirects back here and ends the visit. The long window is
+     *  only a safety expiry — a visit normally ends on the next Home press. */
+    static final long STOCK_HOME_VISIT_MS = 4 * 60 * 60 * 1000L;
+    private static volatile long stockHomeVisitUntil;
+
+    /** Arms a deliberate visit to the stock home; call right before launching it. */
+    static void visitStockHome() {
+        stockHomeVisitUntil = SystemClock.uptimeMillis() + STOCK_HOME_VISIT_MS;
+    }
+
+    /** Ends a deliberate stock-home visit without redirecting (the launch did not happen). */
+    static void endStockHomeVisit() {
+        stockHomeVisitUntil = 0L;
+    }
+
+    static boolean stockHomeVisitActive(long nowUptime, long visitUntil) {
+        return visitUntil > 0L && nowUptime < visitUntil;
+    }
     private boolean redirectReturnsFromBack;
     private int rechecksLeft;
     private boolean otherWindowSinceRedirect;
@@ -591,6 +614,8 @@ public class HomeKeyService extends AccessibilityService {
     /** stock_home_redirect: open this launcher, then look again shortly after when launcherx restarts over it. */
     private void redirectFromStockHome() {
         if (running != this) return;
+        // An actual redirect ends any deliberate stock-home visit.
+        stockHomeVisitUntil = 0L;
         otherWindowSinceRedirect = false;
         rechecksLeft = REDIRECT_RECHECKS;
         redirectReturnsFromBack = SystemClock.uptimeMillis() < backRedirectUntil;

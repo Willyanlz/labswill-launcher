@@ -63,11 +63,14 @@ public final class QuickSettingsActivity extends Activity {
     private static final ComponentName BRIGHTNESS_QUICK =
             new ComponentName("io.github.maxhayim.brightness", "io.github.maxhayim.brightness.QuickActivity");
     private static final String BT_CONNECT_PKG = "com.gathin.btconnect";
+    /** Amazon's stock home on Fire TV; the package is protected and cannot be disabled there. */
+    private static final ComponentName AMAZON_HOME =
+            new ComponentName("com.amazon.tv.launcher", "com.amazon.tv.launcher.ui.HomeActivity_vNext");
     private static final String PREFS_NAME = "cc_prefs";
     private static final String KEY_TILE_ORDER = "tile_order";
     private static final int REORDER_ACCENT = 0xFF38BDF8;
     private static final String[] DEFAULT_TILE_ORDER = {
-            "bedtime", "night_audio", "audio", "sleep_timer", "brightness", "aerial", "manager"
+            "bedtime", "night_audio", "audio", "sleep_timer", "brightness", "aerial", "manager", "amazon_home"
     };
 
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
@@ -202,6 +205,7 @@ public final class QuickSettingsActivity extends Activity {
     private TileViews tileBrightness;
     private TileViews tileAerial;
     private TileViews tileManager;
+    private TileViews tileAmazonHome;
 
     // Expandable classic settings rows (lazily populated on first expand to skip PackageManager IPCs in onCreate)
     private LinearLayout settingsDrawer;
@@ -559,6 +563,8 @@ public final class QuickSettingsActivity extends Activity {
                 getString(R.string.cc_aerial_on), 0xFF38BDF8, 0x400284C7);
         tileManager = createTile(R.drawable.ic_cc_manager, "Gerenciador",
                 "Controle e automações", 0xFFA78BFA, 0x405B21B6);
+        tileAmazonHome = createTile(R.drawable.ic_cc_amazon_home, "Home da Amazon",
+                "Fire TV", 0xFFFFB84D, 0x40B45309);
 
         tilesById.clear();
         tilesById.put("bedtime", tileBedtime);
@@ -568,6 +574,7 @@ public final class QuickSettingsActivity extends Activity {
         tilesById.put("brightness", tileBrightness);
         tilesById.put("aerial", tileAerial);
         tilesById.put("manager", tileManager);
+        tilesById.put("amazon_home", tileAmazonHome);
         loadTileOrder();
 
         // Tile 1: Goodnight one-click routine (30m Sleep Timer + Night Dimmer + Night Sound!)
@@ -618,6 +625,8 @@ public final class QuickSettingsActivity extends Activity {
         wireTileClicks("manager", tileManager, v -> launchAndClose(new Intent(this,
                 com.gathin.tvhome.stickman.ManagerActivity.class)));
 
+        wireTileClicks("amazon_home", tileAmazonHome, v -> openAmazonHome());
+
         reorderBanner = makeText(getString(R.string.reorder_hint), 11.5f, 0xFF93D1FF);
         reorderBanner.setMaxLines(2);
         reorderBanner.setVisibility(View.GONE);
@@ -631,6 +640,32 @@ public final class QuickSettingsActivity extends Activity {
         tileGridBox.setClipToPadding(false);
         parent.addView(tileGridBox, new LinearLayout.LayoutParams(-1, -2));
         rebuildTileGrid();
+    }
+
+    /**
+     * Deliberate visit to Amazon's stock home: arm the redirect stand-down first, so the
+     * stock-home window event does not bounce straight back here. The Home key still returns.
+     * The label is a pt-BR literal, like the Gerenciador tile's.
+     */
+    private void openAmazonHome() {
+        Intent target = new Intent().setComponent(AMAZON_HOME);
+        if (getPackageManager().resolveActivity(target, 0) == null) {
+            target = getPackageManager().getLaunchIntentForPackage(AMAZON_HOME.getPackageName());
+        }
+        if (target == null) {
+            Toast.makeText(this, R.string.not_available, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        HomeKeyService.visitStockHome();
+        MainActivity.setControlCenterOpen(false);
+        try {
+            startActivity(target.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        } catch (ActivityNotFoundException | SecurityException unavailable) {
+            HomeKeyService.endStockHomeVisit();
+            Toast.makeText(this, R.string.not_available, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        finish();
     }
 
     private void wireTileClicks(String id, TileViews tile, View.OnClickListener normalClick) {
