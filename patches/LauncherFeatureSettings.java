@@ -87,6 +87,17 @@ final class LauncherFeatureSettings {
     }
 
     private void buildAll() {
+        // LabsWill manager (Stickman port, Etapas 2-3; rebranding + pt-BR na Etapa 4):
+        // one entry to the hosted "Gerenciador" screen (Controle, Tarefas, Apps,
+        // Velocidade, Sono, Privacidade, Limpeza, Atalhos, Status, Ajustes on the
+        // self-ADB bridge). FIRST row of this screen on purpose: the gear on Home lands
+        // here, and the entry used to sit buried in Safety & Recovery where nobody found
+        // it. The label is a literal on purpose: a new strings_matcher entry would need
+        // all 31 locales (LocaleIntegrityTest), and the manager's own pages use pt-BR
+        // literals.
+        addActionRow("Gerenciador", () -> "", () -> activity.startActivity(
+                new Intent(activity, com.gathin.tvhome.stickman.ManagerActivity.class)));
+
         boolean amazonFireTv = FeaturePrefs.isAmazonFireTv(activity);
         if (amazonFireTv) {
             addSectionHeader(R.string.fs_sec_fire_tv);
@@ -300,14 +311,7 @@ final class LauncherFeatureSettings {
         if (!amazonFireTv) {
             addActionRow(R.string.fs_restore_stock, () -> "ADB", this::confirmRestoreStockLauncher);
         }
-        // LabsWill manager (Stickman port, Etapas 2-3; rebranding + pt-BR na Etapa 4):
-        // one entry to the hosted "Gerenciador" screen (Controle, Tarefas, Apps,
-        // Velocidade, Sono, Privacidade, Limpeza, Atalhos, Status, Ajustes on the
-        // self-ADB bridge). The label is a literal on purpose: a new strings_matcher
-        // entry would need all 31 locales (LocaleIntegrityTest), and the manager's own
-        // pages use pt-BR literals.
-        addActionRow("Gerenciador", () -> "", () -> activity.startActivity(
-                new Intent(activity, com.gathin.tvhome.stickman.ManagerActivity.class)));
+        // The "Gerenciador" entry lives at the very top of this screen (see buildAll).
     }
 
     private void addHomeRedirectRow(boolean amazonFireTv) {

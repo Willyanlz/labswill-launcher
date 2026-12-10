@@ -4,6 +4,12 @@ All notable Matcher releases, with an explicit **Feature → Files Map** so user
 
 ---
 
+## 1.3.30 — Gerenciador: remapd extracted from the APK, gear-modal entry first
+
+- SetupCmds/Ensure: remapd is now extracted from the APK itself during setup instead of copied from the native library dir. The APK stores libremapd.so uncompressed and loads it in place (no extraction), so the old copy source never existed as a file — the copy failed silently since 1.3.27 and remapd was never present in /data/local/tmp/labswill/, leaving button remapping dead while stickd (started from the APK path) worked. If extraction still fails, the reason is written to remapd.log and surfaces on the Status page as "Erro do remapeador".
+- QuickSettingsActivity/MainActivity: "Gerenciador" is now the first item of the modal opened by the gear click on Home (the Control Center in the default layout, which the 1.3.29 menu entries did not cover), and first in both gear menus and the launcher settings screen.
+- Note: button mappings from the old remapper do not migrate; recreate them in Gerenciador → Controle.
+
 ## 1.3.29 — Gerenciador: remapd 32-bit, gear-menu entry, remapd diagnostics
 
 - CI: remapd is built for armeabi-v7a only (like the original Stickman); the arm64-v8a build added in the port did not stay alive on 64-bit Fire TVs, leaving button remapping dead while the rest of the bridge (stickd) worked.

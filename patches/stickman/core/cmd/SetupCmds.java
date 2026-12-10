@@ -84,12 +84,18 @@ public final class SetupCmds {
             + "[ \"$(cat /proc/$P/cmdline 2>/dev/null | tr '\\000' '\\n' | head -n 1)\" = \"$1\" ]; }; }; ";
     }
 
-    /** Resets the change flags (NEW: new remapd binary, CH: a conf changed), then copies remapd when it differs. */
-    public static final Cmd INSTALL_REMAPD = Cmd.def("setup.install_remapd", "Setup", 22, "cmp cp chmod mv");
+    /**
+     * Resets the change flags (NEW: new remapd binary, CH: a conf changed), then copies remapd when it differs.
+     * When the copy leaves no binary behind (source missing — e.g. an APK that stores the lib uncompressed
+     * and never extracts it), the reason is written to remapd.log so {@link #report} can show it via
+     * REMAPDLOG instead of the failure staying silent, as it did up to v1.3.29.
+     */
+    public static final Cmd INSTALL_REMAPD = Cmd.def("setup.install_remapd", "Setup", 22, "cmp cp chmod mv echo");
     public static String installRemapd(String libPath) {
         return "NEW=0; CH=0; "
             + "cmp -s " + quotePath(libPath) + " remapd || { cp " + quotePath(libPath)
-            + " remapd.new && chmod 755 remapd.new && mv remapd.new remapd && NEW=1; }; ";
+            + " remapd.new && chmod 755 remapd.new && mv remapd.new remapd && NEW=1; }; "
+            + "[ -e remapd ] || echo \"install: binario nao encontrado; fonte " + libPath + " ausente\" > remapd.log; ";
     }
 
     /** Writes NAME atomically from base64 only when the content differs; sets CH=1 on change. */
@@ -169,11 +175,13 @@ public final class SetupCmds {
     /**
      * Starts remapd when it is not alive and waits up to 2 s for it. Its stdout/stderr go to
      * remapd.log in DIR (not /dev/null): when the daemon dies at birth, {@link #report} shows
-     * the tail of that file on the Status page instead of leaving no trace.
+     * the tail of that file on the Status page instead of leaving no trace. With no binary
+     * installed the start is skipped entirely: the exec would only fail and its error would
+     * truncate remapd.log, erasing the install reason {@link #installRemapd} recorded there.
      */
     public static final Cmd START_REMAPD = Cmd.def("setup.start_remapd", "Setup", 22, "setsid nohup sleep");
     public static String startRemapd() {
-        return "if ! alive remapd; then setsid nohup " + DIR + "/remapd " + DIR + "/remap.conf </dev/null >" + DIR + "/remapd.log 2>&1 & "
+        return "if ! alive remapd && [ -x " + DIR + "/remapd ]; then setsid nohup " + DIR + "/remapd " + DIR + "/remap.conf </dev/null >" + DIR + "/remapd.log 2>&1 & "
             + "i=0; while [ $i -lt 20 ] && ! alive remapd; do sleep 0.1; i=$((i+1)); done; fi; ";
     }
 

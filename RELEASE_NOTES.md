@@ -1,3 +1,9 @@
+# LabsWill Launcher 1.3.30
+
+- **Correção do remapeador de botões:** o binário do remapeador agora é extraído do próprio APK durante a configuração. Desde a v1.3.27 ele era copiado de uma pasta onde o Android não o entrega como arquivo (o APK o carrega direto, sem extrair), então o remapeador nunca iniciava e o remapeamento de botões não aplicava — a automação em segundo plano funcionava, o remapeador não.
+- **Gerenciador na engrenagem:** a opção **Gerenciador** agora é o primeiro item da modal que abre ao clicar na engrenagem na home.
+- **Aviso:** mapeamentos de botões criados no remapeador antigo não migram. Recrie os seus em **Gerenciador → Controle**.
+
 # LabsWill Launcher 1.3.29
 
 - **Gerenciador no menu da engrenagem:** a opção **Gerenciador** agora aparece no menu rápido da engrenagem no topo da home, sem precisar entrar nas Configurações.

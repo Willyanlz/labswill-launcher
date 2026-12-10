@@ -297,6 +297,7 @@ public final class QuickSettingsActivity extends Activity {
         body.setPadding(dp(6), dp(4), dp(6), dp(4));
 
         buildHeader(body, cfg.clockFormat, cfg.appLibrary);
+        buildManagerRow(body);
         buildMediaStrip(body);
         buildTileGrid(body);
         buildHomeAssistantSection(body);
@@ -948,6 +949,29 @@ public final class QuickSettingsActivity extends Activity {
         LinearLayout.LayoutParams rLp = new LinearLayout.LayoutParams(-1, -2);
         rLp.topMargin = dp(4);
         parent.addView(row, rLp);
+    }
+
+    /**
+     * LabsWill manager (Stickman port): the FIRST option of this panel, directly under the
+     * header — the gear click lands here (default layout), so the entry must be visible on
+     * open, not buried in the settings drawer below. Same pt-BR code literal as
+     * LauncherFeatureSettings' "Gerenciador" row (a new strings_matcher entry would need
+     * all 31 locales; the manager's own pages use pt-BR literals).
+     */
+    private void buildManagerRow(LinearLayout parent) {
+        View row = getLayoutInflater().inflate(R.layout.item_input, parent, false);
+        row.setBackground(ExpressiveGlass.makeAdaptiveRowBg(density, 16f, false));
+        ((ImageView) row.findViewById(R.id.icon)).setImageResource(R.drawable.ic_settings);
+        ((TextView) row.findViewById(R.id.title)).setText("Gerenciador");
+        row.findViewById(R.id.dot).setVisibility(View.GONE);
+        row.findViewById(R.id.status).setVisibility(View.GONE);
+        row.setOnClickListener(v -> launchAndClose(new Intent(this,
+                com.gathin.tvhome.stickman.ManagerActivity.class)));
+        Motion.attachRowFocus(row, density, reducedMotion);
+        ExpressiveGlass.applyAdaptiveContentTheme(row);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+        lp.bottomMargin = dp(10);
+        parent.addView(row, lp);
     }
 
     private void buildSettingsDrawer(LinearLayout parent) {
