@@ -563,8 +563,10 @@ public final class QuickSettingsActivity extends Activity {
                 getString(R.string.cc_aerial_on), 0xFF38BDF8, 0x400284C7);
         tileManager = createTile(R.drawable.ic_cc_manager, "Gerenciador",
                 "Controle e automações", 0xFFA78BFA, 0x405B21B6);
-        tileAmazonHome = createTile(R.drawable.ic_cc_amazon_home, "Home da Amazon",
-                "Fire TV", 0xFFFFB84D, 0x40B45309);
+        if (hasAmazonHome()) {
+            tileAmazonHome = createTile(R.drawable.ic_cc_amazon_home, "Home da Amazon",
+                    "Fire TV", 0xFFFFB84D, 0x40B45309);
+        }
 
         tilesById.clear();
         tilesById.put("bedtime", tileBedtime);
@@ -574,7 +576,7 @@ public final class QuickSettingsActivity extends Activity {
         tilesById.put("brightness", tileBrightness);
         tilesById.put("aerial", tileAerial);
         tilesById.put("manager", tileManager);
-        tilesById.put("amazon_home", tileAmazonHome);
+        if (tileAmazonHome != null) tilesById.put("amazon_home", tileAmazonHome);
         loadTileOrder();
 
         // Tile 1: Goodnight one-click routine (30m Sleep Timer + Night Dimmer + Night Sound!)
@@ -625,7 +627,9 @@ public final class QuickSettingsActivity extends Activity {
         wireTileClicks("manager", tileManager, v -> launchAndClose(new Intent(this,
                 com.gathin.tvhome.stickman.ManagerActivity.class)));
 
-        wireTileClicks("amazon_home", tileAmazonHome, v -> openAmazonHome());
+        if (tileAmazonHome != null) {
+            wireTileClicks("amazon_home", tileAmazonHome, v -> openAmazonHome());
+        }
 
         reorderBanner = makeText(getString(R.string.reorder_hint), 11.5f, 0xFF93D1FF);
         reorderBanner.setMaxLines(2);
@@ -640,6 +644,13 @@ public final class QuickSettingsActivity extends Activity {
         tileGridBox.setClipToPadding(false);
         parent.addView(tileGridBox, new LinearLayout.LayoutParams(-1, -2));
         rebuildTileGrid();
+    }
+
+    /** The stock-home tile only exists where Amazon's home does (Fire TV); elsewhere its
+     *  hardcoded label would name a place the device does not have. */
+    private boolean hasAmazonHome() {
+        return getPackageManager().resolveActivity(new Intent().setComponent(AMAZON_HOME), 0) != null
+                || getPackageManager().getLaunchIntentForPackage(AMAZON_HOME.getPackageName()) != null;
     }
 
     /**

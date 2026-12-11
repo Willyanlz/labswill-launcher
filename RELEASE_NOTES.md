@@ -1,3 +1,9 @@
+# LabsWill Launcher 1.3.34
+
+- **Correção do cartão Home da Amazon:** apertar o botão **Home** do controle durante a visita à home da Amazon agora volta para o LabsWill. Na v1.3.33 a volta dependia de um caminho que o Fire TV não entrega, e a visita nunca encerrava pelo Home.
+- O cartão **Home da Amazon** agora só aparece em aparelhos que têm a home da Amazon (Fire TV). Em outros aparelhos ele não é mostrado.
+- Configurações, regras do remapeador e ordem dos cartões existentes são preservadas.
+
 # LabsWill Launcher 1.3.33
 
 - Novo cartão **Home da Amazon** na grade da Central de Controle: abre a home original do Fire TV sem sair do LabsWill. Segure OK para reordená-lo, como os outros cartões.

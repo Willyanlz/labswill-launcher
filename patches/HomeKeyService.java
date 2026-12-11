@@ -118,6 +118,8 @@ public class HomeKeyService extends AccessibilityService {
         openRecents();
     };
     private boolean homeHoldFired;
+    /** A Home press already ended a stock-home visit on its way down; swallow its release. */
+    private boolean swallowHomeUp;
     private final Runnable homeHoldControlCenter = () -> {
         homeHoldFired = true;
         openControlCenter();
@@ -462,6 +464,24 @@ public class HomeKeyService extends AccessibilityService {
         // Consuming both DOWN and UP avoids racing PhoneWindowManager's 500 ms long-press timer or leaving mHomePressed stuck.
         if (event.getKeyCode() == KeyEvent.KEYCODE_HOME) {
             backRedirectUntil = 0;
+            // Deliberate stock-home visit: where the firmware delivers the Home key at all, its
+            // press is the user asking to come back. Act on the press itself — the release may be
+            // canceled by the firmware taking the key over — and swallow that release so the
+            // normal path does not flash the stock home again. Where the key never arrives
+            // (Fire OS), the repeated stock-home window event ends the visit instead.
+            if (stockHomeVisitActive(SystemClock.uptimeMillis(), stockHomeVisitUntil)) {
+                if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0) {
+                    endStockHomeVisit();
+                    swallowHomeUp = true;
+                    handler.removeCallbacks(homeHoldControlCenter);
+                    openHome();
+                }
+                return true;
+            }
+            if (swallowHomeUp && event.getAction() == KeyEvent.ACTION_UP) {
+                swallowHomeUp = false;
+                return true;
+            }
             if (homeLongPressHome) {
                 if (event.getAction() == KeyEvent.ACTION_UP && !event.isCanceled()) openHome();
                 return true;
@@ -553,16 +573,34 @@ public class HomeKeyService extends AccessibilityService {
             return;
         }
         // stock_home_redirect: the firmware turned the stock launcher back on and its home screen came up.
-        // A deliberate visit (the Control Center's stock-home tile) is left alone: only the Home
-        // key brings this launcher back from it, through redirectHomeKey below.
+        // A deliberate visit (the Control Center's stock-home tile) stands the redirect down until
+        // the user asks to come back; see stockHomeVisitOnWindow for how that ask is recognized.
         CharSequence cls = event.getClassName();
         if (!stockHome.isEmpty() && cls != null && stockHome.contains(cls.toString())) {
-            if (!stockHomeVisitActive(SystemClock.uptimeMillis(), stockHomeVisitUntil)) {
-                redirectFromStockHome();
+            long now = SystemClock.uptimeMillis();
+            switch (stockHomeVisitOnWindow(now, stockHomeVisitUntil, stockHomeInFrontSince)) {
+                case VISIT_SUPPRESS_ARRIVE:
+                    stockHomeInFrontSince = now;
+                    break;
+                case VISIT_SUPPRESS_DWELL:
+                    break;
+                case VISIT_END_REDIRECT:
+                    endStockHomeVisit();
+                    redirectFromStockHome();
+                    break;
+                default:
+                    redirectFromStockHome();
+                    break;
             }
-        } else if (!isOwnHome(event.getPackageName(), cls) && !isStockHomePanel(event.getPackageName(), cls)) {
+        } else if (isOwnHome(event.getPackageName(), cls)) {
+            // Back on this launcher: any deliberate stock-home visit is over.
+            endStockHomeVisit();
+        } else if (!isStockHomePanel(event.getPackageName(), cls)) {
             // Any other window (an app, a panel, the quick panel): the person moved on, so no second look.
             otherWindowSinceRedirect = true;
+            // During a visit the stock home is no longer in front; coming back to it is a return,
+            // not a Home press.
+            stockHomeInFrontSince = 0L;
         }
     }
 
@@ -588,23 +626,46 @@ public class HomeKeyService extends AccessibilityService {
     private static final long BACK_REDIRECT_WINDOW_MS = 5000L;
     private long backRedirectUntil;
     /** Deliberate stock-home visit (Control Center tile): window-event redirects stand down until
-     *  this uptime; the Home key still redirects back here and ends the visit. The long window is
-     *  only a safety expiry — a visit normally ends on the next Home press. */
+     *  this uptime. The long window is only a safety expiry — a visit normally ends on the next
+     *  Home press, seen either as a key event (where the firmware delivers it) or as a repeated
+     *  stock-home window event while the stock home is already in front (Fire OS does not deliver
+     *  the Home key to accessibility filtering, confirmed on device in v1.3.33). */
     static final long STOCK_HOME_VISIT_MS = 4 * 60 * 60 * 1000L;
     private static volatile long stockHomeVisitUntil;
+    /** During a visit, when the stock home came to the front; 0 while arriving or away in an app. */
+    private static volatile long stockHomeInFrontSince;
+    /** Arrival window events cluster; repeats inside this dwell are duplicates, not a Home press. */
+    static final long STOCK_HOME_VISIT_DWELL_MS = 1500L;
+    static final int VISIT_REDIRECT = 0;
+    static final int VISIT_SUPPRESS_ARRIVE = 1;
+    static final int VISIT_SUPPRESS_DWELL = 2;
+    static final int VISIT_END_REDIRECT = 3;
 
     /** Arms a deliberate visit to the stock home; call right before launching it. */
     static void visitStockHome() {
+        stockHomeInFrontSince = 0L;
         stockHomeVisitUntil = SystemClock.uptimeMillis() + STOCK_HOME_VISIT_MS;
     }
 
     /** Ends a deliberate stock-home visit without redirecting (the launch did not happen). */
     static void endStockHomeVisit() {
         stockHomeVisitUntil = 0L;
+        stockHomeInFrontSince = 0L;
     }
 
     static boolean stockHomeVisitActive(long nowUptime, long visitUntil) {
         return visitUntil > 0L && nowUptime < visitUntil;
+    }
+
+    /** What a stock-home window event means: outside a visit it redirects as usual; inside one,
+     *  the first event is the arrival (or a return from an app) and stands down, duplicates inside
+     *  the dwell stand down too, and a later repeat with the stock home already in front can only
+     *  be the user pressing Home again — the visit ends and the redirect runs. */
+    static int stockHomeVisitOnWindow(long nowUptime, long visitUntil, long inFrontSince) {
+        if (!stockHomeVisitActive(nowUptime, visitUntil)) return VISIT_REDIRECT;
+        if (inFrontSince == 0L) return VISIT_SUPPRESS_ARRIVE;
+        if (nowUptime - inFrontSince < STOCK_HOME_VISIT_DWELL_MS) return VISIT_SUPPRESS_DWELL;
+        return VISIT_END_REDIRECT;
     }
     private boolean redirectReturnsFromBack;
     private int rechecksLeft;
@@ -615,7 +676,7 @@ public class HomeKeyService extends AccessibilityService {
     private void redirectFromStockHome() {
         if (running != this) return;
         // An actual redirect ends any deliberate stock-home visit.
-        stockHomeVisitUntil = 0L;
+        endStockHomeVisit();
         otherWindowSinceRedirect = false;
         rechecksLeft = REDIRECT_RECHECKS;
         redirectReturnsFromBack = SystemClock.uptimeMillis() < backRedirectUntil;

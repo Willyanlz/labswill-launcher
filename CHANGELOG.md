@@ -4,6 +4,12 @@ All notable Matcher releases, with an explicit **Feature → Files Map** so user
 
 ---
 
+## 1.3.34 — Home da Amazon visit: Home returns, tile only where Amazon home exists
+
+- HomeKeyService: the v1.3.33 visit assumed the Home key press would reach accessibility filtering to end the visit; on Fire OS it does not (confirmed on device: tile opened and kept the Amazon home, Home never returned). The visit is now a small state machine over window events (`stockHomeVisitOnWindow`, unit-tested): arrival and dwell duplicates stand down, returning from an app opened during the visit stands down, and a repeated stock-home window event while the stock home is already in front — the user pressing Home again — ends the visit and redirects. Where the firmware does deliver the Home key, its press ends the visit immediately (release swallowed). Own home coming to front also ends any visit.
+- QuickSettingsActivity: the "Home da Amazon" tile is only created where `com.amazon.tv.launcher` resolves (Fire TV); elsewhere the hardcoded label named a place the device does not have. Saved tile orders stay valid either way.
+- Validation before push: diff reviewed against v1.3.33 main, Java parse check clean, state-machine cases added to StockHomeVisitTest. Compilation, JVM suite, lint and APK packaging verification run in the release pipeline; on-device return behavior is pending the user's Fire TV test — not claimed as device-verified here. The overlay .patch artifact remains unregenerated since v1.3.33 (environment security block on processing the cloned upstream).
+
 ## 1.3.33 — Home da Amazon tile in Control Center
 
 - QuickSettingsActivity: new reorderable "Home da Amazon" tile (id `amazon_home`, pt-BR literal label like the Gerenciador tile, vector icon `ic_cc_amazon_home`) launching Amazon's stock home explicitly by component (`com.amazon.tv.launcher/.ui.HomeActivity_vNext`, launch-intent fallback, toast when unavailable). The package is protected on current Fire OS and cannot be disabled, so the target always exists there. Existing saved tile orders gain the new tile at the end via the existing loadTileOrder merge.
